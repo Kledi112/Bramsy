@@ -29,7 +29,7 @@ const matches = [
   { name: "Natural Lab", score: 94, category: "Clean beauty" },
   { name: "Viva Collective", score: 91, category: "Lifestyle" },
   { name: "Funkie", score: 87, category: "F&B" },
-  { name: "Orbit Goods", score: 84, category: "Retail" },
+  { name: "Orbit Goods", score: 23, category: "Retail", accent: "secondary" as const },
 ];
 
 export function DashboardPreview() {
@@ -89,27 +89,42 @@ export function DashboardPreview() {
                   <span className="text-[11px] font-medium text-primary">View all</span>
                 </div>
                 <ul className="space-y-2.5">
-                  {matches.map((match) => (
+                  {matches.map((match) => {
+                    const isSecondary = match.accent === "secondary";
+                    return (
                     <li key={match.name} className="flex items-center gap-3">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-[11px] font-bold text-primary">
+                      <div
+                        className={`flex h-8 w-8 items-center justify-center rounded-lg text-[11px] font-bold ${
+                          isSecondary
+                            ? "bg-secondary/10 text-secondary"
+                            : "bg-primary/10 text-primary"
+                        }`}
+                      >
                         {match.name.slice(0, 1)}
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
                           <p className="truncate text-xs font-semibold">{match.name}</p>
-                          <span className="text-[11px] font-bold text-foreground">
+                          <span
+                            className={`text-[11px] font-bold ${
+                              isSecondary ? "text-secondary" : "text-foreground"
+                            }`}
+                          >
                             {match.score}%
                           </span>
                         </div>
                         <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted">
                           <div
-                            className="h-full rounded-full bg-primary"
+                            className={`h-full rounded-full ${
+                              isSecondary ? "bg-secondary" : "bg-primary"
+                            }`}
                             style={{ width: `${match.score}%` }}
                           />
                         </div>
                       </div>
                     </li>
-                  ))}
+                    );
+                  })}
                 </ul>
               </div>
 

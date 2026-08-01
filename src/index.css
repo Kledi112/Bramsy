@@ -13,8 +13,8 @@
   --color-card: #ffffff;
   --color-card-foreground: #111827;
 
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Outfit", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "DM Sans", ui-sans-serif, system-ui, sans-serif;
 
   --shadow-soft: 0 24px 60px -20px rgb(17 24 39 / 0.18);
   --shadow-card: 0 10px 30px -12px rgb(17 24 39 / 0.12);
@@ -90,8 +90,7 @@
     color: var(--color-primary-foreground);
     font-weight: 600;
     padding: 0.75rem 1.5rem;
-    transition: transform 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
-    box-shadow: 0 10px 24px -12px rgb(6 163 151 / 0.7);
+    transition: transform 180ms ease, background-color 180ms ease;
   }
 
   .btn-primary:hover {

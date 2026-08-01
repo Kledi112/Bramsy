@@ -1,66 +1,54 @@
-import { Link2, Search, Rocket } from "lucide-react";
-import { motion } from "motion/react";
+import ScrollRevealContentA, {
+  type ItemContent,
+} from "@/components/ui/scroll-reveal-content-a";
 
-const steps = [
+const steps: ItemContent[] = [
   {
-    number: "01",
-    icon: Link2,
-    title: "Build your brand profile",
-    copy: "Share your audience, category, and growth goals so Bramsy understands who you are and who you should meet.",
+    title: "Create your brand profile",
+    description:
+      "Once you register, Bramsy learns about your brand.\nWe analyze your products, audience, positioning, values and growth goals to understand your brand and identify the partnership opportunities that can create real value.",
   },
   {
-    number: "02",
-    icon: Search,
-    title: "Discover complementary matches",
-    copy: "Our matching engine surfaces high-fit brands with overlapping shoppers and non-competing products.",
+    title: "Discover complementary brands",
+    description:
+      "Bramsy identifies brands that complement your business, not competitors.\nWe look at audience compatibility, product fit, brand values and growth potential to find partnerships where both brands can benefit and grow together.",
   },
   {
-    number: "03",
-    icon: Rocket,
-    title: "Launch shared commerce",
-    copy: "Move from intro to campaign with messaging, shortlists, and partnership pipelines in one place.",
+    title: "Get expert reviewed partnership opportunities",
+    description:
+      "Bramsy’s AI analyzes potential brand relationships and identifies promising collaboration opportunities.\nBut every opportunity is carefully reviewed by our experts which evaluate brand fit, audience alignment, category compatibility and partnership potential to ensure every recommendation makes strategic sense.\nYou receive curated opportunities, not random matches.",
+  },
+  {
+    title: "Create new growth opportunities",
+    description:
+      "Turn partnerships into measurable growth.\nCreate bundles, cross promotions, referral opportunities, customer rewards and commerce collaborations while keeping your customer relationships protected.",
+  },
+  {
+    title: "Activate and measure results",
+    description:
+      "Turn partnership opportunities into real customer experiences across digital and offline channels, including email, websites, social media, flyers, promotions and other brand touchpoints.\nMonitor campaign performance with real time insights, including clicks, engagement, conversions and customer response.",
   },
 ];
 
 export function HowItWorksSection({ id = "how-it-works" }: { id?: string }) {
   return (
-    <section id={id} className="section-y bg-background">
-      <div className="container-page">
+    <section id={id} className="bg-background pb-20 md:pb-28">
+      <div className="container-page section-y !pb-0">
         <div className="mx-auto max-w-2xl text-center">
           <span className="text-sm font-semibold uppercase tracking-[0.14em] text-primary">
             How it works
           </span>
           <h2 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-            From profile to partnership in three steps
+            From profile to partnership in five steps
           </h2>
           <p className="mt-3 text-muted-foreground">
-            Bramsy keeps cross-marketing simple so your team spends time on deals,
-            not discovery.
+            Bramsy guides you from brand understanding to measurable shared
+            growth — with expert review at every critical step.
           </p>
         </div>
-
-        <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-3">
-          {steps.map(({ number, icon: Icon, title, copy }, index) => (
-            <motion.article
-              key={number}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.35 }}
-              transition={{ duration: 0.4, delay: index * 0.08 }}
-              className="relative rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-card)]"
-            >
-              <span className="absolute top-6 right-6 font-mono text-xs font-semibold tabular-nums text-muted-foreground">
-                {number}
-              </span>
-              <span className="flex size-12 items-center justify-center rounded-xl border border-border bg-primary/10 text-primary">
-                <Icon className="size-5" aria-hidden />
-              </span>
-              <h3 className="mt-5 text-base font-semibold">{title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{copy}</p>
-            </motion.article>
-          ))}
-        </div>
       </div>
+
+      <ScrollRevealContentA items={steps} className="mt-4 md:mt-6" />
     </section>
   );
 }
