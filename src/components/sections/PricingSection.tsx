@@ -157,7 +157,7 @@ export function PricingSection({ id = "pricing" }: { id?: string }) {
                 className={cn(
                   "mb-10 inline-flex h-12 w-full items-center justify-center rounded-full text-sm font-semibold transition-colors",
                   plan.featured
-                    ? "bg-primary text-white hover:bg-[#0d8a4c]"
+                    ? "bg-primary text-white hover:bg-[#058a80]"
                     : "border border-primary text-foreground hover:bg-primary/8",
                 )}
               >

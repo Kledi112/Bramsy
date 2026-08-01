@@ -7,11 +7,11 @@ export function Hero() {
     <section className="relative overflow-hidden">
       <div
         aria-hidden
-        className="pointer-events-none absolute -bottom-32 -left-24 h-[420px] w-[420px] rounded-full bg-[radial-gradient(circle,rgba(15,157,88,0.22)_0%,transparent_70%)] blur-2xl"
+        className="pointer-events-none absolute -bottom-32 -left-24 h-[420px] w-[420px] rounded-full bg-[radial-gradient(circle,rgba(6,163,151,0.22)_0%,transparent_70%)] blur-2xl"
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute -bottom-40 -right-20 h-[480px] w-[480px] rounded-full bg-[radial-gradient(circle,rgba(15,157,88,0.18)_0%,transparent_70%)] blur-2xl"
+        className="pointer-events-none absolute -bottom-40 -right-20 h-[480px] w-[480px] rounded-full bg-[radial-gradient(circle,rgba(6,163,151,0.18)_0%,transparent_70%)] blur-2xl"
       />
 
       <div className="container-page relative grid items-center gap-12 pb-16 pt-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-10 lg:pb-24 lg:pt-14">
@@ -22,7 +22,7 @@ export function Hero() {
           className="max-w-xl"
         >
           <p className="text-sm font-semibold tracking-tight text-foreground">
-            <span className="text-[1.15rem] font-bold text-[#06A397]">First</span> SaaS
+            <span className="text-[1.15rem] font-bold text-primary">First</span> SaaS
             platform for Cross-Marketing
           </p>
 

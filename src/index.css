@@ -3,7 +3,7 @@
 @theme {
   --color-background: #f3f4f6;
   --color-foreground: #111827;
-  --color-primary: #0f9d58;
+  --color-primary: #06a397;
   --color-primary-foreground: #ffffff;
   --color-secondary: #ff6b35;
   --color-secondary-foreground: #ffffff;
@@ -91,11 +91,11 @@
     font-weight: 600;
     padding: 0.75rem 1.5rem;
     transition: transform 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
-    box-shadow: 0 10px 24px -12px rgb(15 157 88 / 0.7);
+    box-shadow: 0 10px 24px -12px rgb(6 163 151 / 0.7);
   }
 
   .btn-primary:hover {
-    background: #0d8a4c;
+    background: #058a80;
     transform: translateY(-1px);
   }
 
@@ -113,7 +113,7 @@
   }
 
   .btn-outline:hover {
-    background: rgb(15 157 88 / 0.08);
+    background: rgb(6 163 151 / 0.08);
     transform: translateY(-1px);
   }
 

@@ -56,7 +56,7 @@ export function DashboardPreview() {
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="text-base font-semibold text-foreground">
-                  Good morning, Olivia <span aria-hidden>👋</span>
+                  Good morning, Juli & Kledi LTD. <span aria-hidden>👋</span>
                 </p>
                 <p className="text-xs text-muted-foreground">
                   Here&apos;s your partnership overview today
@@ -132,7 +132,7 @@ export function DashboardPreview() {
                           cy="18"
                           r="14"
                           fill="none"
-                          stroke="#0F9D58"
+                          stroke="#06A397"
                           strokeWidth="4"
                           strokeDasharray="65 100"
                           strokeLinecap="round"
@@ -162,8 +162,8 @@ export function DashboardPreview() {
                   <svg viewBox="0 0 160 56" className="mt-2 h-14 w-full">
                     <defs>
                       <linearGradient id="rateFill" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#0F9D58" stopOpacity="0.28" />
-                        <stop offset="100%" stopColor="#0F9D58" stopOpacity="0" />
+                        <stop offset="0%" stopColor="#06A397" stopOpacity="0.28" />
+                        <stop offset="100%" stopColor="#06A397" stopOpacity="0" />
                       </linearGradient>
                     </defs>
                     <path
@@ -173,7 +173,7 @@ export function DashboardPreview() {
                     <path
                       d="M0 42 C20 38, 28 28, 42 30 C56 32, 64 18, 80 20 C96 22, 108 12, 124 14 C140 16, 148 8, 160 10"
                       fill="none"
-                      stroke="#0F9D58"
+                      stroke="#06A397"
                       strokeWidth="2.5"
                       strokeLinecap="round"
                     />
