@@ -58,7 +58,9 @@ export function AboutSection({ id = "about" }: { id?: string }) {
           </div>
         </div>
 
-        <div className="mt-16 overflow-x-hidden border-y border-border/80 py-10 md:mt-20 md:py-14">
+        {/* overflow-x-clip avoids the CSS quirk where overflow-x:hidden forces
+            overflow-y:auto and breaks IntersectionObserver on iOS Safari */}
+        <div className="mt-16 overflow-x-clip border-y border-border/80 py-10 md:mt-20 md:py-14">
           <EcosystemDiagram />
         </div>
 

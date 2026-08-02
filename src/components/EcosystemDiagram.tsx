@@ -1,5 +1,5 @@
-import { useMemo, useSyncExternalStore } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { useMemo, useRef, useSyncExternalStore } from "react";
+import { motion, useInView, useReducedMotion } from "motion/react";
 
 type NodeDef = {
   id: string;
@@ -210,6 +210,15 @@ function buildEdgeRender(nodes: NodeDef[]) {
 export function EcosystemDiagram() {
   const reduceMotion = useReducedMotion();
   const isDesktop = useIsDesktop();
+  // Observe a stable HTML element — whileInView on SVG paths/groups often
+  // never fires on iOS Safari (especially inside overflow-x clipping parents).
+  const containerRef = useRef<HTMLElement>(null);
+  const isInView = useInView(containerRef, {
+    once: true,
+    amount: 0.15,
+    margin: "0px 0px -32px 0px",
+  });
+  const shouldAnimate = Boolean(reduceMotion || isInView);
   const nodes = useMemo(() => buildNodes(isDesktop), [isDesktop]);
   const edgeRender = useMemo(() => buildEdgeRender(nodes), [nodes]);
   const pulseEdges = useMemo(
@@ -221,7 +230,10 @@ export function EcosystemDiagram() {
   );
 
   return (
-    <figure className="relative mx-auto w-full max-w-4xl lg:max-w-[42rem]">
+    <figure
+      ref={containerRef}
+      className="relative mx-auto w-full max-w-4xl lg:max-w-[42rem]"
+    >
       <svg
         viewBox={isDesktop ? "40 0 620 510" : "155 0 490 575"}
         role="img"
@@ -299,8 +311,11 @@ export function EcosystemDiagram() {
                 strokeWidth={isPartnership ? 2.25 : 1.25}
                 strokeLinecap="round"
                 initial={reduceMotion ? false : { pathLength: 0, opacity: 0 }}
-                whileInView={{ pathLength: 1, opacity: 1 }}
-                viewport={{ once: true, amount: 0.4 }}
+                animate={
+                  shouldAnimate
+                    ? { pathLength: 1, opacity: 1 }
+                    : { pathLength: 0, opacity: 0 }
+                }
                 transition={{
                   duration: reduceMotion ? 0 : isPartnership ? 0.9 : 0.55,
                   delay: reduceMotion ? 0 : 0.15 + index * 0.04,
@@ -311,7 +326,7 @@ export function EcosystemDiagram() {
           })}
         </g>
 
-        {!reduceMotion && (
+        {!reduceMotion && shouldAnimate && (
           <g aria-hidden>
             {pulseEdges.map(({ edge, id }, pulseIndex) => {
               const isBlocked = edge.kind === "blocked";
@@ -373,8 +388,11 @@ export function EcosystemDiagram() {
             <motion.g
               key={node.id}
               initial={reduceMotion ? false : { opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
+              animate={
+                shouldAnimate
+                  ? { opacity: 1, y: 0 }
+                  : { opacity: 0, y: 10 }
+              }
               transition={{
                 duration: 0.5,
                 delay: reduceMotion ? 0 : 0.35 + i * 0.06,
@@ -392,6 +410,7 @@ export function EcosystemDiagram() {
                   />
                   <image
                     href="/dark-logo.png"
+                    xlinkHref="/dark-logo.png"
                     x={node.x - LOGO_W / 2}
                     y={node.y - LOGO_H / 2}
                     width={LOGO_W}

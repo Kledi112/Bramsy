@@ -1,64 +1,15 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { SignIn6 } from "@/components/ui/sign-in-6";
 
 export const Route = createFileRoute("/login")({
   component: LoginPage,
 });
 
 function LoginPage() {
-  const [submitted, setSubmitted] = useState(false);
-
-  const onSubmit = (event: FormEvent) => {
-    event.preventDefault();
-    setSubmitted(true);
-  };
-
   return (
-    <div className="container-page flex min-h-[70vh] items-center justify-center py-16">
-      <div className="w-full max-w-md rounded-2xl border border-border bg-card p-8 shadow-[var(--shadow-card)]">
-        <div className="mb-6 flex items-center gap-2.5">
-          <img src="/icon.png" alt="" className="h-8 w-8" />
-          <span className="font-display text-xl font-bold">Bramsy</span>
-        </div>
-        <h1 className="font-display text-2xl font-bold">Welcome back</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Log in to continue matching with complementary brands.
-        </p>
-
-        <form onSubmit={onSubmit} className="mt-6 space-y-4">
-          <label className="block text-sm">
-            <span className="mb-1.5 block font-medium">Email</span>
-            <input
-              required
-              type="email"
-              className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 outline-none ring-primary/30 focus:ring-2"
-            />
-          </label>
-          <label className="block text-sm">
-            <span className="mb-1.5 block font-medium">Password</span>
-            <input
-              required
-              type="password"
-              className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 outline-none ring-primary/30 focus:ring-2"
-            />
-          </label>
-          <button type="submit" className="btn-primary w-full">
-            Log In
-          </button>
-        </form>
-
-        {submitted && (
-          <p className="mt-4 text-sm text-secondary" role="status">
-            Auth is coming soon — this is a UI preview.
-          </p>
-        )}
-
-        <p className="mt-6 text-center text-sm text-muted-foreground">
-          New here?{" "}
-          <Link to="/signup" className="font-semibold text-primary">
-            Sign up
-          </Link>
-        </p>
+    <div className="flex min-h-[70vh] w-full items-center justify-center px-6 py-12 pb-20">
+      <div className="w-full max-w-3xl">
+        <SignIn6 mode="signin" />
       </div>
     </div>
   );
