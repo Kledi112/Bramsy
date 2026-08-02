@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import {
+  BadgeCheck,
   BarChart3,
   Gift,
   Megaphone,
@@ -38,6 +39,12 @@ const solutions = [
     description:
       "Track engagement, clicks, conversions and campaign performance to scale the partnerships that create the most value.",
     icon: <BarChart3 className="size-6" />,
+  },
+  {
+    title: "Verified by Bramsy",
+    description:
+      "Build trust before the first conversation. Connect your commerce platform to verify your business and earn the Verified by Bramsy badge for higher credibility and stronger partnership opportunities.",
+    icon: <BadgeCheck className="size-6" />,
   },
 ];
 
@@ -94,12 +101,14 @@ function Feature({
       ) : (
         <div className="pointer-events-none absolute inset-0 h-full w-full bg-gradient-to-b from-muted to-transparent opacity-0 transition duration-200 group-hover/feature:opacity-100" />
       )}
-      <div className="relative z-10 mb-4 px-8 text-muted-foreground">{icon}</div>
-      <div className="relative z-10 mb-2 px-8 text-lg font-bold">
-        <div className="absolute inset-y-0 left-0 h-6 w-1 origin-center rounded-tr-full rounded-br-full bg-border transition-all duration-200 group-hover/feature:h-8 group-hover/feature:bg-primary" />
-        <span className="inline-block text-foreground transition duration-200 group-hover/feature:translate-x-2">
-          {title}
-        </span>
+      <div className="relative z-10 mb-2 flex items-center gap-3 px-8 lg:mb-0 lg:block">
+        <div className="shrink-0 text-muted-foreground lg:mb-4">{icon}</div>
+        <div className="relative text-lg font-bold lg:mb-2">
+          <div className="absolute inset-y-0 left-0 hidden h-6 w-1 origin-center rounded-tr-full rounded-br-full bg-border transition-all duration-200 group-hover/feature:h-8 group-hover/feature:bg-primary lg:block lg:-ml-8" />
+          <span className="inline-block text-foreground transition duration-200 group-hover/feature:translate-x-2">
+            {title}
+          </span>
+        </div>
       </div>
       <p className="relative z-10 max-w-xs px-8 text-sm leading-relaxed text-muted-foreground">
         {description}

@@ -1,3 +1,4 @@
+import { useMemo, useSyncExternalStore } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
 type NodeDef = {
@@ -9,6 +10,19 @@ type NodeDef = {
   hint?: string;
   emoji?: string;
 };
+
+/** Matches Tailwind `lg` — used for desktop-only layout tweaks. */
+function useIsDesktop() {
+  return useSyncExternalStore(
+    (onChange) => {
+      const mq = window.matchMedia("(min-width: 1024px)");
+      mq.addEventListener("change", onChange);
+      return () => mq.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia("(min-width: 1024px)").matches,
+    () => false,
+  );
+}
 
 type EdgeDef = {
   from: string;
@@ -38,7 +52,9 @@ function ringNode(
   };
 }
 
-const NODES: NodeDef[] = [
+const COATS_HINT = "Don't worry —\nwe'll find you a partner!";
+
+const BASE_NODES: NodeDef[] = [
   { id: "bramsy", label: "Bramsy", x: CX, y: CY, role: "hub" },
   // Positions rotated 180° from the original compass layout
   ringNode("skincare", "Beach\nskincare", 0), // E
@@ -47,12 +63,22 @@ const NODES: NodeDef[] = [
   ringNode("sunglasses", "Sunglasses", 225), // NW
   ringNode("jewelry", "Waterproof\njewelry", 315), // NE
   // Outside the complementary ring
-  ringNode("competitor", "Jewelry\ncompetitor", 270, RING + 55, "competitor"), // N, just outside the ring
-  {
-    ...ringNode("coats", "Coats Brand", 90, RING + 55, "waiting"), // S, just outside the ring
-    hint: "Don't worry —\nwe'll find you a partner!",
-  },
+  ringNode("competitor", "Jewelry\ncompetitor", 270, RING + 55, "competitor"), // N
 ];
+
+function coatsNode(isDesktop: boolean): NodeDef {
+  return {
+    // Mobile: south · Desktop: far west, outside the ring
+    ...(isDesktop
+      ? ringNode("coats", "Coats Brand", 180, RING + 125, "waiting")
+      : ringNode("coats", "Coats Brand", 90, RING + 55, "waiting")),
+    hint: COATS_HINT,
+  };
+}
+
+function buildNodes(isDesktop: boolean): NodeDef[] {
+  return [...BASE_NODES, coatsNode(isDesktop)];
+}
 
 const EDGES: EdgeDef[] = [
   // Hinted spokes to Bramsy
@@ -91,8 +117,8 @@ const EDGE_BEND: Record<string, number> = {
   "tours-swimwear": -0.06,
 };
 
-function nodeById(id: string) {
-  return NODES.find((n) => n.id === id)!;
+function nodeById(nodes: NodeDef[], id: string) {
+  return nodes.find((n) => n.id === id)!;
 }
 
 function edgePath(from: NodeDef, to: NodeDef, bend = 0.12) {
@@ -127,14 +153,40 @@ function pointOnEdge(from: NodeDef, to: NodeDef, bend: number, t: number) {
   };
 }
 
-/** Keep labels off the midpoint where the orange “stop” ball sits. */
-function blockedLabelPos(from: NodeDef, to: NodeDef, bend: number) {
-  const p = pointOnEdge(from, to, bend, 0.22);
+/**
+ * Per-edge stop-ball + label placement.
+ * `stopT` is progress along the edge (0 = from, 1 = to). Prefer explicit dx/dy
+ * when the chord-perpendicular lands on the dashed path.
+ */
+const BLOCKED_EDGE: Record<
+  string,
+  { stopT?: number; side?: 1 | -1; dist?: number; dx?: number; dy?: number }
+> = {
+  "sunglasses-tours": { stopT: 0.5, side: 1, dist: 46 },
+  // Closer to jewelry (right); label pinned left of the ball
+  "jewelry-competitor": { stopT: 0.38, dx: -52, dy: -6 },
+};
+
+/** Place labels just outside the orange “stop” ball. */
+function blockedLabelPos(
+  from: NodeDef,
+  to: NodeDef,
+  bend: number,
+  edgeKey: string,
+) {
+  const cfg = BLOCKED_EDGE[edgeKey] ?? {};
+  const p = pointOnEdge(from, to, bend, cfg.stopT ?? 0.5);
+
+  if (cfg.dx != null || cfg.dy != null) {
+    return { x: p.x + (cfg.dx ?? 0), y: p.y + (cfg.dy ?? 0) };
+  }
+
+  const { side = 1, dist = 46 } = cfg;
   const dx = to.x - from.x;
   const dy = to.y - from.y;
   const len = Math.hypot(dx, dy) || 1;
-  const ox = (-dy / len) * 42;
-  const oy = (dx / len) * 42;
+  const ox = side * (-dy / len) * dist;
+  const oy = side * (dx / len) * dist;
   return { x: p.x + ox, y: p.y + oy };
 }
 
@@ -142,24 +194,36 @@ const HUB_R = 52;
 const LOGO_W = 78;
 const LOGO_H = 22;
 
-const EDGE_RENDER = EDGES.map((edge, i) => ({
-  edge,
-  index: i,
-  id: `eco-edge-${edge.from}-${edge.to}`,
-  d: edgePath(nodeById(edge.from), nodeById(edge.to), bendFor(edge, i)),
-}));
-
-const PULSE_EDGES = EDGE_RENDER.filter(
-  ({ edge }) => edge.kind === "partnership" || edge.kind === "blocked",
-);
+function buildEdgeRender(nodes: NodeDef[]) {
+  return EDGES.map((edge, i) => ({
+    edge,
+    index: i,
+    id: `eco-edge-${edge.from}-${edge.to}`,
+    d: edgePath(
+      nodeById(nodes, edge.from),
+      nodeById(nodes, edge.to),
+      bendFor(edge, i),
+    ),
+  }));
+}
 
 export function EcosystemDiagram() {
   const reduceMotion = useReducedMotion();
+  const isDesktop = useIsDesktop();
+  const nodes = useMemo(() => buildNodes(isDesktop), [isDesktop]);
+  const edgeRender = useMemo(() => buildEdgeRender(nodes), [nodes]);
+  const pulseEdges = useMemo(
+    () =>
+      edgeRender.filter(
+        ({ edge }) => edge.kind === "partnership" || edge.kind === "blocked",
+      ),
+    [edgeRender],
+  );
 
   return (
-    <figure className="relative mx-auto w-full max-w-4xl">
+    <figure className="relative mx-auto w-full max-w-4xl lg:max-w-[42rem]">
       <svg
-        viewBox="155 0 490 575"
+        viewBox={isDesktop ? "40 0 620 510" : "155 0 490 575"}
         role="img"
         aria-labelledby="ecosystem-title ecosystem-desc"
         className="relative h-auto w-full overflow-visible"
@@ -170,7 +234,7 @@ export function EcosystemDiagram() {
           swimwear southeast, beach skincare east, waterproof jewelry northeast,
           sunglasses northwest, and tours and activities app southwest. Jewelry
           competitor sits outside the ring to the north. Coats Brand sits outside
-          to the south, waiting for a partner, with a hinted connection to Bramsy.
+          the ring waiting for a partner, with a hinted connection to Bramsy.
         </desc>
 
         <defs>
@@ -184,19 +248,19 @@ export function EcosystemDiagram() {
             />
           </filter>
           {/* Canonical edge geometry — pulses mpath to these exact paths */}
-          {EDGE_RENDER.map(({ id, d }) => (
+          {edgeRender.map(({ id, d }) => (
             <path key={id} id={id} d={d} fill="none" />
           ))}
         </defs>
 
         <g>
-          {EDGE_RENDER.map(({ edge, index, id, d }) => {
-            const from = nodeById(edge.from);
-            const to = nodeById(edge.to);
+          {edgeRender.map(({ edge, index, id, d }) => {
+            const from = nodeById(nodes, edge.from);
+            const to = nodeById(nodes, edge.to);
 
             if (edge.kind === "blocked") {
               const bend = bendFor(edge, index);
-              const label = blockedLabelPos(from, to, bend);
+              const label = blockedLabelPos(from, to, bend, `${edge.from}-${edge.to}`);
               return (
                 <g key={id}>
                   <path
@@ -249,8 +313,10 @@ export function EcosystemDiagram() {
 
         {!reduceMotion && (
           <g aria-hidden>
-            {PULSE_EDGES.map(({ edge, id }, pulseIndex) => {
+            {pulseEdges.map(({ edge, id }, pulseIndex) => {
               const isBlocked = edge.kind === "blocked";
+              const edgeKey = `${edge.from}-${edge.to}`;
+              const stopT = BLOCKED_EDGE[edgeKey]?.stopT ?? 0.5;
 
               return (
                 <circle
@@ -261,13 +327,13 @@ export function EcosystemDiagram() {
                 >
                   {isBlocked ? (
                     <>
-                      {/* Travel to midpoint, then stop — unsuccessful connection */}
+                      {/* Travel toward midpoint, then stop — unsuccessful connection */}
                       <animateMotion
                         dur="1.6s"
                         begin={`${0.4 + pulseIndex * 0.25}s`}
                         fill="freeze"
                         repeatCount="1"
-                        keyPoints="0;0.5"
+                        keyPoints={`0;${stopT}`}
                         keyTimes="0;1"
                         calcMode="linear"
                       >
@@ -296,7 +362,7 @@ export function EcosystemDiagram() {
           </g>
         )}
 
-        {NODES.map((node, i) => {
+        {nodes.map((node, i) => {
           const lines = node.label.split("\n");
           const isHub = node.role === "hub";
           const isWaiting = node.role === "waiting";

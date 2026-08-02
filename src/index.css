@@ -55,6 +55,11 @@
   button {
     font: inherit;
   }
+
+  ::selection {
+    background: var(--color-foreground);
+    color: var(--color-background);
+  }
 }
 
 @layer utilities {
