@@ -1,25 +1,43 @@
-import { Handshake, Megaphone, Store, Users } from "lucide-react";
+import type { ReactNode } from "react";
+import {
+  BarChart3,
+  Gift,
+  Megaphone,
+  Share2,
+  ShoppingBag,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const solutions = [
   {
-    icon: Users,
-    title: "Audience overlap matching",
-    copy: "Find brands whose customers already look like yours — without competing for the same shelf.",
-  },
-  {
-    icon: Handshake,
-    title: "Partnership workflows",
-    copy: "Shortlist, message, and negotiate inside one pipeline built for brand-to-brand collaboration.",
-  },
-  {
-    icon: Megaphone,
     title: "Co-marketing campaigns",
-    copy: "Plan joint drops, bundles, and content collaborations with clear ownership and timelines.",
+    description:
+      "Create joint campaigns with complementary brands and reach new audiences through email, content, shared influencers, promotions and social.",
+    icon: <Megaphone className="size-6" />,
   },
   {
-    icon: Store,
-    title: "Shared commerce growth",
-    copy: "Track referral lift, conversion, and partnership ROI so every collaboration compounds.",
+    title: "Commerce partnerships",
+    description:
+      "Launch bundles, cross-selling, partner offers and referral programs while keeping customer ownership protected.",
+    icon: <ShoppingBag className="size-6" />,
+  },
+  {
+    title: "Customer rewards",
+    description:
+      "Increase engagement and retention through shared rewards and loyalty opportunities that attract new audiences.",
+    icon: <Gift className="size-6" />,
+  },
+  {
+    title: "Partner distribution",
+    description:
+      "Distribute offers, samples, flyers and QR campaigns through partner channels while keeping customer relationships protected.",
+    icon: <Share2 className="size-6" />,
+  },
+  {
+    title: "Partnership insights",
+    description:
+      "Track engagement, clicks, conversions and campaign performance to scale the partnerships that create the most value.",
+    icon: <BarChart3 className="size-6" />,
   },
 ];
 
@@ -32,29 +50,60 @@ export function SolutionsSection({ id = "solutions" }: { id?: string }) {
             Solutions
           </span>
           <h2 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-            Built for brands that grow better together
+            Partnership solutions that unlock shared growth
           </h2>
           <p className="mt-3 text-muted-foreground">
-            Whether you&apos;re a D2C label or a retail group, Bramsy turns cold outreach into
-            qualified partnership opportunities.
+            From co-marketing to commerce and distribution — collaborate across
+            channels while keeping customer relationships protected.
           </p>
         </div>
 
-        <div className="mt-12 grid gap-5 sm:grid-cols-2">
-          {solutions.map(({ icon: Icon, title, copy }) => (
-            <article
-              key={title}
-              className="rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-card)]"
-            >
-              <span className="inline-flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-                <Icon size={20} />
-              </span>
-              <h3 className="mt-4 text-lg font-semibold">{title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{copy}</p>
-            </article>
+        <div className="relative z-10 mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+          {solutions.map((solution, index) => (
+            <Feature key={solution.title} {...solution} index={index} />
           ))}
         </div>
       </div>
     </section>
+  );
+}
+
+function Feature({
+  title,
+  description,
+  icon,
+  index,
+}: {
+  title: string;
+  description: string;
+  icon: ReactNode;
+  index: number;
+}) {
+  const isTopRow = index < 3;
+
+  return (
+    <div
+      className={cn(
+        "group/feature relative flex flex-col py-10 lg:border-r lg:border-border",
+        index % 3 === 0 && "lg:border-l lg:border-border",
+        isTopRow && "lg:border-b lg:border-border",
+      )}
+    >
+      {isTopRow ? (
+        <div className="pointer-events-none absolute inset-0 h-full w-full bg-gradient-to-t from-muted to-transparent opacity-0 transition duration-200 group-hover/feature:opacity-100" />
+      ) : (
+        <div className="pointer-events-none absolute inset-0 h-full w-full bg-gradient-to-b from-muted to-transparent opacity-0 transition duration-200 group-hover/feature:opacity-100" />
+      )}
+      <div className="relative z-10 mb-4 px-8 text-muted-foreground">{icon}</div>
+      <div className="relative z-10 mb-2 px-8 text-lg font-bold">
+        <div className="absolute inset-y-0 left-0 h-6 w-1 origin-center rounded-tr-full rounded-br-full bg-border transition-all duration-200 group-hover/feature:h-8 group-hover/feature:bg-primary" />
+        <span className="inline-block text-foreground transition duration-200 group-hover/feature:translate-x-2">
+          {title}
+        </span>
+      </div>
+      <p className="relative z-10 max-w-xs px-8 text-sm leading-relaxed text-muted-foreground">
+        {description}
+      </p>
+    </div>
   );
 }
