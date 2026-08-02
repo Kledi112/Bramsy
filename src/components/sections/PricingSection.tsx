@@ -1,184 +1,113 @@
-import { useId, useState } from "react";
 import { Check } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
 
-const PLANS = [
+const FREE_INCLUDES = [
+  "Brand profile creation",
+  "AI powered partnership discovery",
+  "Access to complementary brand opportunities",
+  "Eligibility for Bramsy Verified",
+];
+
+const PARTNERSHIP_TYPES = [
   {
-    name: "Starter",
-    description: "For emerging brands exploring partnerships",
-    monthly: 49,
-    yearly: 39,
-    features: [
-      "Brand profile & discovery",
-      "10 match intros / month",
-      "Basic shortlist",
-      "Email messaging",
-      "2 team seats",
-    ],
-    featured: false,
+    name: "Marketing partnerships",
+    price: "From €99",
+    detail: "Email, content, promotions, giveaways and social campaigns.",
   },
   {
-    name: "Growth",
-    description: "For teams actively co-marketing",
-    monthly: 129,
-    yearly: 99,
-    features: [
-      "Everything in Starter",
-      "Unlimited match browsing",
-      "Campaign workspace",
-      "Partnership pipeline",
-      "Advanced analytics",
-    ],
-    featured: true,
+    name: "Commerce partnerships",
+    price: "From €299",
+    detail: "Bundles, cross selling, referrals and shared customer offers.",
   },
   {
-    name: "Enterprise",
-    description: "For multi-brand groups & agencies",
-    monthly: 299,
-    yearly: 239,
-    features: [
-      "Everything in Growth",
-      "Custom integrations",
-      "Priority matching",
-      "Dedicated success manager",
-      "Unlimited seats",
-    ],
-    featured: false,
+    name: "Strategic partnerships",
+    price: "Custom",
+    detail: "Large-scale collaborations and long-term brand partnerships.",
   },
 ];
 
 export function PricingSection({ id = "pricing" }: { id?: string }) {
-  const [billing, setBilling] = useState<"monthly" | "yearly">("yearly");
-  const switchId = useId();
-
   return (
     <section id={id} className="section-y bg-[#eef1f4]">
-      <div className="container-page text-center">
-        <span className="text-sm font-semibold uppercase tracking-[0.14em] text-primary">
-          Pricing
-        </span>
-        <h2 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-          Plans that grow with your partnerships
-        </h2>
-        <p className="mx-auto mt-3 max-w-xl text-muted-foreground">
-          Start matching complementary brands today. Upgrade when your pipeline needs more room.
-        </p>
-
-        <div className="mx-auto mt-8 mb-14 flex w-fit items-center gap-4 rounded-full border border-border bg-card px-4 py-2.5">
-          <span
-            className={cn(
-              "text-sm transition-colors",
-              billing === "monthly" ? "font-semibold text-foreground" : "text-muted-foreground",
-            )}
-          >
-            Monthly
+      <div className="container-page">
+        <div className="mx-auto max-w-2xl text-center">
+          <span className="text-sm font-semibold uppercase tracking-[0.14em] text-primary">
+            Pricing
           </span>
-          <button
-            id={switchId}
-            type="button"
-            role="switch"
-            aria-checked={billing === "yearly"}
-            onClick={() => setBilling((b) => (b === "yearly" ? "monthly" : "yearly"))}
-            className={cn(
-              "relative h-6 w-11 rounded-full transition-colors",
-              billing === "yearly" ? "bg-primary" : "bg-muted-foreground/40",
-            )}
-          >
-            <span
-              className={cn(
-                "absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white transition-transform",
-                billing === "yearly" && "translate-x-5",
-              )}
-            />
-          </button>
-          <div className="flex items-center gap-2">
-            <span
-              className={cn(
-                "text-sm transition-colors",
-                billing === "yearly" ? "font-semibold text-foreground" : "text-muted-foreground",
-              )}
-            >
-              Yearly
-            </span>
-            <span className="rounded-full bg-secondary/15 px-2 py-0.5 text-[10px] font-bold uppercase text-secondary">
-              Save 20%
-            </span>
-          </div>
+          <h2 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">
+            Grow through partnerships. Pay when it works.
+          </h2>
+          <p className="mt-3 text-muted-foreground">
+            No upfront costs. No long term commitments. You only pay when Bramsy
+            helps you create a qualified partnership opportunity.
+          </p>
         </div>
 
-        <div className="grid items-stretch gap-4 lg:grid-cols-3">
-          {PLANS.map((plan) => (
-            <div
-              key={plan.name}
-              className={cn(
-                "flex flex-col rounded-2xl border p-8 text-left transition-all",
-                plan.featured
-                  ? "z-10 scale-[1.02] border-transparent bg-foreground text-white shadow-2xl"
-                  : "border-border bg-card",
-              )}
+        <div className="mx-auto mt-12 grid max-w-4xl items-stretch gap-4 md:grid-cols-2">
+          <article className="flex flex-col rounded-2xl border border-border bg-card p-8 text-left shadow-[var(--shadow-card)]">
+            <h3 className="font-display text-xl font-bold tracking-tight">
+              Free to join
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              Create your brand profile and become part of the Bramsy ecosystem.
+            </p>
+
+            <p className="mt-6 font-display text-4xl font-bold tracking-tight">
+              €0
+            </p>
+            <p className="mt-1 text-sm text-muted-foreground">No subscription</p>
+
+            <ul className="mt-8 flex-1 space-y-3 border-t border-border pt-8 text-sm text-muted-foreground">
+              {FREE_INCLUDES.map((item) => (
+                <li key={item} className="flex items-start gap-3">
+                  <Check className="mt-0.5 size-4 shrink-0 text-primary" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+
+            <Link to="/signup" className="btn-primary mt-10 w-full">
+              Join free
+            </Link>
+          </article>
+
+          <article
+            className={cn(
+              "flex flex-col rounded-2xl border border-transparent bg-foreground p-8 text-left text-white shadow-2xl",
+            )}
+          >
+            <h3 className="font-display text-xl font-bold tracking-tight">
+              Successful partnership fee
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-white/65">
+              Pay only when a partnership is activated. Pricing is based on the
+              value and scope of the collaboration.
+            </p>
+
+            <ul className="mt-8 flex-1 space-y-5 border-t border-white/15 pt-8">
+              {PARTNERSHIP_TYPES.map((type) => (
+                <li key={type.name}>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <p className="text-sm font-semibold">{type.name}</p>
+                    <p className="shrink-0 text-sm font-semibold text-primary">
+                      {type.price}
+                    </p>
+                  </div>
+                  <p className="mt-1 text-sm leading-relaxed text-white/60">
+                    {type.detail}
+                  </p>
+                </li>
+              ))}
+            </ul>
+
+            <Link
+              to="/contact"
+              className="mt-10 inline-flex h-12 w-full items-center justify-center rounded-full bg-primary text-sm font-semibold text-white transition-colors hover:bg-[#058a80]"
             >
-              <div className="mb-8">
-                <h3 className="text-lg font-bold">{plan.name}</h3>
-                <p
-                  className={cn(
-                    "text-sm",
-                    plan.featured ? "text-white/65" : "text-muted-foreground",
-                  )}
-                >
-                  {plan.description}
-                </p>
-              </div>
-
-              <div className="mb-8 flex items-baseline gap-1">
-                <span
-                  className={cn(
-                    "text-2xl font-medium",
-                    plan.featured ? "text-white/65" : "text-muted-foreground",
-                  )}
-                >
-                  $
-                </span>
-                <span className="text-5xl font-bold">
-                  {billing === "monthly" ? plan.monthly : plan.yearly}
-                </span>
-                <span
-                  className={cn(
-                    "text-sm",
-                    plan.featured ? "text-white/65" : "text-muted-foreground",
-                  )}
-                >
-                  /mo
-                </span>
-              </div>
-
-              <Link
-                to="/signup"
-                className={cn(
-                  "mb-10 inline-flex h-12 w-full items-center justify-center rounded-full text-sm font-semibold transition-colors",
-                  plan.featured
-                    ? "bg-primary text-white hover:bg-[#058a80]"
-                    : "border border-primary text-foreground hover:bg-primary/8",
-                )}
-              >
-                Select plan
-              </Link>
-
-              <ul
-                className={cn(
-                  "space-y-3 border-t pt-8 text-sm",
-                  plan.featured ? "border-white/15 text-white/85" : "border-border text-muted-foreground",
-                )}
-              >
-                {plan.features.map((feature) => (
-                  <li key={feature} className="flex items-center gap-3">
-                    <Check className="size-4 shrink-0 text-primary" />
-                    {feature}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+              Get started
+            </Link>
+          </article>
         </div>
       </div>
     </section>

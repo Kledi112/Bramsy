@@ -91,7 +91,7 @@ function Feature({
   return (
     <div
       className={cn(
-        "group/feature relative flex flex-col py-10 lg:border-r lg:border-border",
+        "group/feature relative flex flex-col py-5 lg:py-10 lg:border-r lg:border-border",
         index % 3 === 0 && "lg:border-l lg:border-border",
         isTopRow && "lg:border-b lg:border-border",
       )}
