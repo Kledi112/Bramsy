@@ -1,4 +1,4 @@
-import { Outlet, createRootRoute, Link } from "@tanstack/react-router";
+import { Outlet, createRootRoute, Link, useRouterState } from "@tanstack/react-router";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 
@@ -8,6 +8,13 @@ export const Route = createRootRoute({
 });
 
 function RootComponent() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isAppShell = pathname.startsWith("/dashboard");
+
+  if (isAppShell) {
+    return <Outlet />;
+  }
+
   return (
     <>
       <Header />

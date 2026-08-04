@@ -1,3 +1,21 @@
+# Dependencies
+node_modules
+
+# Build
+dist
+dist-ssr
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+service-account*.json
+
 # Logs
 logs
 *.log
@@ -7,12 +25,8 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
+# Local / editor
 *.local
-
-# Editor directories and files
 .vscode/*
 !.vscode/extensions.json
 .idea

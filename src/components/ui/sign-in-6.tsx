@@ -1,10 +1,11 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { signIn, signUp } from "@/lib/auth";
 
 function GoogleIcon() {
   return (
@@ -49,13 +50,37 @@ type SignIn6Props = {
 };
 
 export function SignIn6({ mode = "signin" }: SignIn6Props) {
-  const [submitted, setSubmitted] = useState(false);
+  const navigate = useNavigate();
   const isSignup = mode === "signup";
   const idPrefix = isSignup ? "su" : "ss";
 
-  const onSubmit = (event: FormEvent) => {
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+
+  const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
-    setSubmitted(true);
+    setError(null);
+    setSuccess(null);
+    setPending(true);
+
+    try {
+      if (isSignup) {
+        await signUp({ fullName, email, password });
+        setSuccess("Account created. You’re signed in.");
+      } else {
+        await signIn({ email, password });
+        setSuccess("Signed in successfully.");
+      }
+      await navigate({ to: "/dashboard" });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    } finally {
+      setPending(false);
+    }
   };
 
   return (
@@ -89,6 +114,7 @@ export function SignIn6({ mode = "signin" }: SignIn6Props) {
       <form
         onSubmit={onSubmit}
         className="flex flex-col justify-center gap-5 p-8"
+        noValidate
       >
         <div className="flex flex-col gap-1">
           <span className="text-lg font-semibold">
@@ -121,8 +147,12 @@ export function SignIn6({ mode = "signin" }: SignIn6Props) {
               <Input
                 id={`${idPrefix}-name`}
                 required
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
                 placeholder="Alex Morgan"
                 autoComplete="name"
+                maxLength={100}
+                title="Letters, spaces, hyphens, and apostrophes only"
               />
             </div>
           )}
@@ -134,8 +164,11 @@ export function SignIn6({ mode = "signin" }: SignIn6Props) {
               id={`${idPrefix}-email`}
               type="email"
               required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               placeholder="you@brand.com"
               autoComplete="email"
+              maxLength={255}
             />
           </div>
           <div className="flex flex-col gap-1.5">
@@ -156,19 +189,34 @@ export function SignIn6({ mode = "signin" }: SignIn6Props) {
               id={`${idPrefix}-password`}
               type="password"
               required
-              placeholder="••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="8–12 characters"
               autoComplete={isSignup ? "new-password" : "current-password"}
+              minLength={8}
+              maxLength={12}
             />
           </div>
         </div>
 
-        <Button type="submit" className="w-full">
-          {isSignup ? "Sign up" : "Sign in"}
+        <Button type="submit" className="w-full" disabled={pending}>
+          {pending
+            ? isSignup
+              ? "Creating account…"
+              : "Signing in…"
+            : isSignup
+              ? "Sign up"
+              : "Sign in"}
         </Button>
 
-        {submitted && (
+        {error && (
+          <p className="text-center text-xs text-red-600" role="alert">
+            {error}
+          </p>
+        )}
+        {success && (
           <p className="text-center text-xs text-secondary" role="status">
-            Auth is coming soon — this is a UI preview.
+            {success}
           </p>
         )}
 
