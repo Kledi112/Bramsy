@@ -1,8 +1,6 @@
-import { useState } from "react";
 import {
   ArrowRight,
   Eye,
-  Star,
   TrendingUp,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -17,13 +15,6 @@ type DashboardHomeProps = {
   userName: string;
   /** Placeholder switcher for the three designed states */
   state?: DashboardPlaceholderState;
-};
-
-type ShortlistItem = {
-  id: string;
-  category: string;
-  match: number;
-  note: string;
 };
 
 const PLACEHOLDER_PARTNERSHIPS = [
@@ -92,7 +83,6 @@ const FEATURED_MATCH = {
   audience: "EU · women 25–40",
   fit: "Non-competing skincare + recovery brand with overlapping values",
   type: "Co-marketing",
-  note: "Co-marketing · recovery overlap",
 };
 
 function greetingForHour(hour: number) {
@@ -120,28 +110,6 @@ export function DashboardHome({
 }: DashboardHomeProps) {
   const greeting = greetingForHour(new Date().getHours());
   const initials = initialsFromName(userName);
-  const [shortlist, setShortlist] = useState<ShortlistItem[]>([]);
-
-  const featuredShortlisted = shortlist.some(
-    (item) => item.id === FEATURED_MATCH.id,
-  );
-
-  const toggleFeaturedShortlist = () => {
-    setShortlist((current) => {
-      if (current.some((item) => item.id === FEATURED_MATCH.id)) {
-        return current.filter((item) => item.id !== FEATURED_MATCH.id);
-      }
-      return [
-        {
-          id: FEATURED_MATCH.id,
-          category: FEATURED_MATCH.category,
-          match: FEATURED_MATCH.match,
-          note: FEATURED_MATCH.note,
-        },
-        ...current,
-      ];
-    });
-  };
 
   if (state === "no-business") {
     return (
@@ -162,9 +130,9 @@ export function DashboardHome({
           </p>
           <button
             type="button"
-            className="mt-2.5 rounded-full bg-primary px-8 py-3 text-sm font-semibold text-primary-foreground transition hover:bg-[#058a80]"
+            className="mt-2.5 rounded-full bg-secondary px-8 py-3 text-sm font-semibold text-secondary-foreground transition hover:opacity-90"
           >
-            Add Business
+            Complete business profile
           </button>
         </div>
       </div>
@@ -198,10 +166,7 @@ export function DashboardHome({
               : "lg:grid-cols-[minmax(280px,0.9fr)_1.1fr]",
           )}
         >
-          <FeaturedMatchCard
-            shortlisted={featuredShortlisted}
-            onToggleShortlist={toggleFeaturedShortlist}
-          />
+          <FeaturedMatchCard />
           {hasPartnerships && <StartPartnershipCard />}
           <IncomingRequestsCard />
         </div>
@@ -440,13 +405,7 @@ function IncomingRequestsCard() {
   );
 }
 
-function FeaturedMatchCard({
-  shortlisted,
-  onToggleShortlist,
-}: {
-  shortlisted: boolean;
-  onToggleShortlist: () => void;
-}) {
+function FeaturedMatchCard() {
   return (
     <section className="relative flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-card)]">
       <div
@@ -459,32 +418,10 @@ function FeaturedMatchCard({
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
             Suggested for you
           </p>
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-bold text-primary">
-              <TrendingUp size={12} />
-              {FEATURED_MATCH.match}% match
-            </span>
-            <button
-              type="button"
-              onClick={onToggleShortlist}
-              aria-label={
-                shortlisted ? "Remove from shortlist" : "Add to shortlist"
-              }
-              aria-pressed={shortlisted}
-              className={cn(
-                "flex h-8 w-8 items-center justify-center rounded-full transition",
-                shortlisted
-                  ? "bg-secondary/15 text-secondary"
-                  : "bg-muted text-muted-foreground hover:text-secondary",
-              )}
-            >
-              <Star
-                size={16}
-                strokeWidth={1.75}
-                className={cn(shortlisted && "fill-secondary")}
-              />
-            </button>
-          </div>
+          <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-bold text-primary">
+            <TrendingUp size={12} />
+            {FEATURED_MATCH.match}% match
+          </span>
         </div>
 
         <div className="mt-5 flex items-center gap-3">

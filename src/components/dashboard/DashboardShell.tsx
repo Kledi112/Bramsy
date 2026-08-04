@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
+import { Link, useRouterState } from "@tanstack/react-router";
 import {
   BarChart3,
   Handshake,
   LayoutDashboard,
-  ListTodo,
   Megaphone,
   Settings,
   Sparkles,
@@ -11,9 +11,13 @@ import {
 import { cn } from "@/lib/utils";
 
 const navItems = [
-  { id: "main", label: "Main screen", icon: LayoutDashboard },
-  { id: "today-focus", label: "Today's focus", icon: ListTodo },
-  { id: "find-partner", label: "Find a partner", icon: Sparkles },
+  { id: "main", label: "Main screen", icon: LayoutDashboard, to: "/dashboard" },
+  {
+    id: "find-partner",
+    label: "Find a partner",
+    icon: Sparkles,
+    to: "/dashboard/find-a-partner",
+  },
   { id: "campaigns", label: "Active campaigns", icon: Handshake },
   { id: "requests", label: "Incoming requests", icon: Megaphone },
   { id: "analytics", label: "Analytics", icon: BarChart3 },
@@ -22,14 +26,18 @@ const navItems = [
 
 type DashboardShellProps = {
   children: ReactNode;
-  /** Placeholder until other panels are built */
-  activeNav?: (typeof navItems)[number]["id"];
 };
 
-export function DashboardShell({
-  children,
-  activeNav = "main",
-}: DashboardShellProps) {
+function isNavActive(pathname: string, to: string) {
+  if (to === "/dashboard") {
+    return pathname === "/dashboard" || pathname === "/dashboard/";
+  }
+  return pathname === to || pathname.startsWith(`${to}/`);
+}
+
+export function DashboardShell({ children }: DashboardShellProps) {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
   return (
     <div className="flex h-dvh overflow-hidden bg-[#eceff3] text-foreground">
       <aside className="flex w-16 shrink-0 flex-col items-center border-r border-black/10 bg-[#e8ebf0] py-4 sm:w-[72px]">
@@ -40,21 +48,39 @@ export function DashboardShell({
         />
 
         <nav className="flex flex-1 flex-col items-center gap-2.5" aria-label="Dashboard">
-          {navItems.map(({ id, label, icon: Icon }) => {
-            const active = id === activeNav;
+          {navItems.map((item) => {
+            const { id, label, icon: Icon } = item;
+            const to = "to" in item ? item.to : undefined;
+            const active = to ? isNavActive(pathname, to) : false;
+            const className = cn(
+              "flex h-10 w-10 items-center justify-center rounded-full transition-colors",
+              active
+                ? "bg-[#1f2937] text-white"
+                : "text-[#374151] hover:bg-black/5",
+            );
+
+            if (to) {
+              return (
+                <Link
+                  key={id}
+                  to={to}
+                  title={label}
+                  aria-label={label}
+                  aria-current={active ? "page" : undefined}
+                  className={className}
+                >
+                  <Icon size={18} strokeWidth={1.75} />
+                </Link>
+              );
+            }
+
             return (
               <button
                 key={id}
                 type="button"
                 title={label}
                 aria-label={label}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "flex h-10 w-10 items-center justify-center rounded-full transition-colors",
-                  active
-                    ? "bg-[#1f2937] text-white"
-                    : "text-[#374151] hover:bg-black/5",
-                )}
+                className={className}
               >
                 <Icon size={18} strokeWidth={1.75} />
               </button>
@@ -63,7 +89,7 @@ export function DashboardShell({
         </nav>
       </aside>
 
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col px-5 py-4 sm:px-8 sm:py-5 lg:px-10">
+      <div className="scrollbar-hide flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto px-5 py-4 sm:px-8 sm:py-5 lg:px-10">
         {children}
       </div>
     </div>

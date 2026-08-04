@@ -1,16 +1,6 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
-import {
-  DashboardHome,
-  type DashboardPlaceholderState,
-} from "@/components/dashboard/DashboardHome";
-import { fetchMe, type AuthUser } from "@/lib/auth";
-
-/**
- * Placeholder until business / partnership data exists.
- * Switch between: "no-business" | "no-partnerships" | "populated"
- */
-const DASHBOARD_STATE: DashboardPlaceholderState = "populated";
+import { fetchMe } from "@/lib/auth";
 
 export const Route = createFileRoute("/dashboard")({
   beforeLoad: async () => {
@@ -20,15 +10,13 @@ export const Route = createFileRoute("/dashboard")({
     }
     return { user };
   },
-  component: DashboardPage,
+  component: DashboardLayout,
 });
 
-function DashboardPage() {
-  const { user } = Route.useRouteContext() as { user: AuthUser };
-
+function DashboardLayout() {
   return (
-    <DashboardShell activeNav="main">
-      <DashboardHome userName={user.fullName} state={DASHBOARD_STATE} />
+    <DashboardShell>
+      <Outlet />
     </DashboardShell>
   );
 }
