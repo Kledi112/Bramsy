@@ -90,8 +90,8 @@ const PLACEHOLDER_REQUESTS = [
 const SNAPSHOT_STATS = [
   { label: "Live campaigns", value: "2", delta: "1 launching", positive: true },
   { label: "Awaiting reply", value: "4", delta: "2 due soon", positive: true },
-  { label: "Total reach", value: "1.2M", delta: "+9%", positive: true },
-  { label: "Engagement rate", value: "4.8%", delta: "+0.6%", positive: true },
+  { label: "Overall Total reach", value: "1.2M", delta: "+9%", positive: true },
+  { label: "Overall Engagement rate", value: "4.8%", delta: "+0.6%", positive: true },
 ];
 const FEATURED_MATCH = {
   id: "featured-wellness",
@@ -190,9 +190,37 @@ export function DashboardHome({
       />
 
       <div className="grid min-h-0 flex-1 gap-4 grid-rows-2">
-        <div className="grid min-h-0 gap-4 lg:grid-cols-[1.4fr_0.6fr] lg:gap-0">
-          <ActivePartnershipsCard partnerships={partnerships} />
-          <SnapshotStrip />
+        <div className="flex min-h-0 flex-col">
+          <div className="mb-3 grid shrink-0 gap-4 lg:grid-cols-[1.4fr_0.6fr] lg:gap-0">
+            <div className="flex items-center justify-between gap-2 lg:border-r lg:border-black/10 lg:pr-6">
+              <div className="flex items-center gap-2">
+                <h2 className="text-lg font-bold tracking-tight">
+                  Active Campaigns
+                </h2>
+                {hasPartnerships && (
+                  <span className="text-xs font-semibold text-primary">
+                    {partnerships.length}
+                  </span>
+                )}
+              </div>
+              {hasPartnerships && (
+                <Link
+                  to="/dashboard/active-campaigns"
+                  className="text-sm font-medium text-primary hover:underline"
+                >
+                  View all
+                </Link>
+              )}
+            </div>
+            <div className="lg:pl-6">
+              <h2 className="text-lg font-bold tracking-tight">Analytics</h2>
+            </div>
+          </div>
+
+          <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[1.4fr_0.6fr] lg:gap-0">
+            <ActivePartnershipsCard partnerships={partnerships} />
+            <SnapshotStrip />
+          </div>
         </div>
 
         <div className="grid min-h-0 gap-4 lg:grid-cols-[1fr_1.15fr]">
@@ -233,9 +261,6 @@ function DashboardHeader({
   );
 }
 
-/** Outline panel — transparent fill, thin border */
-const panel = "rounded-2xl border border-black/10 bg-transparent";
-
 function VerifiedBadge({ className }: { className?: string }) {
   return (
     <svg
@@ -268,26 +293,7 @@ function ActivePartnershipsCard({
   const empty = partnerships.length === 0;
 
   return (
-    <section className="flex h-full min-h-0 flex-col border-black/10 py-1 max-lg:border-b max-lg:pb-4 lg:border-r lg:pr-6">
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <h2 className="text-lg font-bold tracking-tight">Active Campaigns</h2>
-          {!empty && (
-            <span className="text-xs font-semibold text-primary">
-              {partnerships.length}
-            </span>
-          )}
-        </div>
-        {!empty && (
-          <Link
-            to="/dashboard/active-campaigns"
-            className="text-sm font-medium text-primary hover:underline"
-          >
-            View all
-          </Link>
-        )}
-      </div>
-
+    <section className="flex h-full min-h-0 flex-col border-black/10 max-lg:border-b max-lg:pb-4 lg:border-r lg:pr-6">
       {empty ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
           <p className="text-sm text-muted-foreground">No active partnerships yet.</p>
@@ -299,11 +305,11 @@ function ActivePartnershipsCard({
           </Link>
         </div>
       ) : (
-        <ul className="flex min-h-0 flex-1 flex-col justify-center divide-y divide-black/10">
+        <ul className="flex min-h-0 flex-1 flex-col justify-center divide-y divide-black/10 rounded-lg bg-white px-3">
           {partnerships.map((partner) => (
             <li
               key={partner.name}
-              className="flex min-h-0 flex-1 items-center gap-3 py-2.5 first:pt-0 last:pb-0"
+              className="flex min-h-0 flex-1 items-center gap-3 py-2.5"
             >
               {partner.logo ? (
                 <img
@@ -327,19 +333,24 @@ function ActivePartnershipsCard({
                     · {partner.status}
                   </span>
                 </div>
-                <div className="mt-1.5 flex max-w-[11rem] items-center gap-2">
-                  <div className="h-1 flex-1 overflow-hidden rounded-full bg-black/10">
-                    <div
-                      className={cn(
-                        "h-full rounded-full transition-all",
-                        scoreBarColor(partner.score),
-                      )}
-                      style={{ width: `${(partner.score / 10) * 100}%` }}
-                    />
+                <div className="mt-1.5 max-w-[11rem]">
+                  <p className="mb-1 text-xs font-semibold text-muted-foreground">
+                    Performance:
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-black/10">
+                      <div
+                        className={cn(
+                          "h-full rounded-full transition-all",
+                          scoreBarColor(partner.score),
+                        )}
+                        style={{ width: `${(partner.score / 10) * 100}%` }}
+                      />
+                    </div>
+                    <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
+                      {partner.score}/10
+                    </span>
                   </div>
-                  <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
-                    {partner.score}/10
-                  </span>
                 </div>
               </div>
 
@@ -360,40 +371,46 @@ function ActivePartnershipsCard({
 
 function SnapshotStrip() {
   return (
-    <section className="grid h-full min-h-0 grid-cols-2 grid-rows-2 lg:pl-6">
-      {SNAPSHOT_STATS.map((stat, index) => (
+    <section className="h-full min-h-0 lg:pl-6">
+      <div className="relative grid h-full min-h-0 grid-cols-2 grid-rows-2 rounded-lg bg-white">
         <div
-          key={stat.label}
-          className={cn(
-            "flex flex-col items-center justify-center px-4 py-3 text-center",
-            index % 2 === 0 && "border-r border-black/10",
-            index < 2 && "border-b border-black/10",
-          )}
-        >
-          <p className="text-xs text-muted-foreground">{stat.label}</p>
-          <div className="mt-1 flex items-baseline justify-center gap-2">
-            <span className="text-3xl font-bold tracking-tight text-foreground">
-              {stat.value}
-            </span>
-            <span
-              className={cn(
-                "text-sm font-semibold",
-                stat.positive ? "text-primary" : "text-secondary",
-              )}
-            >
-              {stat.delta}
-            </span>
+          aria-hidden
+          className="pointer-events-none absolute inset-y-5 left-1/2 w-px -translate-x-1/2 bg-black/10"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-5 top-1/2 h-px -translate-y-1/2 bg-black/10"
+        />
+        {SNAPSHOT_STATS.map((stat) => (
+          <div
+            key={stat.label}
+            className="flex flex-col items-center justify-center px-4 py-3 text-center"
+          >
+            <p className="text-xs text-muted-foreground">{stat.label}</p>
+            <div className="mt-1 flex items-baseline justify-center gap-2">
+              <span className="text-3xl font-bold tracking-tight text-foreground">
+                {stat.value}
+              </span>
+              <span
+                className={cn(
+                  "text-sm font-semibold",
+                  stat.positive ? "text-primary" : "text-secondary",
+                )}
+              >
+                {stat.delta}
+              </span>
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
     </section>
   );
 }
 
 function IncomingRequestsCard() {
   return (
-    <section className={cn("flex h-full min-h-0 flex-col px-5 py-4 sm:px-6", panel)}>
-      <div className="mb-3 flex items-center justify-between gap-2">
+    <section className="flex h-full min-h-0 flex-col">
+      <div className="mb-3 flex shrink-0 items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <h2 className="text-lg font-bold tracking-tight">Incoming Requests</h2>
           <span className="text-xs font-semibold text-secondary">
@@ -408,13 +425,13 @@ function IncomingRequestsCard() {
         </Link>
       </div>
 
-      <ul className="flex min-h-0 flex-1 flex-col gap-2">
+      <ul className="flex min-h-0 flex-1 flex-col justify-center divide-y divide-black/10 rounded-lg bg-white px-3">
         {PLACEHOLDER_REQUESTS.map((request) => {
           const strongMatch = request.match >= 70;
           return (
             <li
               key={`${request.category}-${request.date}`}
-              className="flex items-center gap-3 rounded-xl border border-black/10 bg-transparent px-3 py-2.5 transition-colors hover:border-black/20"
+              className="flex min-h-0 flex-1 items-center gap-3 py-2.5"
             >
               <div
                 className={cn(
@@ -453,9 +470,10 @@ function IncomingRequestsCard() {
 
               <button
                 type="button"
-                className="shrink-0 rounded-full border border-black/10 px-3 py-1.5 text-xs font-semibold text-foreground transition hover:border-primary hover:text-primary"
+                className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-primary transition hover:underline"
               >
                 Review
+                <ArrowRight size={14} className="opacity-70" />
               </button>
             </li>
           );

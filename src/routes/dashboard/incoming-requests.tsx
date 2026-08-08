@@ -256,7 +256,7 @@ function IncomingRequestsPage() {
         </div>
       </section>
 
-      <ul className="flex min-w-0 w-full flex-col">
+      <ul className="flex min-w-0 w-full flex-col divide-y divide-black/10 rounded-lg bg-white px-3">
         {requests.length === 0 ? (
           <li className="flex flex-1 flex-col items-center justify-center py-12 text-center">
             <p className="text-sm text-muted-foreground">
@@ -290,7 +290,7 @@ function RequestRow({ request }: { request: IncomingRequest }) {
     <button
       type="button"
       onClick={openRequest}
-      className="group flex w-full flex-col gap-4 border-b border-black/10 px-3 py-4 text-left transition-colors hover:bg-[#eceff3]/55 sm:flex-row sm:items-center sm:gap-5 sm:px-4 lg:gap-6"
+      className="group flex w-full flex-col gap-4 px-3 py-4 text-left transition-colors hover:bg-[#eceff3]/55 sm:flex-row sm:items-center sm:gap-5 sm:px-4 lg:gap-6"
     >
       <div className="flex min-w-0 flex-[1.4] items-center gap-3">
         <div

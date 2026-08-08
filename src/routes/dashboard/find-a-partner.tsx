@@ -13,10 +13,11 @@ import {
   ArrowRight,
   ArrowUp,
   Check,
+  ChevronLeft,
   ChevronRight,
   LoaderCircle,
   Sparkles,
-  Users,
+  UserPlus,
 } from "lucide-react";
 import type { DashboardPlaceholderState } from "@/components/dashboard/DashboardHome";
 import { downloadOpportunityPdf } from "@/lib/opportunityPdf";
@@ -39,15 +40,12 @@ import { cn } from "@/lib/utils";
  */
 const FIND_PARTNER_STATE: DashboardPlaceholderState = "populated";
 
-/** Recessed wells — match DashboardHome surfaces */
+/** Accent surfaces — list panels use white + dividers like DashboardHome */
 const well =
   "rounded-2xl bg-[#e0e4ea] shadow-[inset_0_1px_0_rgb(255_255_255_/_0.45),inset_0_1px_2px_rgb(17_24_39_/_0.06)]";
 const wellTeal =
   "rounded-2xl bg-[#cfece9] shadow-[inset_0_1px_0_rgb(255_255_255_/_0.5),inset_0_1px_2px_rgb(6_163_151_/_0.12)]";
-const wellOrange =
-  "rounded-2xl bg-secondary/[0.08] shadow-[inset_0_1px_0_rgb(255_255_255_/_0.35),inset_0_1px_2px_rgb(255_107_53_/_0.08)]";
-const wellChip =
-  "rounded-xl bg-[#eceff3]/70 transition-colors hover:bg-[#eceff3]";
+const stripPanel = "divide-y divide-black/10 rounded-lg bg-white px-3";
 const fieldSurface =
   "w-full rounded-xl border-0 bg-[#eceff3]/70 px-3.5 text-sm outline-none transition focus:bg-[#eceff3] focus:ring-2 focus:ring-primary/20";
 
@@ -362,7 +360,137 @@ const PLACEHOLDER_SEARCHES: SavedSearch[] = [
     submittedAt: "3 Aug 2026",
     status: "submitted",
   },
+  {
+    id: "2143",
+    title: "Partner rewards · DACH",
+    campaigns: ["Partner rewards"],
+    channels: ["Email", "Loyalty & customer accounts"],
+    market: "In other markets · Germany, Austria, Switzerland",
+    brands: "2 brands",
+    submittedAt: "22 Jul 2026",
+    status: "ready",
+    resultCount: 4,
+  },
+  {
+    id: "2142",
+    title: "Customer reactivation",
+    campaigns: ["Customer reactivation"],
+    channels: ["Email", "Post-purchase", "Social media"],
+    market: "In my current market",
+    brands: "3 brands",
+    submittedAt: "18 Jul 2026",
+    status: "under-review",
+    eta: "Usually 2–4 business days",
+  },
+  {
+    id: "2141",
+    title: "Partner bundle · Nordics",
+    campaigns: ["Partner bundle"],
+    channels: ["Website & online store", "Social media"],
+    market: "In other markets · Sweden, Norway, Denmark",
+    brands: "2 brands",
+    submittedAt: "12 Jul 2026",
+    status: "submitted",
+  },
+  {
+    id: "2140",
+    title: "Partner audience exchange",
+    campaigns: ["Partner audience exchange"],
+    channels: ["Email", "Paid advertising"],
+    market: "Worldwide",
+    brands: "3 brands",
+    submittedAt: "5 Jul 2026",
+    status: "under-review",
+    eta: "Usually 2–4 business days",
+  },
+  {
+    id: "2139",
+    title: "Growth ecosystem · France",
+    campaigns: ["Growth ecosystem"],
+    channels: ["Email", "Social media", "Website & online store"],
+    market: "In other markets · France",
+    brands: "5–8 brands",
+    submittedAt: "28 Jun 2026",
+    status: "submitted",
+  },
+  {
+    id: "2138",
+    title: "Partner rewards",
+    campaigns: ["Partner rewards"],
+    channels: ["Email", "Packaging, flyers & QR codes"],
+    market: "In my current market",
+    brands: "2 brands",
+    submittedAt: "20 Jun 2026",
+    status: "ready",
+    resultCount: 3,
+  },
+  {
+    id: "2137",
+    title: "Partner bundle · Iberia",
+    campaigns: ["Partner bundle"],
+    channels: ["Social media", "Paid advertising", "Email"],
+    market: "In other markets · Spain, Portugal",
+    brands: "2 brands",
+    submittedAt: "14 Jun 2026",
+    status: "under-review",
+    eta: "Usually 2–4 business days",
+  },
+  {
+    id: "2136",
+    title: "Growth ecosystem · UK",
+    campaigns: ["Growth ecosystem"],
+    channels: ["Email", "Loyalty & customer accounts"],
+    market: "In other markets · United Kingdom",
+    brands: "5–8 brands",
+    submittedAt: "8 Jun 2026",
+    status: "submitted",
+  },
+  {
+    id: "2135",
+    title: "Partner audience exchange · US",
+    campaigns: ["Partner audience exchange"],
+    channels: ["Social media", "Website & online store"],
+    market: "In other markets · United States",
+    brands: "2 brands",
+    submittedAt: "1 Jun 2026",
+    status: "ready",
+    resultCount: 6,
+  },
+  {
+    id: "2134",
+    title: "Customer reactivation · Italy",
+    campaigns: ["Customer reactivation"],
+    channels: ["Email", "Post-purchase"],
+    market: "In other markets · Italy",
+    brands: "3 brands",
+    submittedAt: "25 May 2026",
+    status: "under-review",
+    eta: "Usually 2–4 business days",
+  },
+  {
+    id: "2133",
+    title: "Partner rewards · Benelux",
+    campaigns: ["Partner rewards"],
+    channels: ["Email", "Social media", "Loyalty & customer accounts"],
+    market: "In other markets · Netherlands, Belgium",
+    brands: "2 brands",
+    submittedAt: "18 May 2026",
+    status: "submitted",
+  },
+  {
+    id: "2132",
+    title: "Partner bundle · APAC",
+    campaigns: ["Partner bundle"],
+    channels: ["Website & online store", "Paid advertising"],
+    market: "In other markets · Japan, Australia, Singapore",
+    brands: "3 brands",
+    submittedAt: "10 May 2026",
+    status: "under-review",
+    eta: "Usually 2–4 business days",
+  },
 ];
+
+const SEARCHES_PER_PAGE = 5;
 
 const DEFAULT_WHY =
   "Strong audience alignment, complementary product potential and compatible brand positioning make this a promising partnership opportunity.";
@@ -759,7 +887,7 @@ function FindPartnerFlow({
           </p>
         </header>
 
-        <section className={cn("p-5 sm:p-6", well)}>
+        <section className="rounded-lg bg-white p-5 sm:p-6">
           <div className="space-y-4">
             <Field
               label="Brand name"
@@ -851,80 +979,110 @@ function FindPartnerFlow({
 
   if (searchStep === "hub") {
     return (
-      <div className="grid min-h-0 flex-1 gap-4 overflow-hidden lg:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="flex min-h-0 flex-col justify-center gap-5 overflow-y-auto py-2">
-          <section className={cn("relative overflow-hidden p-6 text-center sm:p-8", wellTeal)}>
-            <div
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgb(6_163_151_/_0.28),transparent_55%)]"
-              aria-hidden
-            />
-            <div className="relative">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#eceff3]/80 text-primary">
-                <Sparkles size={22} strokeWidth={1.75} />
-              </div>
-              <h1 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">
-                Find a partner
-              </h1>
-              <p className="mt-2 text-base font-medium text-foreground">
-                Discover your next brand partnership
-              </p>
-              <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">
-                Bramsy uses your brand profile, audience and positioning to
-                identify complementary brands and create partnership opportunities
-                that fit your business.
-              </p>
-              <button
-                type="button"
-                onClick={() => setSearchStep("campaign")}
-                className="mt-7 rounded-full bg-secondary px-8 py-3 text-sm font-semibold text-secondary-foreground transition hover:opacity-90"
-              >
-                Start partner search
-              </button>
-            </div>
-          </section>
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden">
+        <header className="shrink-0">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            Find a partner
+          </h1>
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            Discover complementary brands matched to your profile
+          </p>
+        </header>
 
-          <section className={cn("p-6 sm:p-7", wellOrange)}>
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 text-secondary">
-                  <Users size={18} strokeWidth={1.75} />
-                  <h2 className="text-lg font-bold tracking-tight text-foreground">
-                    Already have a partner in mind?
-                  </h2>
+        <div className="grid min-h-0 flex-1 gap-4 overflow-hidden lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)] lg:gap-0">
+          <YourSearchesPanel
+            searches={searches}
+            onOpenSearch={(searchId) => {
+              void navigate({
+                to: "/dashboard/find-a-partner",
+                search: { id: searchId },
+              });
+            }}
+          />
+
+          <div className="flex min-h-0 flex-col gap-4 overflow-hidden lg:pl-6">
+            <section
+              className={cn(
+                "relative flex min-h-0 flex-[6] flex-col overflow-hidden",
+                wellTeal,
+              )}
+            >
+              <div
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgb(6_163_151_/_0.28),transparent_55%)]"
+                aria-hidden
+              />
+              <div className="relative flex flex-1 flex-col px-5 py-5 sm:px-6">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
+                  New search
+                </p>
+                <div className="mt-4 flex items-center gap-3">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#eceff3]/80 text-primary">
+                    <Sparkles size={18} strokeWidth={1.75} />
+                  </div>
+                  <div className="min-w-0">
+                    <h2 className="text-lg font-bold tracking-tight text-foreground">
+                      Start a partner search
+                    </h2>
+                    <p className="text-xs text-muted-foreground">
+                      Matched to your brand profile
+                    </p>
+                  </div>
+                </div>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                  Tell Bramsy the campaign format, scale and markets you want —
+                  we&apos;ll surface complementary brands for review.
+                </p>
+                <div className="mt-auto pt-4">
+                  <button
+                    type="button"
+                    onClick={() => setSearchStep("campaign")}
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-secondary px-5 py-2.5 text-sm font-semibold text-secondary-foreground transition hover:opacity-90 sm:w-auto"
+                  >
+                    Start partner search
+                    <ArrowRight size={15} />
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <section className="relative flex min-h-0 flex-[4] flex-col overflow-hidden rounded-2xl border border-black/10 bg-white">
+              <div className="relative flex flex-1 flex-col px-5 py-5 sm:px-6">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-secondary">
+                  Know a brand
+                </p>
+                <div className="mt-3 flex items-center gap-3">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#eceff3]/80 text-secondary">
+                    <UserPlus size={18} strokeWidth={1.75} />
+                  </div>
+                  <div className="min-w-0">
+                    <h2 className="text-base font-bold tracking-tight text-foreground sm:text-lg">
+                      Already have a partner?
+                    </h2>
+                    <p className="text-xs text-muted-foreground">
+                      First campaign free when they join
+                    </p>
+                  </div>
                 </div>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  Not every great partnership starts with a search.
+                  Invite them to Bramsy and connect once their profile is ready.
                 </p>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  If you already know a brand you would like to collaborate
-                  with, invite them to join Bramsy. Once they create their
-                  profile and join the partnership, your first campaign is free.
-                </p>
+                <div className="mt-auto pt-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode("invite");
+                      setInviteStep("form");
+                    }}
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-[#058a80] sm:w-auto"
+                  >
+                    Invite a brand
+                    <ArrowRight size={15} />
+                  </button>
+                </div>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setMode("invite");
-                  setInviteStep("form");
-                }}
-                className="inline-flex shrink-0 items-center justify-center gap-1.5 self-start rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-[#058a80] sm:self-center"
-              >
-                Invite a brand to Bramsy
-                <ArrowRight size={15} />
-              </button>
-            </div>
-          </section>
+            </section>
+          </div>
         </div>
-
-        <YourSearchesPanel
-          searches={searches}
-          onOpenSearch={(searchId) => {
-            void navigate({
-              to: "/dashboard/find-a-partner",
-              search: { id: searchId },
-            });
-          }}
-        />
       </div>
     );
   }
@@ -951,7 +1109,7 @@ function FindPartnerFlow({
           onNext={() => setSearchStep("scale")}
           nextDisabled={!canContinueCampaign}
         >
-          <div className="space-y-3">
+          <div className={stripPanel}>
             {CAMPAIGN_OPTIONS.map((option) => (
               <ChoiceRow
                 key={option.id}
@@ -982,7 +1140,7 @@ function FindPartnerFlow({
           onNext={() => setSearchStep("channels")}
           nextDisabled={!canContinueScale}
         >
-          <div className="space-y-3">
+          <div className={stripPanel}>
             {scaleOptions.map((option) => (
               <ChoiceRow
                 key={option.id}
@@ -1010,7 +1168,7 @@ function FindPartnerFlow({
                 back and adjust campaign or scale.
               </p>
             ) : (
-              <div className="space-y-3">
+              <div className={stripPanel}>
                 {channelOptions.map((option) => (
                   <ChoiceRow
                     key={option.id}
@@ -1034,7 +1192,7 @@ function FindPartnerFlow({
           onNext={() => setSearchStep("notes")}
           nextDisabled={!canContinueLocation}
         >
-          <div className="space-y-3">
+          <div className={stripPanel}>
             {MARKET_OPTIONS.map((option) => (
               <ChoiceRow
                 key={option.id}
@@ -1174,7 +1332,7 @@ function FindPartnerFlow({
           nextLabel="Find partnership opportunities"
           nextVariant="secondary"
         >
-          <div className={cn("space-y-4 p-5", well)}>
+          <div className="space-y-4 rounded-lg bg-white p-5">
             <ReviewBlock
               label="Partnership"
               values={[campaignLabel || "—"]}
@@ -1211,75 +1369,200 @@ function YourSearchesPanel({
   searches: SavedSearch[];
   onOpenSearch: (id: string) => void;
 }) {
+  const [page, setPage] = useState(1);
+  const totalPages = Math.max(1, Math.ceil(searches.length / SEARCHES_PER_PAGE));
+  const currentPage = Math.min(page, totalPages);
+  const pageStart = (currentPage - 1) * SEARCHES_PER_PAGE;
+  const pageItems = searches.slice(pageStart, pageStart + SEARCHES_PER_PAGE);
+
+  useEffect(() => {
+    if (page > totalPages) setPage(totalPages);
+  }, [page, totalPages]);
+
   return (
-    <aside className={cn("flex min-h-0 flex-col", well)}>
-      <div className="flex items-center justify-between gap-2 px-4 py-3.5">
-        <h2 className="text-base font-bold tracking-tight">Your searches</h2>
-        <span className="text-[11px] font-semibold text-primary">
-          {searches.length}
-        </span>
+    <aside className="flex min-h-0 flex-col border-black/10 max-lg:border-b max-lg:pb-4 lg:border-r lg:pr-6">
+      <div className="mb-3 flex shrink-0 items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <h2 className="text-lg font-bold tracking-tight">Recent searches</h2>
+          <span className="text-xs font-semibold text-primary">
+            {searches.length}
+          </span>
+        </div>
       </div>
 
       {searches.length === 0 ? (
-        <div className="flex flex-1 flex-col items-center justify-center gap-2 px-4 py-8 text-center">
+        <div className="flex flex-1 flex-col items-center justify-center gap-2 rounded-lg bg-white px-4 py-8 text-center">
           <p className="text-sm text-muted-foreground">No searches yet.</p>
           <p className="text-xs text-muted-foreground">
             Start a partner search to see progress here.
           </p>
         </div>
       ) : (
-        <ul className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3 pt-0">
-          {searches.map((search) => {
-            const status = STATUS_COPY[search.status];
-            return (
-              <li key={search.id}>
-                <button
-                  type="button"
-                  onClick={() => onOpenSearch(search.id)}
-                  className={cn("w-full p-3 text-left", wellChip)}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="text-[11px] font-semibold text-primary">
-                        #{search.id}
-                      </p>
-                      <p className="mt-0.5 truncate text-sm font-semibold text-foreground">
-                        {search.title}
-                      </p>
+        <>
+          <ul className="flex min-h-0 flex-1 flex-col divide-y divide-black/10 overflow-hidden rounded-lg bg-white">
+            {pageItems.map((search) => {
+              const status = STATUS_COPY[search.status];
+              const isReady = search.status === "ready";
+              const suggestions = SEARCH_SUGGESTIONS[search.id] ?? [];
+              const topFits = suggestions.slice(0, 3);
+              const bestMatch = topFits[0]?.match;
+              const resultCount =
+                search.resultCount ?? (suggestions.length || 5);
+
+              return (
+                <li key={search.id} className="flex min-h-0 flex-1 flex-col">
+                  <button
+                    type="button"
+                    onClick={() => onOpenSearch(search.id)}
+                    className="flex min-h-0 w-full flex-1 items-center gap-3 overflow-hidden px-3 py-2 text-left transition-colors hover:bg-black/[0.03] sm:gap-3.5 sm:px-4"
+                  >
+                    <div
+                      className={cn(
+                        "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[11px] font-bold",
+                        isReady
+                          ? "bg-secondary/15 text-secondary"
+                          : search.status === "under-review"
+                            ? "bg-primary/15 text-primary"
+                            : "bg-black/5 text-muted-foreground",
+                      )}
+                      aria-hidden
+                    >
+                      #{search.id.slice(-2)}
                     </div>
+
+                    <div className="min-w-0 flex-1 overflow-hidden">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <p className="truncate text-sm font-semibold text-foreground">
+                          {search.title}
+                        </p>
+                        <span
+                          className={cn(
+                            "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold",
+                            status.className,
+                          )}
+                        >
+                          {status.label}
+                        </span>
+                      </div>
+
+                      <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                        {search.market} · {search.brands}
+                        {" · "}
+                        Submitted {search.submittedAt}
+                      </p>
+
+                      {isReady ? (
+                        <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+                          <p className="text-xs font-semibold text-secondary">
+                            {resultCount} opportunities
+                            {bestMatch != null && (
+                              <span className="font-medium text-muted-foreground">
+                                {" "}
+                                · best {bestMatch}%
+                              </span>
+                            )}
+                          </p>
+                          {topFits.length > 0 && (
+                            <p className="truncate text-[11px] text-muted-foreground">
+                              {topFits
+                                .map((fit) => `${fit.category} ${fit.match}%`)
+                                .join(" · ")}
+                            </p>
+                          )}
+                          {topFits.length === 0 &&
+                            search.campaigns.length > 0 && (
+                              <p className="truncate text-[11px] text-muted-foreground">
+                                {search.campaigns.join(", ")}
+                                {" · "}
+                                {search.channels.slice(0, 2).join(" · ")}
+                              </p>
+                            )}
+                        </div>
+                      ) : (
+                        search.status === "under-review" &&
+                        search.eta && (
+                          <p className="mt-0.5 text-xs font-medium text-primary">
+                            {search.eta}
+                          </p>
+                        )
+                      )}
+                    </div>
+
                     <span
                       className={cn(
-                        "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold",
-                        status.className,
+                        "inline-flex shrink-0 items-center gap-1 text-sm font-semibold",
+                        isReady ? "text-secondary" : "text-[#1f2937]",
                       )}
                     >
-                      {status.label}
+                      <span className="hidden sm:inline">
+                        {isReady ? "View results" : "View status"}
+                      </span>
+                      <ArrowRight size={14} className="opacity-70" />
                     </span>
-                  </div>
-                  <p className="mt-1.5 text-xs text-muted-foreground">
-                    {search.market} · {search.brands}
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Submitted {search.submittedAt}
-                  </p>
-                  {search.status === "under-review" && search.eta && (
-                    <p className="mt-2 text-xs font-medium text-primary">
-                      {search.eta}
-                    </p>
-                  )}
-                  {search.status === "ready" && (
-                    <p className="mt-2 text-xs font-semibold text-secondary">
-                      View {search.resultCount ?? 5} results
-                    </p>
-                  )}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+
+          {totalPages > 1 && (
+            <nav
+              className="mt-3 flex shrink-0 items-center justify-center gap-4"
+              aria-label="Recent searches pages"
+            >
+              {currentPage > 1 ? (
+                <button
+                  type="button"
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="inline-flex items-center gap-1 text-sm font-semibold text-foreground transition hover:opacity-70"
+                >
+                  <ArrowLeft size={14} />
+                  Prev
                 </button>
-              </li>
-            );
-          })}
-        </ul>
+              ) : (
+                <span className="w-[3.25rem]" aria-hidden />
+              )}
+
+              <div className="flex items-center gap-3">
+                {Array.from({ length: totalPages }, (_, index) => {
+                  const pageNumber = index + 1;
+                  const active = pageNumber === currentPage;
+                  return (
+                    <button
+                      key={pageNumber}
+                      type="button"
+                      onClick={() => setPage(pageNumber)}
+                      aria-label={`Page ${pageNumber}`}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "text-sm font-semibold tabular-nums transition hover:opacity-70",
+                        active ? "text-foreground" : "text-muted-foreground",
+                      )}
+                    >
+                      {pageNumber}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {currentPage < totalPages ? (
+                <button
+                  type="button"
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  className="inline-flex items-center gap-1 text-sm font-semibold text-foreground transition hover:opacity-70"
+                >
+                  Next
+                  <ArrowRight size={14} />
+                </button>
+              ) : (
+                <span className="w-[3.5rem]" aria-hidden />
+              )}
+            </nav>
+          )}
+        </>
       )}
 
-      <p className="px-4 py-3 text-[11px] leading-relaxed text-muted-foreground">
+      <p className="mt-3 shrink-0 text-[11px] leading-relaxed text-muted-foreground">
         A Bramsy specialist reviews each search before sharing opportunities.
       </p>
     </aside>
@@ -1352,7 +1635,7 @@ function SearchDetailView({
           Back to Find a partner
         </button>
 
-        <section className={cn("p-6", well)}>
+        <section className="rounded-lg bg-white p-6">
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-sm font-semibold text-primary">#{search.id}</p>
             <span
@@ -1478,9 +1761,9 @@ function OpportunityResultsTable({
   };
 
   return (
-    <div className={cn("w-full overflow-x-auto rounded-xl", well)}>
+    <div className="w-full overflow-x-auto rounded-lg bg-white">
       <table className="w-full min-w-[1080px] border-collapse text-left text-sm">
-        <thead className="bg-black/[0.04]">
+        <thead>
           <tr className="border-b border-black/10 text-[0.675rem] font-semibold tracking-[0.06em] text-muted-foreground sm:text-[0.7875rem]">
             <th className="px-3 py-3 font-semibold normal-case tracking-normal sm:px-4">
               Category
@@ -1618,10 +1901,10 @@ function OpportunityResultsTable({
                     event.stopPropagation();
                     onOpen(brand.id);
                   }}
-                  className="inline-flex h-8 items-center gap-0.5 rounded-full bg-transparent px-2.5 text-[0.875rem] font-bold text-[#111827] transition hover:bg-black/5"
+                  className="inline-flex items-center gap-1 text-sm font-semibold text-primary transition hover:underline"
                 >
                   View
-                  <ChevronRight size={18} strokeWidth={2.75} />
+                  <ArrowRight size={14} className="opacity-70" />
                 </button>
               </td>
             </tr>
@@ -2114,8 +2397,8 @@ function ChoiceRow({
       type="button"
       onClick={onClick}
       className={cn(
-        "flex w-full items-start justify-between gap-3 rounded-2xl px-4 py-3.5 text-left transition",
-        selected ? wellTeal : cn(well, "hover:bg-[#d8dce4]"),
+        "flex w-full items-start justify-between gap-3 py-3.5 text-left transition-colors",
+        selected ? "bg-primary/[0.06]" : "hover:bg-[#eceff3]/55",
       )}
     >
       <div className="min-w-0">

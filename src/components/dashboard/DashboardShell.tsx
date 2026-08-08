@@ -30,7 +30,12 @@ const navItems = [
     icon: Megaphone,
     to: "/dashboard/incoming-requests",
   },
-  { id: "analytics", label: "Analytics", icon: BarChart3 },
+  {
+    id: "analytics",
+    label: "Analytics",
+    icon: BarChart3,
+    to: "/dashboard/analytics",
+  },
   { id: "settings", label: "Settings", icon: Settings },
 ] as const;
 
