@@ -1,77 +1,248 @@
 import type { ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
 import {
   BadgeCheck,
   BarChart3,
   Gift,
+  Handshake,
   Megaphone,
-  Share2,
+  Package,
+  RefreshCw,
   ShoppingBag,
+  TrendingUp,
+  Users,
 } from "lucide-react";
+import {
+  campaignFormats,
+  campaignFormatsIntro,
+  channelTouchpoints,
+  outcomes,
+  outcomesIntro,
+  solutionsIntro,
+  verifiedByBramsy,
+} from "@/content/solutions";
 import { cn } from "@/lib/utils";
 
-const solutions = [
+const campaignIcons: Record<(typeof campaignFormats)[number]["id"], ReactNode> =
   {
-    title: "Co-marketing campaigns",
-    description:
-      "Create joint campaigns with complementary brands and reach new audiences through email, content, shared influencers, promotions and social.",
-    icon: <Megaphone className="size-6" />,
-  },
-  {
-    title: "Commerce partnerships",
-    description:
-      "Launch bundles, cross-selling, partner offers and referral programs while keeping customer ownership protected.",
-    icon: <ShoppingBag className="size-6" />,
-  },
-  {
-    title: "Customer rewards",
-    description:
-      "Increase engagement and retention through shared rewards and loyalty opportunities that attract new audiences.",
-    icon: <Gift className="size-6" />,
-  },
-  {
-    title: "Partner distribution",
-    description:
-      "Distribute offers, samples, flyers and QR campaigns through partner channels while keeping customer relationships protected.",
-    icon: <Share2 className="size-6" />,
-  },
-  {
-    title: "Partnership insights",
-    description:
-      "Track engagement, clicks, conversions and campaign performance to scale the partnerships that create the most value.",
-    icon: <BarChart3 className="size-6" />,
-  },
-  {
-    title: "Verified by Bramsy",
-    description:
-      "Build trust before the first conversation. Connect your commerce platform to verify your business and earn the Verified by Bramsy badge for higher credibility and stronger partnership opportunities.",
-    icon: <BadgeCheck className="size-6" />,
-  },
-];
+    discovery: <Handshake className="size-6" />,
+    bundles: <Package className="size-6" />,
+    reactivation: <RefreshCw className="size-6" />,
+    rewards: <Gift className="size-6" />,
+    ecosystems: <Users className="size-6" />,
+  };
 
-export function SolutionsSection({ id = "solutions" }: { id?: string }) {
+const outcomeIcons: Record<(typeof outcomes)[number]["id"], ReactNode> = {
+  channels: <Megaphone className="size-6" />,
+  audience: <TrendingUp className="size-6" />,
+  commerce: <ShoppingBag className="size-6" />,
+  measure: <BarChart3 className="size-6" />,
+};
+
+const channelsOutcome = outcomes.find((outcome) => outcome.id === "channels")!;
+
+type SolutionsSectionProps = {
+  id?: string;
+  variant?: "teaser" | "full";
+};
+
+export function SolutionsSection({
+  id = "solutions",
+  variant = "teaser",
+}: SolutionsSectionProps) {
+  const isFull = variant === "full";
+
+  const teaserItems = campaignFormats.map((format) => ({
+    title: format.title,
+    description: format.description,
+    icon: campaignIcons[format.id],
+  }));
+
   return (
     <section id={id} className="section-y bg-[#eef1f4]">
       <div className="container-page">
         <div className="max-w-2xl">
           <span className="text-sm font-semibold uppercase tracking-[0.14em] text-primary">
-            Solutions
+            {solutionsIntro.eyebrow}
           </span>
           <h2 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-            Partnership solutions that unlock shared growth
+            {solutionsIntro.title}
           </h2>
           <p className="mt-3 text-muted-foreground">
-            From co-marketing to commerce and distribution — collaborate across
-            channels while keeping customer relationships protected.
+            {solutionsIntro.description}
           </p>
         </div>
 
-        <div className="relative z-10 mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-          {solutions.map((solution, index) => (
-            <Feature key={solution.title} {...solution} index={index} />
+        {isFull ? (
+          <>
+            <div className="mt-14 max-w-2xl">
+              <h3 className="font-display text-xl font-bold tracking-tight sm:text-2xl">
+                {campaignFormatsIntro.title}
+              </h3>
+              <p className="mt-2 text-muted-foreground">
+                {campaignFormatsIntro.description}
+              </p>
+            </div>
+
+            <FeatureGrid
+              className="mt-8"
+              items={campaignFormats.map((format) => ({
+                title: format.title,
+                description: format.description,
+                icon: campaignIcons[format.id],
+              }))}
+              columns={3}
+            />
+
+            <div className="mt-16 max-w-2xl md:mt-20">
+              <h3 className="font-display text-xl font-bold tracking-tight sm:text-2xl">
+                {outcomesIntro.title}
+              </h3>
+              <p className="mt-2 text-muted-foreground">
+                {outcomesIntro.description}
+              </p>
+            </div>
+
+            <FeatureGrid
+              className="mt-8"
+              items={outcomes.map((outcome) => ({
+                title: outcome.title,
+                description: outcome.description,
+                icon: outcomeIcons[outcome.id],
+              }))}
+              columns={2}
+            />
+
+            <VerifiedBanner className="mt-16 md:mt-20" />
+          </>
+        ) : (
+          <>
+            <p className="mt-10 max-w-2xl text-sm font-medium text-foreground/80">
+              {campaignFormatsIntro.description}
+            </p>
+
+            <FeatureGrid className="mt-8" items={teaserItems} columns={3} />
+
+            <ChannelsSpotlight className="mt-12 md:mt-14" />
+
+            <div className="mt-10">
+              <Link
+                to="/solutions"
+                className="text-sm font-semibold text-primary transition-colors hover:text-primary/80"
+              >
+                Explore all solutions
+              </Link>
+            </div>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function ChannelsSpotlight({ className }: { className?: string }) {
+  return (
+    <div
+      className={cn(
+        "relative overflow-hidden border border-border bg-background/80",
+        className,
+      )}
+    >
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-y-0 right-0 w-1/2 bg-[radial-gradient(ellipse_at_right,_rgba(8,143,133,0.08),_transparent_70%)]"
+      />
+      <div className="relative grid gap-8 px-6 py-8 sm:px-8 sm:py-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-start lg:gap-12">
+        <div>
+          <div className="flex items-center gap-3 text-primary">
+            <Megaphone className="size-5" />
+            <span className="text-xs font-semibold uppercase tracking-[0.16em]">
+              Activation
+            </span>
+          </div>
+          <h3 className="mt-4 font-display text-2xl font-bold tracking-tight sm:text-[1.75rem]">
+            {channelsOutcome.title}
+          </h3>
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-[0.975rem]">
+            {channelsOutcome.description}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 gap-x-6 border-t border-border/80 pt-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10">
+          {[
+            channelTouchpoints.filter((_, index) => index % 2 === 0),
+            channelTouchpoints.filter((_, index) => index % 2 === 1),
+          ].map((column, columnIndex) => (
+            <ul key={columnIndex} className="flex flex-col gap-3">
+              {column.map((touchpoint) => (
+                <li
+                  key={touchpoint}
+                  className="flex gap-2 text-sm font-medium leading-snug text-foreground/85"
+                >
+                  <span aria-hidden className="shrink-0 text-primary/70">
+                    ›
+                  </span>
+                  <span>{touchpoint}</span>
+                </li>
+              ))}
+            </ul>
           ))}
         </div>
       </div>
-    </section>
+    </div>
+  );
+}
+
+function VerifiedBanner({ className }: { className?: string }) {
+  return (
+    <div
+      className={cn(
+        "flex flex-col gap-4 border border-border bg-background/70 px-6 py-6 sm:flex-row sm:items-start sm:gap-5 sm:px-8 sm:py-8",
+        className,
+      )}
+    >
+      <span className="shrink-0 text-primary">
+        <BadgeCheck className="size-7" />
+      </span>
+      <div className="max-w-2xl">
+        <h3 className="font-display text-xl font-bold tracking-tight">
+          {verifiedByBramsy.title}
+        </h3>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-[0.975rem]">
+          {verifiedByBramsy.description}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function FeatureGrid({
+  items,
+  columns,
+  className,
+}: {
+  items: { title: string; description: string; icon: ReactNode }[];
+  columns: 2 | 3;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "relative z-10 grid grid-cols-1 md:grid-cols-2",
+        columns === 3 && "lg:grid-cols-3",
+        className,
+      )}
+    >
+      {items.map((item, index) => (
+        <Feature
+          key={item.title}
+          {...item}
+          index={index}
+          columns={columns}
+          total={items.length}
+        />
+      ))}
+    </div>
   );
 }
 
@@ -80,20 +251,25 @@ function Feature({
   description,
   icon,
   index,
+  columns,
+  total,
 }: {
   title: string;
   description: string;
   icon: ReactNode;
   index: number;
+  columns: 2 | 3;
+  total: number;
 }) {
-  const isTopRow = index < 3;
+  const isTopRow = index < columns;
+  const hasMultipleRows = total > columns;
 
   return (
     <div
       className={cn(
-        "group/feature relative flex flex-col py-5 lg:py-10 lg:border-r lg:border-border",
-        index % 3 === 0 && "lg:border-l lg:border-border",
-        isTopRow && "lg:border-b lg:border-border",
+        "group/feature relative flex flex-col py-5 lg:border-r lg:border-border lg:py-10",
+        index % columns === 0 && "lg:border-l lg:border-border",
+        isTopRow && hasMultipleRows && "lg:border-b lg:border-border",
       )}
     >
       {isTopRow ? (
@@ -110,7 +286,7 @@ function Feature({
           </span>
         </div>
       </div>
-      <p className="relative z-10 max-w-xs px-8 text-sm leading-relaxed text-muted-foreground">
+      <p className="relative z-10 max-w-sm px-8 text-sm leading-relaxed text-muted-foreground">
         {description}
       </p>
     </div>

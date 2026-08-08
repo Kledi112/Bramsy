@@ -6,27 +6,27 @@ const steps: ItemContent[] = [
   {
     title: "Create your brand profile",
     description:
-      "Once you register, Bramsy learns about your brand.\nWe analyze your products, audience, positioning, values and growth goals to understand your brand and identify the partnership opportunities that can create real value.",
+      "Once you register, Bramsy learns about your brand.\nWe analyze your products, audience, positioning, values, markets and growth goals to understand where your strongest partnership opportunities may be.",
   },
   {
     title: "Discover complementary brands",
     description:
-      "Bramsy identifies brands that complement your business, not competitors.\nWe look at audience compatibility, product fit, brand values and growth potential to find partnerships where both brands can benefit and grow together.",
+      "Bramsy identifies brands that complement your business, not competitors.\nWe look at audience compatibility, product fit, positioning, markets and growth potential to find brands that could create value together.",
   },
   {
-    title: "Get expert reviewed partnership opportunities",
+    title: "Get curated partnership opportunities",
     description:
-      "Bramsy’s AI analyzes potential brand relationships and identifies promising collaboration opportunities.\nBut every opportunity is carefully reviewed by our experts which evaluate brand fit, audience alignment, category compatibility and partnership potential to ensure every recommendation makes strategic sense.\nYou receive curated opportunities, not random matches.",
+      "Bramsy’s AI analyzes potential matches and identifies promising partnership opportunities.\nEvery opportunity is reviewed by our partnership team for brand fit, audience alignment, category compatibility and partnership potential.\nYou receive curated opportunities, not random matches.",
   },
   {
-    title: "Create new growth opportunities",
+    title: "Choose how you want to grow together",
     description:
-      "Turn partnerships into measurable growth.\nCreate bundles, cross promotions, referral opportunities, customer rewards and commerce collaborations while keeping your customer relationships protected.",
+      "Choose the partnership journey that fits your goal, from partner discovery and introduction to bundles, customer reactivation, rewards and curated growth ecosystems.\nChoose your partnership scale, from two or three brands to larger 5–8 brand ecosystems.",
   },
   {
-    title: "Activate and measure results",
+    title: "Activate and measure",
     description:
-      "Turn partnership opportunities into real customer experiences across digital and offline channels, including email, websites, social media, flyers, promotions and other brand touchpoints.\nMonitor campaign performance with real time insights, including clicks, engagement, conversions and customer response.",
+      "Bring the partnership to life through the channels that fit your campaign.\nSet up the activities, assets and tracking in your shared workspace, then measure clicks, visits, scans, conversions and other campaign activity.",
   },
 ];
 

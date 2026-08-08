@@ -23,15 +23,13 @@ export function AboutSection({ id = "about" }: { id?: string }) {
 
         <div className="mt-10 grid gap-12 lg:grid-cols-2 lg:gap-16">
           <div className="space-y-5 text-[0.975rem] leading-relaxed text-muted-foreground">
-            <p>
-              Bramsy was created by a team with over 22 years of combined
-              experience in marketing, consumer research and brand strategy.
+            <p>   
+              Bramsy was created by a team with over 22 years of combined experience in marketing, consumer research and brand strategy.
             </p>
+            <p>After years of studying how brands grow, compete and connect with customers, we saw how difficult sustainable customer growth can be. Brands invest heavily in advertising to reach new customers, but paid campaigns do not always deliver the right audience or the expected results.</p>
             <p>
-              After years of studying how brands grow, compete and connect with
-              customers, we recognized a major opportunity: some of the strongest
-              growth opportunities come from collaboration between complementary
-              brands.
+              At the same time, complementary brands often have access to similar and highly relevant customer communities, yet there is no simple way to discover these opportunities and turn them into meaningful partnerships. Brands also struggle to find the right partners, coordinate collaborations across channels and understand whether those partnerships actually create value.
+We saw an opportunity to change this. Instead of always paying to reach a new audience, brands can create value together with brands that already reach relevant customers.
             </p>
           </div>
 

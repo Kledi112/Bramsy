@@ -8,7 +8,7 @@ export const Route = createFileRoute("/solutions")({
 function SolutionsPage() {
   return (
     <div className="pt-6">
-      <SolutionsSection />
+      <SolutionsSection variant="full" />
     </div>
   );
 }
