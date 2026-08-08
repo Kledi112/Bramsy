@@ -2,41 +2,19 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import type { AuthUser } from "@/lib/auth";
+import {
+  PLACEHOLDER_CAMPAIGNS,
+  type Campaign,
+  type CampaignStatus,
+  type PartnerLogo,
+} from "@/lib/campaigns";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/dashboard/active-campaigns")({
   component: ActiveCampaignsPage,
 });
 
-type CampaignStatus =
-  | "setting-up"
-  | "ready-to-launch"
-  | "live"
-  | "completed";
-
 type CampaignStatusFilter = "all" | CampaignStatus;
-
-type PartnerLogo = {
-  name: string;
-  src?: string;
-  initial?: string;
-};
-
-type Campaign = {
-  id: string;
-  type: string;
-  partnerLabel: string;
-  logos: [PartnerLogo, PartnerLogo];
-  status: CampaignStatus;
-  /** Partnership progress score out of 10 — shown left of the status pill */
-  progressScore: number;
-  /** Channels · brand count · region — under partner names */
-  meta: string;
-  audienceReached?: string;
-  engagement?: string;
-  launchDate?: string;
-  setupPercent?: number;
-};
 
 const STATUS_FILTERS: {
   id: CampaignStatusFilter;
@@ -56,118 +34,6 @@ const KPI_STATS = [
   { label: "Audience reached", value: "214K", delta: "+9%" },
   { label: "Engagement", value: "11.2K", delta: "+6%" },
 ] as const;
-
-const PLACEHOLDER_CAMPAIGNS: Campaign[] = [
-  {
-    id: "audience-exchange-natural-lab",
-    type: "Partner audience exchange",
-    partnerLabel: "Natural Lab × Wellness partner",
-    logos: [
-      { name: "Natural Lab", src: "/logos/natural-lab.png" },
-      { name: "Wellness partner", initial: "W" },
-    ],
-    status: "live",
-    progressScore: 8,
-    meta: "Email + Website · 2 brands · Germany",
-    audienceReached: "42.8K",
-    engagement: "2.4K",
-  },
-  {
-    id: "partner-bundle-grove",
-    type: "Partner bundle",
-    partnerLabel: "Natural Lab × Grove Home",
-    logos: [
-      { name: "Natural Lab", src: "/logos/natural-lab.png" },
-      { name: "Grove Home", initial: "G" },
-    ],
-    status: "live",
-    progressScore: 9,
-    meta: "Website + Email · 2 brands · Germany",
-    audienceReached: "38.1K",
-    engagement: "3.1K",
-  },
-  {
-    id: "audience-exchange-pulse",
-    type: "Partner audience exchange",
-    partnerLabel: "Natural Lab × Pulse Athletics",
-    logos: [
-      { name: "Natural Lab", src: "/logos/natural-lab.png" },
-      { name: "Pulse Athletics", initial: "P" },
-    ],
-    status: "live",
-    progressScore: 7,
-    meta: "Social + Email · 2 brands · Netherlands",
-    audienceReached: "29.4K",
-    engagement: "1.8K",
-  },
-  {
-    id: "partner-rewards-lumen",
-    type: "Partner rewards",
-    partnerLabel: "Natural Lab × Lumen Coffee",
-    logos: [
-      { name: "Natural Lab", src: "/logos/natural-lab.png" },
-      { name: "Lumen Coffee", initial: "L" },
-    ],
-    status: "live",
-    progressScore: 8,
-    meta: "Loyalty + Email · 2 brands · Germany",
-    audienceReached: "21.6K",
-    engagement: "1.5K",
-  },
-  {
-    id: "customer-reactivation-north",
-    type: "Customer reactivation",
-    partnerLabel: "Natural Lab × North Trail",
-    logos: [
-      { name: "Natural Lab", src: "/logos/natural-lab.png" },
-      { name: "North Trail", initial: "N" },
-    ],
-    status: "live",
-    progressScore: 6,
-    meta: "Email + Post-purchase · 2 brands · Austria",
-    audienceReached: "18.2K",
-    engagement: "0.9K",
-  },
-  {
-    id: "partner-bundle-viva",
-    type: "Partner bundle",
-    partnerLabel: "Natural Lab × Viva Collective",
-    logos: [
-      { name: "Natural Lab", src: "/logos/natural-lab.png" },
-      { name: "Viva Collective", src: "/logos/viva-collective.png" },
-    ],
-    status: "ready-to-launch",
-    progressScore: 6,
-    meta: "Website + Email + Packaging · 2 brands · Germany",
-    launchDate: "18 Aug 2026",
-  },
-  {
-    id: "customer-reactivation-orbit",
-    type: "Customer reactivation",
-    partnerLabel: "Natural Lab × Orbit Goods",
-    logos: [
-      { name: "Natural Lab", src: "/logos/natural-lab.png" },
-      { name: "Orbit Goods", src: "/logos/orbit-goods.png" },
-    ],
-    status: "ready-to-launch",
-    progressScore: 5,
-    meta: "Email + Social · 2 brands · Germany",
-    launchDate: "25 Aug 2026",
-  },
-  {
-    id: "partner-rewards-funkie",
-    type: "Partner rewards",
-    partnerLabel: "Natural Lab × Funkie",
-    logos: [
-      { name: "Natural Lab", src: "/logos/natural-lab.png" },
-      { name: "Funkie", initial: "F" },
-    ],
-    status: "setting-up",
-    progressScore: 7,
-    meta: "3 brands · Germany",
-    setupPercent: 72,
-  },
-];
 
 function progressBarColor(score: number) {
   if (score >= 8) return "bg-primary";
@@ -194,12 +60,6 @@ function initialsFromName(name: string) {
   if (parts.length === 0) return "?";
   if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase();
   return `${parts[0]![0] ?? ""}${parts[1]![0] ?? ""}`.toUpperCase();
-}
-
-/** Workspace route does not exist yet — open shared workspace directly when available. */
-function openCampaignWorkspace(campaignId: string) {
-  // TODO: navigate to shared campaign workspace (no intermediate detail page)
-  void campaignId;
 }
 
 function ActiveCampaignsPage() {
@@ -426,9 +286,9 @@ function CampaignRow({ campaign }: { campaign: Campaign }) {
   const ctaLabel = CTA_LABEL[campaign.status];
 
   return (
-    <button
-      type="button"
-      onClick={() => openCampaignWorkspace(campaign.id)}
+    <Link
+      to="/dashboard/campaigns/$campaignId"
+      params={{ campaignId: campaign.id }}
       className={cn(
         "group grid w-full grid-cols-1 gap-4 border-b border-black/10 px-3 py-4 text-left transition-colors sm:grid-cols-4 sm:items-center sm:gap-5 sm:px-4 lg:gap-6",
         isLive
@@ -491,7 +351,7 @@ function CampaignRow({ campaign }: { campaign: Campaign }) {
           <ArrowRight size={14} className="opacity-70" />
         </span>
       </div>
-    </button>
+    </Link>
   );
 }
 

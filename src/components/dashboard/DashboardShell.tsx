@@ -37,6 +37,13 @@ function isNavActive(pathname: string, to: string) {
   if (to === "/dashboard") {
     return pathname === "/dashboard" || pathname === "/dashboard/";
   }
+  if (to === "/dashboard/active-campaigns") {
+    return (
+      pathname === to ||
+      pathname.startsWith(`${to}/`) ||
+      pathname.startsWith("/dashboard/campaigns/")
+    );
+  }
   return pathname === to || pathname.startsWith(`${to}/`);
 }
 
