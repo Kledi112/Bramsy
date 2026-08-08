@@ -24,7 +24,12 @@ const navItems = [
     icon: Handshake,
     to: "/dashboard/active-campaigns",
   },
-  { id: "requests", label: "Incoming requests", icon: Megaphone },
+  {
+    id: "requests",
+    label: "Incoming requests",
+    icon: Megaphone,
+    to: "/dashboard/incoming-requests",
+  },
   { id: "analytics", label: "Analytics", icon: BarChart3 },
   { id: "settings", label: "Settings", icon: Settings },
 ] as const;

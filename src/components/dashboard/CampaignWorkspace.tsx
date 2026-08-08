@@ -9,6 +9,7 @@ import {
   Link2,
   Mail,
   Monitor,
+  Package,
   QrCode,
 } from "lucide-react";
 import type {
@@ -19,7 +20,7 @@ import type {
   WorkspaceAsset,
   WorkspaceTask,
 } from "@/lib/campaigns";
-import { PRIMARY_CTA, TASK_STATUS_LABEL } from "@/lib/campaigns";
+import { PRIMARY_CTA, TASK_STATUS_LABEL, campaignBrandColumns } from "@/lib/campaigns";
 import {
   ACTIVATION_CHANNEL_OPTIONS,
   availableChannels,
@@ -34,10 +35,11 @@ import {
 } from "@/lib/partnershipMatrices";
 import { cn } from "@/lib/utils";
 
-type TabId = "overview" | "tools" | "performance" | "activity";
+type TabId = "overview" | "setup" | "tools" | "performance" | "activity";
 
 const TABS: { id: TabId; label: string }[] = [
   { id: "overview", label: "Overview" },
+  { id: "setup", label: "Setup" },
   { id: "tools", label: "Tools" },
   { id: "performance", label: "Performance" },
   { id: "activity", label: "Activity" },
@@ -69,6 +71,60 @@ type CampaignWorkspaceProps = {
   userInitials: string;
 };
 
+const SETUP_STEPS = [
+  { id: "reconfirm", label: "Reconfirm setup" },
+  { id: "recommend", label: "Recommendations" },
+  { id: "configure", label: "Audience & activation" },
+  { id: "materials", label: "Materials" },
+  { id: "tracking", label: "Tracking" },
+  { id: "plan", label: "Plan launch" },
+  { id: "check", label: "Launch check" },
+] as const;
+
+type SetupStepId = (typeof SETUP_STEPS)[number]["id"];
+
+const CHANNEL_PLACEMENTS: Record<ActivationChannelId, string[]> = {
+  email: [
+    "Newsletter",
+    "Post-purchase email",
+    "Reactivation email",
+    "Dedicated partner email",
+    "Other",
+  ],
+  website: [
+    "Homepage",
+    "Product page",
+    "Cart / checkout",
+    "Post-purchase / thank-you page",
+    "Popup",
+    "Recommendation section",
+    "Dedicated landing page",
+    "Other",
+  ],
+  social: ["Feed post", "Story", "Reel / video", "Profile / bio link", "Other"],
+  paid: ["Meta", "Google", "TikTok", "YouTube", "Other"],
+  "post-purchase": [
+    "Post-purchase email",
+    "Post-purchase thank-you page",
+    "Order confirmation experience",
+    "Other",
+  ],
+  loyalty: [
+    "Loyalty dashboard",
+    "Rewards area",
+    "Customer account",
+    "Member offer",
+    "Other",
+  ],
+  packaging: [
+    "Packaging insert",
+    "Product packaging",
+    "Printed partner card",
+    "QR code",
+    "Other",
+  ],
+};
+
 export function CampaignWorkspace({
   campaign,
   userInitials,
@@ -77,19 +133,28 @@ export function CampaignWorkspace({
   const [config, setConfig] = useState<EditableCampaignConfig>(() =>
     configFromCampaign(campaign),
   );
+  const [setupStep, setSetupStep] = useState<SetupStepId>(() =>
+    initialSetupStep(campaign),
+  );
+  const [showAllTasks, setShowAllTasks] = useState(false);
 
   useEffect(() => {
     setConfig(configFromCampaign(campaign));
+    setSetupStep(initialSetupStep(campaign));
     setTab("overview");
+    setShowAllTasks(false);
   }, [campaign.id]);
 
   const ws = campaign.workspace;
-  const isLive = campaign.status === "live" || campaign.status === "completed";
-  const showStepper =
+  const isLive = campaign.status === "live";
+  const isCompleted = campaign.status === "completed";
+  const isLocked = isLive || isCompleted;
+  const showJourneyStepper =
     campaign.status === "setting-up" ||
     campaign.status === "ready-to-launch";
 
   const openPerformance = () => setTab("performance");
+  const openSetup = () => setTab("setup");
 
   const displayCampaign: Campaign = {
     ...campaign,
@@ -109,13 +174,17 @@ export function CampaignWorkspace({
         campaign={displayCampaign}
         userInitials={userInitials}
         onPrimaryAction={
-          campaign.status === "live" || campaign.status === "completed"
+          isLive || isCompleted
             ? openPerformance
-            : undefined
+            : campaign.status === "setting-up"
+              ? openSetup
+              : undefined
         }
       />
 
-      {showStepper ? <ProgressStepper steps={ws.progressSteps} /> : null}
+      {showJourneyStepper ? (
+        <ProgressStepper steps={displayCampaign.workspace.progressSteps} />
+      ) : null}
 
       <div
         className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-black/10"
@@ -147,14 +216,32 @@ export function CampaignWorkspace({
       {tab === "overview" ? (
         <OverviewTab
           campaign={displayCampaign}
-          isLive={isLive}
           config={config}
+          isLocked={isLocked}
+          onConfigChange={setConfig}
+          onOpenSetup={() => setTab("setup")}
+          onOpenPerformance={() => setTab("performance")}
+          onOpenActivity={() => setTab("activity")}
+          showAllTasks={showAllTasks}
+          onToggleTasks={() => setShowAllTasks((v) => !v)}
+        />
+      ) : null}
+      {tab === "setup" ? (
+        <SetupTab
+          campaign={displayCampaign}
+          config={config}
+          isLocked={isLocked}
+          setupStep={setupStep}
+          onSetupStepChange={setSetupStep}
           onConfigChange={setConfig}
         />
       ) : null}
       {tab === "tools" ? <ToolsTab campaign={displayCampaign} /> : null}
       {tab === "performance" ? (
-        <PerformanceTab campaign={displayCampaign} isLive={isLive} />
+        <PerformanceTab
+          campaign={displayCampaign}
+          isLive={isLive || isCompleted}
+        />
       ) : null}
       {tab === "activity" ? <ActivityTab campaign={displayCampaign} /> : null}
     </div>
@@ -172,6 +259,10 @@ function WorkspaceHeader({
 }) {
   const ws = campaign.workspace;
   const cta = PRIMARY_CTA[campaign.status];
+  const timing =
+    campaign.status === "live" && ws.daysRemaining != null
+      ? `Live · ${ws.daysRemaining} days remaining`
+      : null;
 
   return (
     <div>
@@ -191,9 +282,14 @@ function WorkspaceHeader({
               {campaign.type}
             </h1>
             <p className="mt-0.5 text-sm text-muted-foreground">
-              {campaign.partnerLabel} · {ws.scaleLabel} · {ws.market} ·{" "}
-              {ws.startDate} → {ws.endDate}
+              {campaign.partnerLabel}
             </p>
+            <p className="mt-0.5 text-sm text-muted-foreground">
+              {ws.scaleLabel} · {ws.market} · {ws.startDate} → {ws.endDate}
+            </p>
+            {timing ? (
+              <p className="mt-1 text-xs font-semibold text-primary">{timing}</p>
+            ) : null}
           </div>
         </div>
 
@@ -215,7 +311,7 @@ function WorkspaceHeader({
             type="button"
             className="rounded-full border border-black/10 px-4 py-2.5 text-sm font-semibold text-foreground transition hover:border-black/20"
           >
-            Message partner
+            {campaign.logos.length > 2 ? "Message partners" : "Message partner"}
           </button>
           <div
             className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/15 text-sm font-bold text-primary"
@@ -242,7 +338,7 @@ function ProgressStepper({
         return (
           <li
             key={step.id}
-            className="flex min-w-0 flex-1 items-start gap-1 sm:min-w-[6.5rem]"
+            className="flex min-w-0 flex-1 items-start gap-1 sm:min-w-[5.5rem]"
           >
             <div className="flex min-w-0 flex-1 flex-col items-center text-center">
               <div
@@ -269,7 +365,7 @@ function ProgressStepper({
             {index < steps.length - 1 ? (
               <div
                 className={cn(
-                  "mt-3.5 hidden h-px flex-[0.4] sm:block",
+                  "mt-3.5 hidden h-px flex-[0.35] sm:block",
                   done ? "bg-primary/50" : "bg-black/10",
                 )}
                 aria-hidden
@@ -284,118 +380,215 @@ function ProgressStepper({
 
 function OverviewTab({
   campaign,
-  isLive,
   config,
+  isLocked,
   onConfigChange,
+  onOpenSetup,
+  onOpenPerformance,
+  onOpenActivity,
+  showAllTasks,
+  onToggleTasks,
 }: {
   campaign: Campaign;
-  isLive: boolean;
   config: EditableCampaignConfig;
+  isLocked: boolean;
   onConfigChange: (next: EditableCampaignConfig) => void;
+  onOpenSetup: () => void;
+  onOpenPerformance: () => void;
+  onOpenActivity: () => void;
+  showAllTasks: boolean;
+  onToggleTasks: () => void;
 }) {
   const ws = campaign.workspace;
+  const isLiveLike =
+    campaign.status === "live" || campaign.status === "completed";
+  const yourOpen = ws.yourTasks.filter((t) => t.status !== "complete");
+  const partnerOpen = [
+    ...ws.partnerTasks,
+    ...(ws.partner2Tasks ?? []),
+  ].filter((t) => t.status !== "complete");
+  const brandColumns = campaignBrandColumns(campaign);
+  const multiBrand = brandColumns.length > 2;
 
   return (
     <div className="flex flex-col gap-5">
-      {isLive ? <KpiStrip campaign={campaign} /> : null}
-
       <div className="grid gap-3 sm:grid-cols-2">
         <div className={cn("px-4 py-3.5", wellTeal)}>
           <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-primary">
             Your next step
           </p>
-          <p className="mt-1.5 text-sm font-semibold text-foreground">
+          <button
+            type="button"
+            onClick={
+              campaign.status === "setting-up" ? onOpenSetup : undefined
+            }
+            className="mt-1.5 inline-flex items-center gap-1 text-left text-sm font-semibold text-foreground hover:underline"
+          >
             {ws.yourNextStep}
-          </p>
+            <ArrowRight size={14} className="opacity-70" />
+          </button>
         </div>
         <div className={cn("px-4 py-3.5", panel)}>
           <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-            Waiting for partner
+            {multiBrand ? "Waiting for partners" : "Waiting for partner"}
           </p>
           <p className="mt-1.5 text-sm font-semibold text-foreground">
-            {ws.waitingForPartner ?? "Nothing blocked — partner is up to date."}
+            {ws.waitingForPartner ??
+              (multiBrand
+                ? "Nothing blocked — partners are up to date."
+                : "Nothing blocked — partner is up to date.")}
           </p>
         </div>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2 lg:gap-0">
-        <BrandColumn
-          title="Your brand"
-          brandName={campaign.logos[0].name}
-          tasks={ws.yourTasks}
-          channels={ws.yourChannels}
-          className="lg:border-r lg:border-black/10 lg:pr-6"
-        />
-        <BrandColumn
-          title="Partner brand"
-          brandName={campaign.logos[1].name}
-          tasks={ws.partnerTasks}
-          channels={ws.partnerChannels}
-          className="lg:pl-6"
-        />
-      </div>
+      <PartnershipHealthCard campaign={campaign} />
 
-      {campaign.status === "ready-to-launch" ? (
-        <LaunchReadiness campaign={campaign} />
+      {isLiveLike ? (
+        <div>
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <h2 className="text-lg font-bold tracking-tight">Performance</h2>
+            <button
+              type="button"
+              onClick={onOpenPerformance}
+              className="text-sm font-semibold text-primary hover:underline"
+            >
+              View performance
+            </button>
+          </div>
+          <KpiStrip campaign={campaign} />
+        </div>
       ) : null}
 
-      <CampaignDetails
+      {isLiveLike ? <LiveActivations channels={config.channelLabels} /> : null}
+
+      <section>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <CompactTaskBlock
+            title="Your tasks"
+            tasks={yourOpen}
+            preview={!showAllTasks}
+          />
+          <CompactTaskBlock
+            title={multiBrand ? "Partner tasks" : "Partner tasks"}
+            tasks={partnerOpen}
+            preview={!showAllTasks}
+          />
+        </div>
+        <button
+          type="button"
+          onClick={onToggleTasks}
+          className="mt-3 text-sm font-semibold text-primary hover:underline"
+        >
+          {showAllTasks ? "Hide task details" : "View all tasks"}
+        </button>
+        {showAllTasks ? (
+          <div
+            className={cn(
+              "mt-4 grid gap-5 border-t border-black/10 pt-4",
+              multiBrand ? "lg:grid-cols-3" : "lg:grid-cols-2 lg:gap-0",
+            )}
+          >
+            {brandColumns.map((column, index) => (
+              <BrandTaskColumn
+                key={column.name}
+                title={column.title}
+                brandName={column.name}
+                tasks={column.tasks}
+                className={cn(
+                  !multiBrand &&
+                    index === 0 &&
+                    "lg:border-r lg:border-black/10 lg:pr-6",
+                  !multiBrand && index === 1 && "lg:pl-6",
+                  multiBrand &&
+                    index < brandColumns.length - 1 &&
+                    "lg:border-r lg:border-black/10 lg:pr-5",
+                  multiBrand && index > 0 && "lg:pl-5",
+                )}
+              />
+            ))}
+          </div>
+        ) : null}
+      </section>
+
+      {campaign.status === "ready-to-launch" ? (
+        <LaunchReadiness campaign={campaign} onContinueSetup={onOpenSetup} />
+      ) : null}
+
+      <CampaignDetailsSummary
         campaign={campaign}
         config={config}
+        isLocked={isLocked}
         onConfigChange={onConfigChange}
+        onOpenSetup={onOpenSetup}
+      />
+
+      <RecentActivityPreview
+        campaign={campaign}
+        onOpenActivity={onOpenActivity}
       />
     </div>
   );
 }
 
-function BrandColumn({
-  title,
-  brandName,
-  tasks,
-  channels,
-  className,
-}: {
-  title: string;
-  brandName: string;
-  tasks: WorkspaceTask[];
-  channels: string[];
-  className?: string;
-}) {
-  const openTasks = tasks.filter((task) => task.status !== "complete");
+function PartnershipHealthCard({ campaign }: { campaign: Campaign }) {
+  const health = campaign.workspace.partnershipHealth;
+  if (!health) return null;
 
   return (
-    <section className={cn("min-w-0", className)}>
-      <div className="mb-3">
-        <h2 className="text-lg font-bold tracking-tight">{title}</h2>
-        <p className="text-xs text-muted-foreground">{brandName}</p>
+    <section className={cn("px-5 py-4", panel)}>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-bold tracking-tight">
+            Partnership health
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">{health.reason}</p>
+        </div>
+        <div className="text-right">
+          <p className="text-3xl font-bold tracking-tight tabular-nums text-foreground">
+            {health.score.toFixed(1)}
+            <span className="text-base font-semibold text-muted-foreground">
+              {" "}
+              / 10
+            </span>
+          </p>
+          <p
+            className={cn(
+              "text-sm font-semibold",
+              health.label === "Healthy" && "text-primary",
+              health.label === "Needs attention" && "text-secondary",
+              health.label === "At risk" && "text-destructive",
+            )}
+          >
+            {health.label}
+          </p>
+        </div>
       </div>
+      <div className="mt-3 h-2 overflow-hidden rounded-full bg-black/10">
+        <div
+          className={cn(
+            "h-full rounded-full",
+            health.label === "Healthy" && "bg-primary",
+            health.label === "Needs attention" && "bg-secondary",
+            health.label === "At risk" && "bg-destructive",
+          )}
+          style={{ width: `${Math.min(100, (health.score / 10) * 100)}%` }}
+        />
+      </div>
+    </section>
+  );
+}
 
-      <h3 className="text-sm font-semibold text-foreground">Open tasks</h3>
-      {openTasks.length === 0 ? (
-        <p className="mt-2 text-sm text-muted-foreground">All caught up.</p>
-      ) : (
-        <ul className="mt-2 divide-y divide-black/10">
-          {openTasks.map((task) => (
-            <li
-              key={task.id}
-              className="flex items-center justify-between gap-3 py-2.5 first:pt-0"
-            >
-              <p className="min-w-0 truncate text-sm text-foreground">
-                {task.label}
-              </p>
-              <TaskStatusPill status={task.status} />
-            </li>
-          ))}
-        </ul>
-      )}
-
-      <h3 className="mt-4 text-sm font-semibold text-foreground">Activation</h3>
-      <div className="mt-2 flex flex-wrap gap-1.5">
+function LiveActivations({ channels }: { channels: string[] }) {
+  return (
+    <section>
+      <h2 className="mb-2 text-lg font-bold tracking-tight">Live activations</h2>
+      <div className="flex flex-wrap gap-2">
         {channels.map((channel) => (
           <span
             key={channel}
-            className="rounded-full bg-black/5 px-3 py-1 text-xs font-semibold text-foreground"
+            className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary"
           >
+            <Check size={12} strokeWidth={3} />
             {channel}
           </span>
         ))}
@@ -404,46 +597,151 @@ function BrandColumn({
   );
 }
 
-function CampaignDetails({
+function CompactTaskBlock({
+  title,
+  tasks,
+  preview,
+}: {
+  title: string;
+  tasks: WorkspaceTask[];
+  preview: boolean;
+}) {
+  const shown = preview ? tasks.slice(0, 1) : tasks;
+
+  return (
+    <div className={cn("px-4 py-3.5", panel)}>
+      <div className="flex items-baseline justify-between gap-2">
+        <h3 className="text-sm font-bold tracking-tight">{title}</h3>
+        <span className="text-xs font-semibold tabular-nums text-muted-foreground">
+          {tasks.length} remaining
+        </span>
+      </div>
+      {tasks.length === 0 ? (
+        <p className="mt-2 text-sm text-muted-foreground">All caught up.</p>
+      ) : (
+        <ul className="mt-2 space-y-2">
+          {shown.map((task) => (
+            <li key={task.id} className="flex items-start gap-2 text-sm">
+              <span className="mt-0.5 h-4 w-4 shrink-0 rounded border border-black/20" />
+              <span className="font-medium text-foreground">{task.label}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function BrandTaskColumn({
+  title,
+  brandName,
+  tasks,
+  className,
+}: {
+  title: string;
+  brandName: string;
+  tasks: WorkspaceTask[];
+  className?: string;
+}) {
+  return (
+    <section className={cn("min-w-0", className)}>
+      <h3 className="text-sm font-bold tracking-tight">{title}</h3>
+      <p className="text-xs text-muted-foreground">{brandName}</p>
+      <ul className="mt-2 divide-y divide-black/10">
+        {tasks.map((task) => (
+          <li
+            key={task.id}
+            className="flex items-center justify-between gap-3 py-2.5"
+          >
+            <p className="min-w-0 truncate text-sm">{task.label}</p>
+            <TaskStatusPill status={task.status} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function RecentActivityPreview({
+  campaign,
+  onOpenActivity,
+}: {
+  campaign: Campaign;
+  onOpenActivity: () => void;
+}) {
+  const items = campaign.workspace.activity.slice(0, 3);
+  if (items.length === 0) return null;
+
+  return (
+    <section>
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <h2 className="text-lg font-bold tracking-tight">Recent activity</h2>
+        <button
+          type="button"
+          onClick={onOpenActivity}
+          className="text-sm font-semibold text-primary hover:underline"
+        >
+          View activity
+        </button>
+      </div>
+      <ul className="divide-y divide-black/10">
+        {items.map((item) => (
+          <li
+            key={item.id}
+            className="flex items-start justify-between gap-3 py-2.5"
+          >
+            <p className="text-sm font-medium">{item.label}</p>
+            <span className="shrink-0 text-xs text-muted-foreground">
+              {item.when}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function CampaignDetailsSummary({
   campaign,
   config,
+  isLocked,
   onConfigChange,
+  onOpenSetup,
 }: {
   campaign: Campaign;
   config: EditableCampaignConfig;
+  isLocked: boolean;
   onConfigChange: (next: EditableCampaignConfig) => void;
+  onOpenSetup: () => void;
 }) {
   const [open, setOpen] = useState(false);
-  const [changing, setChanging] = useState(false);
   const ws = campaign.workspace;
 
   const rows = [
     { label: "Campaign objective", value: config.objective },
-    {
-      label: "Activation channels",
-      value: config.channelLabels.join(" · "),
-    },
+    { label: "Activation channels", value: config.channelLabels.join(" · ") },
     { label: "Partnership scale", value: config.scaleLabel },
     { label: "Target market", value: ws.market },
     { label: "Target audience", value: ws.audience },
-    {
-      label: "Campaign dates",
-      value: `${ws.startDate} → ${ws.endDate}`,
-    },
+    { label: "Campaign dates", value: `${ws.startDate} → ${ws.endDate}` },
   ];
 
   return (
     <section className={panel}>
       <button
         type="button"
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => setOpen((v) => !v)}
         className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left sm:px-6"
         aria-expanded={open}
       >
         <div>
-          <h2 className="text-lg font-bold tracking-tight">Campaign details</h2>
+          <h2 className="text-lg font-bold tracking-tight">
+            Campaign setup summary
+          </h2>
           <p className="mt-0.5 text-sm text-muted-foreground">
-            Agreed setup — expand to review or change within Bramsy matrices.
+            {isLocked
+              ? "Strategic setup is locked while the campaign is live."
+              : "Inherited from the opportunity — flexible before launch."}
           </p>
         </div>
         <ChevronDown
@@ -457,43 +755,592 @@ function CampaignDetails({
 
       {open ? (
         <div className="border-t border-black/10 px-5 pb-5 pt-4 sm:px-6">
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <p className="text-sm font-semibold text-foreground">
-              Shared campaign setup
-            </p>
-            <button
-              type="button"
-              onClick={() => setChanging((value) => !value)}
-              className="text-sm font-semibold text-primary hover:underline"
-            >
-              {changing ? "Cancel" : "Change campaign"}
-            </button>
+          <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {rows.map((row) => (
+              <div key={row.label} className="min-w-0">
+                <dt className="text-xs text-muted-foreground">{row.label}</dt>
+                <dd className="mt-0.5 text-sm font-semibold">{row.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="mt-4 flex flex-wrap gap-3">
+            {isLocked ? (
+              <p className="text-xs text-muted-foreground">
+                To change campaign type, scale or activation structure, create a
+                new campaign.
+              </p>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={onOpenSetup}
+                  className="text-sm font-semibold text-primary hover:underline"
+                >
+                  Continue setup
+                </button>
+                <ChangeCampaignInline
+                  config={config}
+                  onApply={onConfigChange}
+                />
+              </>
+            )}
           </div>
-
-          {changing ? (
-            <ChangeCampaignPanel
-              config={config}
-              onApply={(next) => {
-                onConfigChange(next);
-                setChanging(false);
-              }}
-              onCancel={() => setChanging(false)}
-            />
-          ) : (
-            <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {rows.map((row) => (
-                <div key={row.label} className="min-w-0">
-                  <dt className="text-xs text-muted-foreground">{row.label}</dt>
-                  <dd className="mt-0.5 text-sm font-semibold text-foreground">
-                    {row.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          )}
         </div>
       ) : null}
     </section>
+  );
+}
+
+function ChangeCampaignInline({
+  config,
+  onApply,
+}: {
+  config: EditableCampaignConfig;
+  onApply: (next: EditableCampaignConfig) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  if (!open) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="text-sm font-semibold text-primary hover:underline"
+      >
+        Change campaign
+      </button>
+    );
+  }
+  return (
+    <div className="w-full">
+      <ChangeCampaignPanel
+        config={config}
+        onApply={(next) => {
+          onApply(next);
+          setOpen(false);
+        }}
+        onCancel={() => setOpen(false)}
+      />
+    </div>
+  );
+}
+
+function SetupTab({
+  campaign,
+  config,
+  isLocked,
+  setupStep,
+  onSetupStepChange,
+  onConfigChange,
+}: {
+  campaign: Campaign;
+  config: EditableCampaignConfig;
+  isLocked: boolean;
+  setupStep: SetupStepId;
+  onSetupStepChange: (step: SetupStepId) => void;
+  onConfigChange: (next: EditableCampaignConfig) => void;
+}) {
+  if (isLocked) {
+    return (
+      <section className={cn("px-5 py-6", wellTeal)}>
+        <h2 className="text-lg font-bold tracking-tight">Campaign is live</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Campaign type, partnership scale and activation structure are now
+          locked to preserve consistent measurement and partnership reporting.
+        </p>
+        <p className="mt-3 text-sm text-muted-foreground">
+          You can still update creatives, replace assets, add tracking, or pause
+          an individual activation where practical. For a major strategic
+          change, create a new campaign.
+        </p>
+      </section>
+    );
+  }
+
+  const stepIndex = SETUP_STEPS.findIndex((s) => s.id === setupStep);
+
+  return (
+    <div className="flex flex-col gap-5">
+      <p className="text-sm text-muted-foreground">
+        You can adjust your campaign setup before launch. Once the campaign goes
+        live, the campaign type, partnership scale and activation structure are
+        locked so Bramsy can maintain consistent measurement and reporting.
+      </p>
+
+      <div className="flex flex-wrap gap-2">
+        {SETUP_STEPS.map((step, index) => (
+          <button
+            key={step.id}
+            type="button"
+            onClick={() => onSetupStepChange(step.id)}
+            className={cn(
+              "rounded-full px-3.5 py-1.5 text-xs font-semibold transition",
+              setupStep === step.id
+                ? "bg-primary text-primary-foreground"
+                : index < stepIndex
+                  ? "bg-primary/15 text-primary"
+                  : "border border-black/10 text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {index + 1}. {step.label}
+          </button>
+        ))}
+      </div>
+
+      {setupStep === "reconfirm" ? (
+        <ReconfirmStep
+          campaign={campaign}
+          config={config}
+          onConfigChange={onConfigChange}
+          onNext={() => onSetupStepChange("recommend")}
+        />
+      ) : null}
+      {setupStep === "recommend" ? (
+        <RecommendationsStep
+          config={config}
+          onNext={() => onSetupStepChange("configure")}
+          onBack={() => onSetupStepChange("reconfirm")}
+        />
+      ) : null}
+      {setupStep === "configure" ? (
+        <ConfigureStep
+          config={config}
+          onNext={() => onSetupStepChange("materials")}
+          onBack={() => onSetupStepChange("recommend")}
+        />
+      ) : null}
+      {setupStep === "materials" ? (
+        <MaterialsStep
+          campaign={campaign}
+          onNext={() => onSetupStepChange("tracking")}
+          onBack={() => onSetupStepChange("configure")}
+        />
+      ) : null}
+      {setupStep === "tracking" ? (
+        <TrackingSetupStep
+          campaign={campaign}
+          onNext={() => onSetupStepChange("plan")}
+          onBack={() => onSetupStepChange("materials")}
+        />
+      ) : null}
+      {setupStep === "plan" ? (
+        <PlanLaunchStep
+          campaign={campaign}
+          onNext={() => onSetupStepChange("check")}
+          onBack={() => onSetupStepChange("tracking")}
+        />
+      ) : null}
+      {setupStep === "check" ? (
+        <LaunchReadiness
+          campaign={campaign}
+          onContinueSetup={() => onSetupStepChange("materials")}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+function ReconfirmStep({
+  campaign,
+  config,
+  onConfigChange,
+  onNext,
+}: {
+  campaign: Campaign;
+  config: EditableCampaignConfig;
+  onConfigChange: (next: EditableCampaignConfig) => void;
+  onNext: () => void;
+}) {
+  const ws = campaign.workspace;
+  const [changing, setChanging] = useState(false);
+
+  return (
+    <section className={cn("px-5 py-4 sm:px-6", panel)}>
+      <h2 className="text-lg font-bold tracking-tight">
+        Reconfirm campaign setup
+      </h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Inherited from the opportunity. Both partners can reconsider before
+        launch — changes must pass Bramsy compatibility matrices.
+      </p>
+
+      <dl className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {[
+          ["Campaign", config.typeTitle],
+          ["Scale", config.scaleLabel],
+          ["Activation channels", config.channelLabels.join(" · ")],
+          ["Market", ws.market],
+          ["Target audience", ws.audience],
+          ["Campaign dates", `${ws.startDate} → ${ws.endDate}`],
+        ].map(([label, value]) => (
+          <div key={label}>
+            <dt className="text-xs text-muted-foreground">{label}</dt>
+            <dd className="mt-0.5 text-sm font-semibold">{value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <div className="mt-4 flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => setChanging((v) => !v)}
+          className="rounded-full border border-black/10 px-4 py-2 text-sm font-semibold hover:border-black/20"
+        >
+          {changing ? "Cancel" : "Change campaign"}
+        </button>
+        <button
+          type="button"
+          onClick={onNext}
+          className="rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground hover:bg-[#058a80]"
+        >
+          Confirm & continue
+          <ArrowRight size={14} className="ml-1.5 inline opacity-80" />
+        </button>
+      </div>
+
+      {changing ? (
+        <div className="mt-4">
+          <ChangeCampaignPanel
+            config={config}
+            onApply={(next) => {
+              onConfigChange(next);
+              setChanging(false);
+            }}
+            onCancel={() => setChanging(false)}
+          />
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+function RecommendationsStep({
+  config,
+  onNext,
+  onBack,
+}: {
+  config: EditableCampaignConfig;
+  onNext: () => void;
+  onBack: () => void;
+}) {
+  const tips = recommendationsFor(config);
+
+  return (
+    <section className={cn("px-5 py-4 sm:px-6", wellTeal)}>
+      <h2 className="text-lg font-bold tracking-tight">
+        Bramsy recommendations
+      </h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        These are recommendations based on partnership best practices. You can
+        adjust the setup based on your own strategy.
+      </p>
+      <ul className="mt-4 space-y-3">
+        {tips.map((tip) => (
+          <li
+            key={tip}
+            className="rounded-xl bg-white/50 px-4 py-3 text-sm leading-relaxed text-foreground"
+          >
+            <span className="font-semibold text-primary">Consider · </span>
+            {tip}
+          </li>
+        ))}
+      </ul>
+      <StepNav onBack={onBack} onNext={onNext} nextLabel="Continue" />
+    </section>
+  );
+}
+
+function ConfigureStep({
+  config,
+  onNext,
+  onBack,
+}: {
+  config: EditableCampaignConfig;
+  onNext: () => void;
+  onBack: () => void;
+}) {
+  const [selected, setSelected] = useState<Record<string, string[]>>({});
+
+  return (
+    <section className={cn("px-5 py-4 sm:px-6", panel)}>
+      <h2 className="text-lg font-bold tracking-tight">
+        Audience & activation details
+      </h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Only options for your selected channels. Recommendations are optional —
+        you can override them.
+      </p>
+
+      <div className="mt-4 space-y-5">
+        {config.channelIds.map((channelId) => {
+          const placements = CHANNEL_PLACEMENTS[channelId] ?? ["Other"];
+          const label = channelLabel(channelId);
+          const picked = selected[channelId] ?? [];
+          const hint = placementHint(config.campaignId, channelId);
+
+          return (
+            <div key={channelId}>
+              <h3 className="text-sm font-bold">{label}</h3>
+              {hint ? (
+                <p className="mt-1 text-xs font-semibold text-primary">
+                  Recommended: {hint}
+                </p>
+              ) : null}
+              <div className="mt-2 flex flex-wrap gap-2">
+                {placements.map((placement) => {
+                  const active = picked.includes(placement);
+                  return (
+                    <button
+                      key={placement}
+                      type="button"
+                      onClick={() =>
+                        setSelected((prev) => {
+                          const current = prev[channelId] ?? [];
+                          return {
+                            ...prev,
+                            [channelId]: active
+                              ? current.filter((p) => p !== placement)
+                              : [...current, placement],
+                          };
+                        })
+                      }
+                      className={cn(
+                        "rounded-full px-3 py-1.5 text-xs font-semibold transition",
+                        active
+                          ? "bg-primary text-primary-foreground"
+                          : "border border-black/10 text-foreground hover:border-black/20",
+                      )}
+                    >
+                      {placement}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {config.scaleId !== "two" ? (
+        <p className="mt-4 text-xs text-muted-foreground">
+          For 3+ brands, consider rotating partner prominence across placements
+          so each brand receives comparable visibility.
+        </p>
+      ) : null}
+
+      <StepNav onBack={onBack} onNext={onNext} nextLabel="Continue" />
+    </section>
+  );
+}
+
+function MaterialsStep({
+  campaign,
+  onNext,
+  onBack,
+}: {
+  campaign: Campaign;
+  onNext: () => void;
+  onBack: () => void;
+}) {
+  return (
+    <section className={cn("px-5 py-4 sm:px-6", panel)}>
+      <h2 className="text-lg font-bold tracking-tight">
+        Create & approve materials
+      </h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Materials shown for your selected channels. Mutual approval for
+        launch-critical assets only.
+      </p>
+
+      <div
+        className={cn(
+          "mt-4 grid gap-4",
+          campaign.logos.length > 2 ? "sm:grid-cols-3" : "sm:grid-cols-2",
+        )}
+      >
+        {campaignBrandColumns(campaign).map((column) => (
+          <AssetOwnerColumn
+            key={column.name}
+            title={column.title}
+            name={column.name}
+            assets={column.assets}
+          />
+        ))}
+      </div>
+
+      <div className={cn("mt-4 px-4 py-3", wellTeal)}>
+        <p className="text-sm font-semibold">Campaign email · Approvals</p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Your approval ✓ · Partner approval{" "}
+          {campaign.workspace.waitingForPartner ? "○ pending" : "✓"}
+        </p>
+      </div>
+
+      <StepNav onBack={onBack} onNext={onNext} nextLabel="Continue to tracking" />
+    </section>
+  );
+}
+
+function AssetOwnerColumn({
+  title,
+  name,
+  assets,
+}: {
+  title: string;
+  name: string;
+  assets: WorkspaceAsset[];
+}) {
+  return (
+    <div>
+      <h3 className="text-sm font-bold">{title}</h3>
+      <p className="text-xs text-muted-foreground">{name}</p>
+      <ul className="mt-2 space-y-1.5">
+        {assets.map((asset) => (
+          <li
+            key={asset.id}
+            className="flex items-center justify-between gap-2 text-sm"
+          >
+            <span>{asset.label}</span>
+            <TaskStatusPill status={asset.status} compact />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function TrackingSetupStep({
+  campaign,
+  onNext,
+  onBack,
+}: {
+  campaign: Campaign;
+  onNext: () => void;
+  onBack: () => void;
+}) {
+  return (
+    <section className={cn("px-5 py-4 sm:px-6", panel)}>
+      <h2 className="text-lg font-bold tracking-tight">
+        Connect your campaign tracking
+      </h2>
+      <p className="mt-1 text-sm font-semibold text-primary">
+        This is the control point for measuring partnership health.
+      </p>
+      <p className="mt-2 text-sm text-muted-foreground">
+        Use Bramsy tracking links, QR codes and other tracking assets wherever
+        possible. Destination URLs stay recognizable — Bramsy adds tracking
+        parameters.
+      </p>
+
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        {campaign.workspace.yourChannels.slice(0, 2).map((channel) => (
+          <div key={channel} className="rounded-xl border border-black/10 px-4 py-3">
+            <p className="text-sm font-semibold">{channel} CTA</p>
+            <p className="mt-1 font-mono text-[11px] text-muted-foreground">
+              naturallab.com/partner
+            </p>
+            <button
+              type="button"
+              className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
+            >
+              Generate tracking link
+              <ArrowRight size={14} />
+            </button>
+          </div>
+        ))}
+      </div>
+
+      {campaign.workspace.trackingLinks.length > 0 ? (
+        <div className="mt-4">
+          <TrackingCenter campaign={campaign} compact />
+        </div>
+      ) : null}
+
+      <StepNav onBack={onBack} onNext={onNext} nextLabel="Plan launch" />
+    </section>
+  );
+}
+
+function PlanLaunchStep({
+  campaign,
+  onNext,
+  onBack,
+}: {
+  campaign: Campaign;
+  onNext: () => void;
+  onBack: () => void;
+}) {
+  const ws = campaign.workspace;
+
+  return (
+    <section className={cn("px-5 py-4 sm:px-6", panel)}>
+      <h2 className="text-lg font-bold tracking-tight">Plan your launch</h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Set campaign dates and channel timing. Recommendations are optional.
+      </p>
+
+      <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+        <div>
+          <dt className="text-xs text-muted-foreground">Campaign start</dt>
+          <dd className="mt-0.5 text-sm font-semibold">{ws.startDate}</dd>
+        </div>
+        <div>
+          <dt className="text-xs text-muted-foreground">Campaign end</dt>
+          <dd className="mt-0.5 text-sm font-semibold">{ws.endDate}</dd>
+        </div>
+      </dl>
+
+      <ul className="mt-4 divide-y divide-black/10">
+        {ws.yourChannels.map((channel) => (
+          <li
+            key={channel}
+            className="flex items-center justify-between gap-3 py-2.5 text-sm"
+          >
+            <span className="font-medium">{channel}</span>
+            <span className="text-muted-foreground">
+              {ws.startDate} → {ws.endDate}
+            </span>
+          </li>
+        ))}
+      </ul>
+
+      <p className="mt-3 text-xs text-muted-foreground">
+        <span className="font-semibold text-primary">Consider · </span>
+        Launch email before website placement so customers have a clear path to
+        the partner offer.
+      </p>
+
+      <StepNav onBack={onBack} onNext={onNext} nextLabel="Final check" />
+    </section>
+  );
+}
+
+function StepNav({
+  onBack,
+  onNext,
+  nextLabel,
+}: {
+  onBack: () => void;
+  onNext: () => void;
+  nextLabel: string;
+}) {
+  return (
+    <div className="mt-5 flex flex-wrap gap-2">
+      <button
+        type="button"
+        onClick={onBack}
+        className="rounded-full border border-black/10 px-4 py-2 text-sm font-semibold hover:border-black/20"
+      >
+        Back
+      </button>
+      <button
+        type="button"
+        onClick={onNext}
+        className="rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground hover:bg-[#058a80]"
+      >
+        {nextLabel}
+        <ArrowRight size={14} className="ml-1.5 inline opacity-80" />
+      </button>
+    </div>
   );
 }
 
@@ -517,41 +1364,35 @@ function ChangeCampaignPanel({
     () => availableChannels(campaignId, scaleId),
     [campaignId, scaleId],
   );
-
-  const offeredChannelIds = new Set(channels.map((channel) => channel.id));
+  const offeredChannelIds = new Set(channels.map((c) => c.id));
   const validSelected = channelIds.filter((id) => offeredChannelIds.has(id));
 
   const selectCampaign = (nextId: CampaignId) => {
     setCampaignId(nextId);
     const nextScales = availableScales(nextId);
     const nextScale =
-      nextScales.find((scale) => scale.id === scaleId)?.id ??
-      nextScales[0]?.id ??
-      "two";
+      nextScales.find((s) => s.id === scaleId)?.id ?? nextScales[0]?.id ?? "two";
     setScaleId(nextScale);
     const nextChannels = availableChannels(nextId, nextScale);
-    const offered = new Set(nextChannels.map((channel) => channel.id));
+    const offered = new Set(nextChannels.map((c) => c.id));
     setChannelIds((current) => {
       const kept = current.filter((id) => offered.has(id));
       return kept.length > 0
         ? kept
-        : nextChannels.slice(0, 2).map((channel) => channel.id);
+        : nextChannels.slice(0, 2).map((c) => c.id);
     });
   };
 
   const selectScale = (nextScale: PartnershipScaleId) => {
-    const offered = availableScales(campaignId).some(
-      (scale) => scale.id === nextScale,
-    );
-    if (!offered) return;
+    if (!availableScales(campaignId).some((s) => s.id === nextScale)) return;
     setScaleId(nextScale);
     const nextChannels = availableChannels(campaignId, nextScale);
-    const offeredIds = new Set(nextChannels.map((channel) => channel.id));
+    const offeredIds = new Set(nextChannels.map((c) => c.id));
     setChannelIds((current) => {
       const kept = current.filter((id) => offeredIds.has(id));
       return kept.length > 0
         ? kept
-        : nextChannels.slice(0, 2).map((channel) => channel.id);
+        : nextChannels.slice(0, 2).map((c) => c.id);
     });
   };
 
@@ -559,75 +1400,50 @@ function ChangeCampaignPanel({
     if (!offeredChannelIds.has(id)) return;
     setChannelIds((current) =>
       current.includes(id)
-        ? current.filter((channelId) => channelId !== id)
+        ? current.filter((c) => c !== id)
         : [...current, id],
     );
   };
 
   const canApply = validSelected.length > 0;
 
-  const apply = () => {
-    if (!canApply) return;
-    const option = CAMPAIGN_OPTIONS.find((item) => item.id === campaignId)!;
-    const scale = PARTNERSHIP_SCALE_OPTIONS.find(
-      (item) => item.id === scaleId,
-    )!;
-    onApply({
-      campaignId,
-      typeTitle: option.title,
-      scaleId,
-      scaleLabel: scale.label,
-      channelIds: validSelected,
-      channelLabels: validSelected.map(channelLabel),
-      objective: option.description,
-    });
-  };
-
   return (
     <div className="space-y-4 rounded-xl bg-black/[0.03] px-4 py-4">
       <p className="text-xs text-muted-foreground">
-        Only combinations marked Suggested or Doable by Bramsy matrices are
-        selectable. Not offered options stay unavailable.
+        Only Suggested or Doable combinations are selectable. Not offered stays
+        blocked.
       </p>
 
       <fieldset>
-        <legend className="text-sm font-semibold text-foreground">
-          Campaign type
-        </legend>
+        <legend className="text-sm font-semibold">Campaign type</legend>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
-          {CAMPAIGN_OPTIONS.map((option) => {
-            const selected = campaignId === option.id;
-            return (
-              <button
-                key={option.id}
-                type="button"
-                onClick={() => selectCampaign(option.id)}
-                className={cn(
-                  "rounded-xl border px-3 py-2.5 text-left transition",
-                  selected
-                    ? "border-primary bg-primary/10"
-                    : "border-black/10 hover:border-black/20",
-                )}
-              >
-                <p className="text-sm font-semibold">{option.title}</p>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  {option.description}
-                </p>
-              </button>
-            );
-          })}
+          {CAMPAIGN_OPTIONS.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              onClick={() => selectCampaign(option.id)}
+              className={cn(
+                "rounded-xl border px-3 py-2.5 text-left transition",
+                campaignId === option.id
+                  ? "border-primary bg-primary/10"
+                  : "border-black/10 hover:border-black/20",
+              )}
+            >
+              <p className="text-sm font-semibold">{option.title}</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                {option.description}
+              </p>
+            </button>
+          ))}
         </div>
       </fieldset>
 
       <fieldset>
-        <legend className="text-sm font-semibold text-foreground">
-          Partnership scale
-        </legend>
+        <legend className="text-sm font-semibold">Partnership scale</legend>
         <div className="mt-2 flex flex-wrap gap-2">
           {PARTNERSHIP_SCALE_OPTIONS.map((option) => {
-            const fit = scales.find((scale) => scale.id === option.id)?.fit;
+            const fit = scales.find((s) => s.id === option.id)?.fit;
             const offered = Boolean(fit);
-            const selected = scaleId === option.id;
             return (
               <button
                 key={option.id}
@@ -636,10 +1452,12 @@ function ChangeCampaignPanel({
                 onClick={() => selectScale(option.id)}
                 className={cn(
                   "rounded-full px-3.5 py-1.5 text-xs font-semibold transition",
-                  selected && offered && "bg-primary text-primary-foreground",
-                  !selected &&
+                  scaleId === option.id &&
                     offered &&
-                    "border border-black/10 text-foreground hover:border-black/20",
+                    "bg-primary text-primary-foreground",
+                  scaleId !== option.id &&
+                    offered &&
+                    "border border-black/10 hover:border-black/20",
                   !offered &&
                     "cursor-not-allowed border border-black/5 text-muted-foreground/50 line-through",
                 )}
@@ -650,11 +1468,6 @@ function ChangeCampaignPanel({
                 }
               >
                 {option.label}
-                {offered ? (
-                  <span className="ml-1.5 opacity-70">
-                    {FIT_LABEL[fit as Exclude<FitLevel, "not-offered">]}
-                  </span>
-                ) : null}
               </button>
             );
           })}
@@ -662,14 +1475,10 @@ function ChangeCampaignPanel({
       </fieldset>
 
       <fieldset>
-        <legend className="text-sm font-semibold text-foreground">
-          Activation channels
-        </legend>
+        <legend className="text-sm font-semibold">Activation channels</legend>
         <div className="mt-2 flex flex-wrap gap-2">
           {ACTIVATION_CHANNEL_OPTIONS.map((option) => {
-            const fit = channels.find(
-              (channel) => channel.id === option.id,
-            )?.fit;
+            const fit = channels.find((c) => c.id === option.id)?.fit;
             const offered = Boolean(fit);
             const selected = validSelected.includes(option.id);
             return (
@@ -683,35 +1492,40 @@ function ChangeCampaignPanel({
                   selected && offered && "bg-primary text-primary-foreground",
                   !selected &&
                     offered &&
-                    "border border-black/10 text-foreground hover:border-black/20",
+                    "border border-black/10 hover:border-black/20",
                   !offered &&
                     "cursor-not-allowed border border-black/5 text-muted-foreground/50 line-through",
                 )}
-                title={
-                  offered
-                    ? FIT_LABEL[fit as Exclude<FitLevel, "not-offered">]
-                    : "Not offered"
-                }
               >
                 {option.label}
               </button>
             );
           })}
         </div>
-        {validSelected.length === 0 ? (
-          <p className="mt-2 text-xs font-semibold text-secondary">
-            Select at least one offered channel.
-          </p>
-        ) : null}
       </fieldset>
 
-      <div className="flex flex-wrap gap-2 pt-1">
+      <div className="flex flex-wrap gap-2">
         <button
           type="button"
           disabled={!canApply}
-          onClick={apply}
+          onClick={() => {
+            if (!canApply) return;
+            const option = CAMPAIGN_OPTIONS.find((o) => o.id === campaignId)!;
+            const scale = PARTNERSHIP_SCALE_OPTIONS.find(
+              (o) => o.id === scaleId,
+            )!;
+            onApply({
+              campaignId,
+              typeTitle: option.title,
+              scaleId,
+              scaleLabel: scale.label,
+              channelIds: validSelected,
+              channelLabels: validSelected.map(channelLabel),
+              objective: option.description,
+            });
+          }}
           className={cn(
-            "rounded-full px-5 py-2.5 text-sm font-semibold transition",
+            "rounded-full px-5 py-2.5 text-sm font-semibold",
             canApply
               ? "bg-primary text-primary-foreground hover:bg-[#058a80]"
               : "cursor-not-allowed bg-black/10 text-muted-foreground",
@@ -722,7 +1536,7 @@ function ChangeCampaignPanel({
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-full border border-black/10 px-5 py-2.5 text-sm font-semibold text-foreground transition hover:border-black/20"
+          className="rounded-full border border-black/10 px-5 py-2.5 text-sm font-semibold hover:border-black/20"
         >
           Cancel
         </button>
@@ -734,44 +1548,29 @@ function ChangeCampaignPanel({
 function KpiStrip({ campaign }: { campaign: Campaign }) {
   const ws = campaign.workspace;
   const stats = [
-    {
-      label: "Audience reached",
-      value: campaign.audienceReached ?? "—",
-      delta: ws.channelPerformance?.emailDelta,
-    },
-    {
-      label: "Engagement",
-      value: campaign.engagement ?? "—",
-      delta: undefined,
-    },
-    {
-      label: "Clicks",
-      value: ws.clicks ?? "—",
-      delta: undefined,
-    },
+    { label: "Reach", value: campaign.audienceReached ?? "—" },
+    { label: "Engagement", value: campaign.engagement ?? "—" },
+    { label: "Clicks", value: ws.clicks ?? "—" },
+    { label: "Visits", value: ws.visits ?? "—" },
+    { label: "Scans", value: ws.scans ?? "—" },
   ];
 
   return (
-    <div className="grid grid-cols-3 border-b border-black/10">
+    <div className="grid grid-cols-2 border-b border-black/10 sm:grid-cols-5">
       {stats.map((stat, index) => (
         <div
           key={stat.label}
           className={cn(
-            "flex flex-col justify-center px-4 py-4 sm:px-5",
-            index < stats.length - 1 && "border-r border-black/10",
+            "px-4 py-4",
+            index < stats.length - 1 && "sm:border-r sm:border-black/10",
+            index % 2 === 0 && "border-r border-black/10 sm:border-r-0",
+            index < 2 && "border-b border-black/10 sm:border-b-0",
           )}
         >
           <p className="text-xs text-muted-foreground">{stat.label}</p>
-          <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-2xl font-bold tracking-tight tabular-nums text-foreground sm:text-3xl">
-              {stat.value}
-            </span>
-            {stat.delta ? (
-              <span className="text-sm font-semibold text-primary">
-                {stat.delta}
-              </span>
-            ) : null}
-          </div>
+          <p className="mt-1 text-2xl font-bold tracking-tight tabular-nums">
+            {stat.value}
+          </p>
         </div>
       ))}
     </div>
@@ -780,7 +1579,7 @@ function KpiStrip({ campaign }: { campaign: Campaign }) {
 
 function ChannelPerformance({
   campaign,
-  layout = "row",
+  layout = "stack",
 }: {
   campaign: Campaign;
   layout?: "row" | "stack";
@@ -833,12 +1632,30 @@ function ChannelPerformance({
             ) : null}
           </div>
         ) : null}
+        {campaign.workspace.scans ? (
+          <div className={cn("px-4 py-4", panel)}>
+            <div className="flex items-center gap-2 text-muted-foreground">
+              <Package size={16} />
+              <span className="text-xs font-semibold">Packaging</span>
+            </div>
+            <p className="mt-2 text-2xl font-bold tracking-tight tabular-nums">
+              {campaign.workspace.scans}
+            </p>
+            <p className="mt-0.5 text-xs text-muted-foreground">scans</p>
+          </div>
+        ) : null}
       </div>
     </section>
   );
 }
 
-function LaunchReadiness({ campaign }: { campaign: Campaign }) {
+function LaunchReadiness({
+  campaign,
+  onContinueSetup,
+}: {
+  campaign: Campaign;
+  onContinueSetup?: () => void;
+}) {
   const incomplete =
     campaign.workspace.yourTasks.filter((t) => t.status !== "complete")
       .length +
@@ -846,23 +1663,22 @@ function LaunchReadiness({ campaign }: { campaign: Campaign }) {
       .length;
 
   const checks = [
-    { label: "Both brands approved", done: incomplete === 0 },
-    { label: "Campaign dates confirmed", done: true },
+    { label: "Campaign setup confirmed", done: true },
+    { label: "Audience selected", done: true },
     {
-      label: "Activation channels configured",
-      done: campaign.workspace.yourChannels.length > 0,
-    },
-    {
-      label: "Required assets uploaded",
+      label: "Materials completed",
       done: campaign.workspace.yourAssets.every((a) => a.status === "complete"),
     },
+    { label: "Both brands approved", done: incomplete === 0 },
     {
-      label: "Tracking configured",
+      label: "Bramsy tracking integrated",
       done: campaign.workspace.trackingLinks.length > 0,
     },
+    { label: "Launch dates confirmed", done: true },
   ];
 
-  const ready = checks.every((c) => c.done);
+  const missing = checks.filter((c) => !c.done).length;
+  const ready = missing === 0;
 
   return (
     <section className={cn("px-5 py-4", ready ? wellTeal : panel)}>
@@ -871,7 +1687,7 @@ function LaunchReadiness({ campaign }: { campaign: Campaign }) {
       </h2>
       {!ready ? (
         <p className="mt-1 text-sm text-muted-foreground">
-          {incomplete} item{incomplete === 1 ? "" : "s"} still required.
+          {missing} thing{missing === 1 ? "" : "s"} still need attention.
         </p>
       ) : null}
       <ul className="mt-3 space-y-2">
@@ -882,7 +1698,7 @@ function LaunchReadiness({ campaign }: { campaign: Campaign }) {
                 "flex h-5 w-5 items-center justify-center rounded-full",
                 check.done
                   ? "bg-primary text-primary-foreground"
-                  : "border border-black/15 text-transparent",
+                  : "border border-black/15",
               )}
             >
               {check.done ? <Check size={12} strokeWidth={3} /> : null}
@@ -891,19 +1707,30 @@ function LaunchReadiness({ campaign }: { campaign: Campaign }) {
           </li>
         ))}
       </ul>
-      <button
-        type="button"
-        disabled={!ready}
-        className={cn(
-          "mt-4 rounded-full px-5 py-2.5 text-sm font-semibold transition",
-          ready
-            ? "bg-secondary text-secondary-foreground hover:opacity-90"
-            : "cursor-not-allowed bg-black/10 text-muted-foreground",
-        )}
-      >
-        {ready ? "Launch campaign" : "Complete setup"}
-        <ArrowRight size={14} className="ml-1.5 inline opacity-70" />
-      </button>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <button
+          type="button"
+          disabled={!ready}
+          className={cn(
+            "rounded-full px-5 py-2.5 text-sm font-semibold transition",
+            ready
+              ? "bg-secondary text-secondary-foreground hover:opacity-90"
+              : "cursor-not-allowed bg-black/10 text-muted-foreground",
+          )}
+        >
+          Launch campaign
+          <ArrowRight size={14} className="ml-1.5 inline opacity-70" />
+        </button>
+        {!ready && onContinueSetup ? (
+          <button
+            type="button"
+            onClick={onContinueSetup}
+            className="rounded-full border border-black/10 px-5 py-2.5 text-sm font-semibold hover:border-black/20"
+          >
+            Review
+          </button>
+        ) : null}
+      </div>
     </section>
   );
 }
@@ -919,17 +1746,16 @@ function ToolsTab({ campaign }: { campaign: Campaign }) {
         <p className="mt-0.5 text-sm text-muted-foreground">
           Tools for {type.toLowerCase()} — only what this campaign needs.
         </p>
-
         <div className="mt-4 grid gap-3 md:grid-cols-3">
           <ToolCard
             icon={<Link2 size={16} />}
             title="Tracking links"
-            body="Create measurable Bramsy tracking links for partner promotions."
+            body="Generate measurable Bramsy links for partner promotions."
             action="Create link"
           >
             {links[0] ? (
               <div className="mt-3 rounded-xl bg-black/5 px-3 py-2">
-                <p className="truncate font-mono text-[11px] text-foreground">
+                <p className="truncate font-mono text-[11px]">
                   {links[0].destination}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
@@ -938,14 +1764,12 @@ function ToolsTab({ campaign }: { campaign: Campaign }) {
               </div>
             ) : null}
           </ToolCard>
-
           <ToolCard
             icon={<QrCode size={16} />}
             title="QR codes"
-            body="Generate QR codes from tracking links for packaging, flyers and in-store."
+            body="Generate QR codes from tracking links."
             action="Generate QR"
           />
-
           <ToolCard
             icon={<Copy size={16} />}
             title="Campaign assets"
@@ -953,12 +1777,10 @@ function ToolsTab({ campaign }: { campaign: Campaign }) {
             action="Open assets"
           />
         </div>
-
         {type === "Partner bundle" ? <BundleToolsNote /> : null}
         {type === "Partner rewards" ? <RewardsToolsNote /> : null}
         {type === "Customer reactivation" ? <ReactivationToolsNote /> : null}
       </section>
-
       <SharedAssetsList campaign={campaign} />
       <TrackingCenter campaign={campaign} />
     </div>
@@ -966,24 +1788,20 @@ function ToolsTab({ campaign }: { campaign: Campaign }) {
 }
 
 function SharedAssetsList({ campaign }: { campaign: Campaign }) {
-  const groups: { owner: string; assets: WorkspaceAsset[] }[] = [
-    { owner: campaign.logos[0].name, assets: campaign.workspace.yourAssets },
-    {
-      owner: campaign.logos[1].name,
-      assets: campaign.workspace.partnerAssets,
-    },
-  ];
+  const groups = campaignBrandColumns(campaign);
 
   return (
     <section>
       <h2 className="text-lg font-bold tracking-tight">Shared assets</h2>
-      <p className="mt-0.5 text-sm text-muted-foreground">
-        Ownership and status for campaign files and creatives.
-      </p>
-      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+      <div
+        className={cn(
+          "mt-3 grid gap-3",
+          groups.length > 2 ? "sm:grid-cols-3" : "sm:grid-cols-2",
+        )}
+      >
         {groups.map((group) => (
-          <div key={group.owner} className={cn("px-4 py-3.5", panel)}>
-            <p className="text-sm font-semibold">{group.owner}</p>
+          <div key={group.name} className={cn("px-4 py-3.5", panel)}>
+            <p className="text-sm font-semibold">{group.name}</p>
             <ul className="mt-2 space-y-1.5">
               {group.assets.map((asset) => (
                 <li
@@ -1004,15 +1822,15 @@ function SharedAssetsList({ campaign }: { campaign: Campaign }) {
 
 function assetToolsBlurb(type: string) {
   if (type === "Partner bundle") {
-    return "Product images, descriptions, email copy and website placement.";
+    return "Products, bundle price, offer and landing page.";
   }
   if (type === "Partner rewards") {
-    return "Reward offer, eligibility, gift codes and expiration details.";
+    return "Reward offer, eligibility, codes and expiration.";
   }
   if (type === "Customer reactivation") {
-    return "Offer, audience, message and campaign identifiers.";
+    return "Offer, dormant audience, message and identifiers.";
   }
-  return "Email copy, website copy, images, partner offer and landing page.";
+  return "Email copy, website copy, images, offer and landing page.";
 }
 
 function BundleToolsNote() {
@@ -1100,27 +1918,31 @@ function ToolCard({
   );
 }
 
-function TrackingCenter({ campaign }: { campaign: Campaign }) {
+function TrackingCenter({
+  campaign,
+  compact,
+}: {
+  campaign: Campaign;
+  compact?: boolean;
+}) {
   const links = campaign.workspace.trackingLinks;
 
   return (
     <section>
-      <h2 className="text-lg font-bold tracking-tight">Tracking</h2>
-      <p className="mt-0.5 text-sm text-muted-foreground">
-        Bramsy tracking links, QR codes and offer codes for this campaign.
-      </p>
+      {!compact ? (
+        <>
+          <h2 className="text-lg font-bold tracking-tight">Tracking</h2>
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            Tracking links, QR codes and offer codes for this campaign.
+          </p>
+        </>
+      ) : null}
 
       {links.length === 0 ? (
         <div className={cn("mt-3 px-5 py-8 text-center", panel)}>
           <p className="text-sm text-muted-foreground">
             No tracking assets yet. Create a link to start measuring.
           </p>
-          <button
-            type="button"
-            className="mt-3 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-[#058a80]"
-          >
-            Create tracking link
-          </button>
         </div>
       ) : (
         <div className="mt-3 overflow-x-auto">
@@ -1189,14 +2011,6 @@ function PerformanceTab({
     );
   }
 
-  const metrics = [
-    { label: "Reach", value: campaign.audienceReached ?? "—" },
-    { label: "Engagement", value: campaign.engagement ?? "—" },
-    { label: "Clicks", value: ws.clicks ?? "—" },
-    { label: "Visits", value: ws.visits ?? "—" },
-    { label: "Scans", value: ws.scans ?? "—" },
-  ];
-
   return (
     <div className="flex flex-col gap-5">
       <section>
@@ -1205,31 +2019,12 @@ function PerformanceTab({
             ? "Campaign results"
             : "Campaign performance"}
         </h2>
-        <div className="mt-3 grid grid-cols-2 border-b border-black/10 sm:grid-cols-5">
-          {metrics.map((metric, index) => (
-            <div
-              key={metric.label}
-              className={cn(
-                "px-4 py-4",
-                index < metrics.length - 1 && "sm:border-r sm:border-black/10",
-                index % 2 === 0 && "border-r border-black/10 sm:border-r-0",
-                index < 2 && "border-b border-black/10 sm:border-b-0",
-                index >= 2 &&
-                  index < 4 &&
-                  "max-sm:border-b max-sm:border-black/10",
-              )}
-            >
-              <p className="text-xs text-muted-foreground">{metric.label}</p>
-              <p className="mt-1 text-2xl font-bold tracking-tight tabular-nums">
-                {metric.value}
-              </p>
-            </div>
-          ))}
+        <div className="mt-3">
+          <KpiStrip campaign={campaign} />
         </div>
         <p className="mt-3 text-xs text-muted-foreground">
           Conversion and revenue tracking is available for Verified brands with
-          the required commerce integration. Numbers are hidden until
-          connected.
+          the required commerce integration. Numbers are hidden until connected.
         </p>
       </section>
 
@@ -1245,79 +2040,106 @@ function PerformanceTab({
   );
 }
 
+const BRAND_SHARE_COLORS = ["#06a397", "#7bc9c1", "#ff6b35", "#1f2937"] as const;
+
 function BrandShareComparison({ campaign }: { campaign: Campaign }) {
   const share = campaign.workspace.brandShare;
-  const youName = campaign.logos[0].name;
-  const partnerName = campaign.logos[1].name;
+  const brands = share?.byBrand ?? [];
 
-  if (!share) {
+  if (brands.length === 0) {
     return (
       <section className={cn("px-5 py-8 text-center", panel)}>
-        <h2 className="text-lg font-bold tracking-tight">You vs partner</h2>
+        <h2 className="text-lg font-bold tracking-tight">Brand contribution</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          Brand comparison appears once both sides have measurable activity.
+          Brand comparison appears once each participating brand has measurable
+          activity.
         </p>
       </section>
     );
   }
 
   const charts = [
-    { key: "reach", label: "Reach", values: share.reach },
-    { key: "clicks", label: "Clicks", values: share.clicks },
-    { key: "scans", label: "Scans", values: share.scans },
+    { key: "reach", label: "Reach" },
+    { key: "clicks", label: "Clicks" },
+    { key: "scans", label: "Scans" },
   ] as const;
 
   return (
     <section>
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h2 className="text-lg font-bold tracking-tight">You vs partner</h2>
+          <h2 className="text-lg font-bold tracking-tight">
+            Brand contribution
+          </h2>
           <p className="mt-0.5 text-sm text-muted-foreground">
-            Share of reach, clicks and scans driven by each brand.
+            Share of reach, clicks and scans driven by each brand in this
+            campaign.
           </p>
         </div>
-        <div className="flex items-center gap-4 text-xs font-semibold">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-primary" />
-            {youName}
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#7bc9c1]" />
-            {partnerName}
-          </span>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-semibold">
+          {brands.map((brand, index) => (
+            <span
+              key={brand.name}
+              className="inline-flex items-center gap-1.5"
+            >
+              <span
+                className="h-2.5 w-2.5 rounded-full"
+                style={{
+                  backgroundColor:
+                    BRAND_SHARE_COLORS[index % BRAND_SHARE_COLORS.length],
+                }}
+              />
+              {brand.name}
+            </span>
+          ))}
         </div>
       </div>
-
       <div className={cn("grid gap-4 px-4 py-5 sm:grid-cols-3 sm:px-5", panel)}>
         {charts.map((chart) => {
-          const total = chart.values.you + chart.values.partner;
-          const youPct =
-            total > 0 ? Math.round((chart.values.you / total) * 100) : 0;
-          const partnerPct = total > 0 ? 100 - youPct : 0;
+          const values = brands.map((brand) => brand[chart.key]);
+          const total = values.reduce((sum, value) => sum + value, 0);
+          const segments = brands.map((brand, index) => {
+            const raw =
+              total > 0 ? Math.round((brand[chart.key] / total) * 100) : 0;
+            return {
+              label: brand.name,
+              percent: raw,
+              color: BRAND_SHARE_COLORS[index % BRAND_SHARE_COLORS.length]!,
+            };
+          });
+
+          // Keep percents summing to 100 after rounding
+          const roundedTotal = segments.reduce((sum, s) => sum + s.percent, 0);
+          if (segments[0] && roundedTotal !== 100 && total > 0) {
+            segments[0] = {
+              ...segments[0],
+              percent: segments[0].percent + (100 - roundedTotal),
+            };
+          }
 
           return (
             <div
               key={chart.key}
               className="flex flex-col items-center text-center"
             >
-              <ShareDonut
-                youPercent={youPct}
-                youLabel={youName}
-                partnerLabel={partnerName}
-              />
+              <ShareDonut segments={segments} />
               <p className="mt-3 text-sm font-bold tracking-tight">
                 {chart.label}
               </p>
-              <p className="mt-1 text-xs tabular-nums text-muted-foreground">
-                <span className="font-semibold text-primary">{youPct}%</span>
-                {" · "}
-                <span className="font-semibold text-[#05968b]">
-                  {partnerPct}%
-                </span>
-              </p>
-              <p className="mt-0.5 text-[11px] tabular-nums text-muted-foreground">
-                {formatShareCount(chart.values.you)} /{" "}
-                {formatShareCount(chart.values.partner)}
+              <p className="mt-1 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-xs tabular-nums text-muted-foreground">
+                {segments.map((segment, index) => (
+                  <span key={segment.label} className="inline-flex items-center">
+                    {index > 0 ? (
+                      <span className="mr-1.5 text-muted-foreground/60">·</span>
+                    ) : null}
+                    <span
+                      className="font-semibold"
+                      style={{ color: segment.color }}
+                    >
+                      {segment.percent}%
+                    </span>
+                  </span>
+                ))}
               </p>
             </div>
           );
@@ -1328,20 +2150,20 @@ function BrandShareComparison({ campaign }: { campaign: Campaign }) {
 }
 
 function ShareDonut({
-  youPercent,
-  youLabel,
-  partnerLabel,
+  segments,
 }: {
-  youPercent: number;
-  youLabel: string;
-  partnerLabel: string;
+  segments: { label: string; percent: number; color: string }[];
 }) {
   const size = 112;
   const stroke = 14;
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
-  const clamped = Math.min(100, Math.max(0, youPercent));
-  const youLength = (clamped / 100) * circumference;
+  const primary = segments[0];
+  const aria = segments
+    .map((segment) => `${segment.label} ${segment.percent}%`)
+    .join(", ");
+
+  let offset = 0;
 
   return (
     <div className="relative" style={{ width: size, height: size }}>
@@ -1350,45 +2172,38 @@ function ShareDonut({
         height={size}
         viewBox={`0 0 ${size} ${size}`}
         className="-rotate-90"
-        aria-label={`${youLabel} ${clamped}%, ${partnerLabel} ${100 - clamped}%`}
+        aria-label={aria}
       >
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="none"
-          stroke="#7bc9c1"
-          strokeWidth={stroke}
-        />
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="none"
-          stroke="#06a397"
-          strokeWidth={stroke}
-          strokeDasharray={`${youLength} ${circumference - youLength}`}
-          strokeLinecap="butt"
-        />
+        {segments.map((segment) => {
+          const length = (segment.percent / 100) * circumference;
+          const dashOffset = -offset;
+          offset += length;
+          return (
+            <circle
+              key={segment.label}
+              cx={size / 2}
+              cy={size / 2}
+              r={radius}
+              fill="none"
+              stroke={segment.color}
+              strokeWidth={stroke}
+              strokeDasharray={`${length} ${circumference - length}`}
+              strokeDashoffset={dashOffset}
+              strokeLinecap="butt"
+            />
+          );
+        })}
       </svg>
-      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-lg font-bold tabular-nums tracking-tight text-foreground">
-          {clamped}%
+      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-2">
+        <span className="text-lg font-bold tabular-nums tracking-tight">
+          {primary?.percent ?? 0}%
         </span>
-        <span className="text-[10px] font-semibold text-muted-foreground">
-          you
+        <span className="max-w-[4.5rem] truncate text-[10px] font-semibold text-muted-foreground">
+          {primary?.label ?? "—"}
         </span>
       </div>
     </div>
   );
-}
-
-function formatShareCount(value: number) {
-  if (value >= 1000) {
-    const k = value / 1000;
-    return `${k % 1 === 0 ? k.toFixed(0) : k.toFixed(1)}K`;
-  }
-  return String(value);
 }
 
 function ActivityTab({ campaign }: { campaign: Campaign }) {
@@ -1419,9 +2234,7 @@ function ActivityTab({ campaign }: { campaign: Campaign }) {
                       key={item.id}
                       className="flex items-start justify-between gap-3 py-2.5"
                     >
-                      <p className="text-sm font-medium text-foreground">
-                        {item.label}
-                      </p>
+                      <p className="text-sm font-medium">{item.label}</p>
                       <span className="shrink-0 text-xs text-muted-foreground">
                         {item.when}
                       </span>
@@ -1431,9 +2244,6 @@ function ActivityTab({ campaign }: { campaign: Campaign }) {
               </div>
             );
           })}
-          {activity.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No activity yet.</p>
-          ) : null}
         </div>
       </section>
 
@@ -1442,11 +2252,8 @@ function ActivityTab({ campaign }: { campaign: Campaign }) {
         <p className="mt-0.5 text-sm text-muted-foreground">
           Tied to campaign work — not a full chat.
         </p>
-
         {comments.length === 0 ? (
-          <p className="mt-4 text-sm text-muted-foreground">
-            No comments on this campaign yet.
-          </p>
+          <p className="mt-4 text-sm text-muted-foreground">No comments yet.</p>
         ) : (
           <div className="mt-4 space-y-3">
             <p className="text-xs font-semibold text-primary">
@@ -1463,12 +2270,11 @@ function ActivityTab({ campaign }: { campaign: Campaign }) {
                 <p className="text-xs font-semibold text-muted-foreground">
                   {comment.authorName}
                 </p>
-                <p className="mt-0.5 text-sm text-foreground">{comment.body}</p>
+                <p className="mt-0.5 text-sm">{comment.body}</p>
               </div>
             ))}
           </div>
         )}
-
         <div className="mt-4 flex gap-2">
           <input
             type="text"
@@ -1527,11 +2333,7 @@ function TaskStatusPill({
   );
 }
 
-function OverlappingLogos({
-  logos,
-}: {
-  logos: [PartnerLogo, PartnerLogo];
-}) {
+function OverlappingLogos({ logos }: { logos: PartnerLogo[] }) {
   return (
     <div className="flex shrink-0 items-center pt-0.5">
       {logos.map((logo, index) => (
@@ -1544,11 +2346,7 @@ function OverlappingLogos({
           style={{ zIndex: logos.length - index }}
         >
           {logo.src ? (
-            <img
-              src={logo.src}
-              alt=""
-              className="h-full w-full object-cover"
-            />
+            <img src={logo.src} alt="" className="h-full w-full object-cover" />
           ) : (
             <span aria-hidden>{logo.initial ?? logo.name.slice(0, 1)}</span>
           )}
@@ -1558,19 +2356,87 @@ function OverlappingLogos({
   );
 }
 
+function initialSetupStep(campaign: Campaign): SetupStepId {
+  const current = campaign.workspace.progressSteps.find(
+    (s) => s.state === "current",
+  )?.id;
+  if (current && SETUP_STEPS.some((s) => s.id === current)) {
+    return current as SetupStepId;
+  }
+  if (campaign.status === "ready-to-launch") return "check";
+  return "reconfirm";
+}
+
+function recommendationsFor(config: EditableCampaignConfig): string[] {
+  const tips: string[] = [];
+  if (config.campaignId === "customer-reactivation") {
+    tips.push(
+      "Pair your reactivation campaign with a partner bundle or exclusive offer. A relevant partner proposition can give dormant customers a stronger reason to return.",
+    );
+  }
+  if (config.campaignId === "growth-ecosystem") {
+    tips.push(
+      "Rotate participating brands across the ecosystem landing page and email placements so each brand receives fair visibility.",
+    );
+  }
+  if (config.campaignId === "audience-exchange") {
+    tips.push(
+      "Newsletter audiences are generally better suited to discovery and awareness, while dormant customer audiences can be more effective for reactivation.",
+    );
+  }
+  if (config.campaignId === "partner-bundle") {
+    tips.push(
+      "For a partner bundle, place the partner proposition on relevant product pages, cart or post-purchase experiences.",
+    );
+  }
+  if (config.channelIds.includes("packaging") && config.scaleId !== "two") {
+    tips.push(
+      "If several brands are participating, rotate the brand shown first across print placements so each partner receives comparable visibility.",
+    );
+  }
+  if (config.channelIds.includes("email") && tips.length < 2) {
+    tips.push(
+      "Newsletter audiences are generally better suited to discovery and awareness.",
+    );
+  }
+  if (tips.length === 0) {
+    tips.push(
+      "Keep both brands visibly credited in every activation so customers understand the partnership.",
+    );
+  }
+  return tips.slice(0, 3);
+}
+
+function placementHint(
+  campaignId: CampaignId,
+  channelId: ActivationChannelId,
+): string | null {
+  if (channelId === "email" && campaignId === "customer-reactivation") {
+    return "Reactivation email to dormant customers.";
+  }
+  if (channelId === "email" && campaignId === "audience-exchange") {
+    return "Newsletter or dedicated partner email.";
+  }
+  if (channelId === "website" && campaignId === "partner-bundle") {
+    return "Product page, cart or post-purchase experiences.";
+  }
+  return null;
+}
+
 function configFromCampaign(campaign: Campaign): EditableCampaignConfig {
   const campaignId = campaignIdFromTitle(campaign.type);
   const scaleId = scaleIdFromLabel(campaign.workspace.scaleLabel);
   const channelIds = uniqueChannelIds([
     ...campaign.workspace.yourChannels,
     ...campaign.workspace.partnerChannels,
+    ...(campaign.workspace.partner2Channels ?? []),
   ]);
   const offered = availableChannels(campaignId, scaleId);
-  const offeredIds = new Set(offered.map((channel) => channel.id));
+  const offeredIds = new Set(offered.map((c) => c.id));
   const validChannels =
     channelIds.filter((id) => offeredIds.has(id)).length > 0
       ? channelIds.filter((id) => offeredIds.has(id))
-      : offered.slice(0, 2).map((channel) => channel.id);
+      : offered.slice(0, 2).map((c) => c.id);
 
   const option = CAMPAIGN_OPTIONS.find((item) => item.id === campaignId)!;
   const scale = PARTNERSHIP_SCALE_OPTIONS.find((item) => item.id === scaleId)!;
@@ -1618,7 +2484,10 @@ function channelIdFromLabel(label: string): ActivationChannelId | null {
   }
   if (normalized.includes("social")) return "social";
   if (normalized.includes("paid")) return "paid";
-  if (normalized.includes("post-purchase") || normalized.includes("post purchase")) {
+  if (
+    normalized.includes("post-purchase") ||
+    normalized.includes("post purchase")
+  ) {
     return "post-purchase";
   }
   if (normalized.includes("loyalty")) return "loyalty";

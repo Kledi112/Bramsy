@@ -400,12 +400,12 @@ function IncomingRequestsCard() {
             {PLACEHOLDER_REQUESTS.length} new
           </span>
         </div>
-        <button
-          type="button"
+        <Link
+          to="/dashboard/incoming-requests"
           className="text-sm font-medium text-primary hover:underline"
         >
           View all
-        </button>
+        </Link>
       </div>
 
       <ul className="flex min-h-0 flex-1 flex-col gap-2">

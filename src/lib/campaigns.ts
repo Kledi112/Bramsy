@@ -63,10 +63,14 @@ export type CampaignWorkspace = {
   endDate: string;
   yourChannels: string[];
   partnerChannels: string[];
+  /** Present when scale is 3+ brands */
+  partner2Channels?: string[];
   yourTasks: WorkspaceTask[];
   partnerTasks: WorkspaceTask[];
+  partner2Tasks?: WorkspaceTask[];
   yourAssets: WorkspaceAsset[];
   partnerAssets: WorkspaceAsset[];
+  partner2Assets?: WorkspaceAsset[];
   yourNextStep: string;
   waitingForPartner: string | null;
   progressSteps: { id: string; label: string; state: "done" | "current" | "upcoming" }[];
@@ -79,22 +83,33 @@ export type CampaignWorkspace = {
     websiteVisits?: string;
     websiteDelta?: string;
   };
-  /** Absolute contribution used for You vs Partner comparison charts */
+  /** Absolute contribution used for per-brand comparison charts */
   brandShare?: {
-    reach: { you: number; partner: number };
-    clicks: { you: number; partner: number };
-    scans: { you: number; partner: number };
+    byBrand: {
+      name: string;
+      reach: number;
+      clicks: number;
+      scans: number;
+    }[];
   };
   clicks?: string;
   visits?: string;
   scans?: string;
+  /** Days remaining while live; omit when not applicable */
+  daysRemaining?: number;
+  partnershipHealth?: {
+    score: number;
+    label: "Healthy" | "Needs attention" | "At risk";
+    reason: string;
+  };
 };
 
 export type Campaign = {
   id: string;
   type: string;
   partnerLabel: string;
-  logos: [PartnerLogo, PartnerLogo];
+  /** Your brand first, then partner brand(s) */
+  logos: PartnerLogo[];
   status: CampaignStatus;
   /** Partnership progress score out of 10 */
   progressScore: number;
@@ -129,12 +144,14 @@ function baseWorkspace(
     yourNextStep: "Review campaign setup",
     waitingForPartner: null,
     progressSteps: [
-      { id: "agreed", label: "Partnership agreed", state: "done" },
-      { id: "created", label: "Campaign created", state: "done" },
-      { id: "channels", label: "Activation channels selected", state: "done" },
-      { id: "assets", label: "Assets being prepared", state: "current" },
-      { id: "ready", label: "Ready to launch", state: "upcoming" },
-      { id: "live", label: "Campaign live", state: "upcoming" },
+      { id: "reconfirm", label: "Reconfirm setup", state: "done" },
+      { id: "recommend", label: "Recommendations", state: "done" },
+      { id: "configure", label: "Audience & activation", state: "current" },
+      { id: "materials", label: "Materials", state: "upcoming" },
+      { id: "tracking", label: "Tracking", state: "upcoming" },
+      { id: "plan", label: "Plan launch", state: "upcoming" },
+      { id: "check", label: "Launch check", state: "upcoming" },
+      { id: "live", label: "Live", state: "upcoming" },
     ],
     trackingLinks: [],
     activity: [],
@@ -145,6 +162,175 @@ function baseWorkspace(
 
 /** Placeholder until campaigns are loaded from the API. */
 export const PLACEHOLDER_CAMPAIGNS: Campaign[] = [
+  {
+    id: "2154",
+    type: "Growth ecosystem",
+    partnerLabel: "Natural Lab × Viva Collective × Orbit Goods",
+    logos: [
+      { name: "Natural Lab", src: "/logos/natural-lab.png" },
+      { name: "Viva Collective", src: "/logos/viva-collective.png" },
+      { name: "Orbit Goods", src: "/logos/orbit-goods.png" },
+    ],
+    status: "live",
+    progressScore: 9,
+    meta: "Email + Social + Website · 3 brands · Benelux",
+    audienceReached: "68.2K",
+    engagement: "4.1K",
+    workspace: baseWorkspace({
+      objective:
+        "Grow together as a complementary brand ecosystem across shared audiences.",
+      scaleLabel: "3 brands",
+      market: "Benelux",
+      audience: "Women 24–42 · lifestyle + wellness",
+      startDate: "2 Jun",
+      endDate: "30 Sep",
+      yourChannels: ["Email", "Website", "Social media"],
+      partnerChannels: ["Email", "Social media", "Packaging"],
+      partner2Channels: ["Website", "Social media", "Paid advertising"],
+      yourNextStep: "Review weekly ecosystem report",
+      waitingForPartner: "Orbit Goods has not yet published the paid ads set.",
+      daysRemaining: 53,
+      partnershipHealth: {
+        score: 8.7,
+        label: "Healthy",
+        reason:
+          "Healthy — all three brands are active; one partner still has a delayed ad set.",
+      },
+      progressSteps: [
+        { id: "reconfirm", label: "Reconfirm setup", state: "done" },
+        { id: "recommend", label: "Recommendations", state: "done" },
+        { id: "configure", label: "Audience & activation", state: "done" },
+        { id: "materials", label: "Materials", state: "done" },
+        { id: "tracking", label: "Tracking", state: "done" },
+        { id: "plan", label: "Plan launch", state: "done" },
+        { id: "check", label: "Launch check", state: "done" },
+        { id: "live", label: "Live", state: "current" },
+      ],
+      yourTasks: [
+        { id: "yt1", label: "Approve shared campaign brief", status: "complete" },
+        { id: "yt2", label: "Publish email feature", status: "complete" },
+        { id: "yt3", label: "Update website partner strip", status: "complete" },
+        { id: "yt4", label: "Review weekly ecosystem report", status: "to-do" },
+      ],
+      partnerTasks: [
+        { id: "pt1", label: "Upload lifestyle creatives", status: "complete" },
+        { id: "pt2", label: "Approve cross-promo copy", status: "complete" },
+        { id: "pt3", label: "Ship packaging insert", status: "complete" },
+        { id: "pt4", label: "Schedule next social post", status: "in-progress" },
+      ],
+      partner2Tasks: [
+        { id: "p2t1", label: "Launch paid ads set", status: "in-progress" },
+        { id: "p2t2", label: "Approve website placement", status: "complete" },
+        { id: "p2t3", label: "Share weekly performance notes", status: "to-do" },
+      ],
+      yourAssets: [
+        { id: "ya1", label: "Campaign brief", status: "complete" },
+        { id: "ya2", label: "Email creatives", status: "complete" },
+        { id: "ya3", label: "Website strip", status: "complete" },
+        { id: "ya4", label: "Tracking links", status: "complete" },
+      ],
+      partnerAssets: [
+        { id: "pa1", label: "Lifestyle images", status: "complete" },
+        { id: "pa2", label: "Social copy", status: "complete" },
+        { id: "pa3", label: "Packaging insert art", status: "complete" },
+        { id: "pa4", label: "Tracking links", status: "complete" },
+      ],
+      partner2Assets: [
+        { id: "p2a1", label: "Paid ads creatives", status: "in-progress" },
+        { id: "p2a2", label: "Website module", status: "complete" },
+        { id: "p2a3", label: "Tracking links", status: "complete" },
+      ],
+      trackingLinks: [
+        {
+          id: "tl1",
+          name: "Natural Lab email CTA",
+          destination: "naturallab.com/ecosystem?bramsy=nl-email",
+          channel: "Email",
+          createdBy: "You",
+          clicks: 1680,
+          visits: 1320,
+        },
+        {
+          id: "tl2",
+          name: "Viva social story",
+          destination: "vivacollective.com/partners?bramsy=viva-social",
+          channel: "Social media",
+          createdBy: "Viva Collective",
+          clicks: 1120,
+          visits: 940,
+          scans: 90,
+        },
+        {
+          id: "tl3",
+          name: "Orbit website module",
+          destination: "orbitgoods.com/collab?bramsy=orbit-web",
+          channel: "Website",
+          createdBy: "Orbit Goods",
+          clicks: 980,
+          visits: 810,
+          scans: 210,
+        },
+      ],
+      channelPerformance: {
+        emailReached: "31.2K",
+        emailDelta: "+14%",
+        websiteVisits: "22.6K",
+        websiteDelta: "+11%",
+      },
+      brandShare: {
+        byBrand: [
+          { name: "Natural Lab", reach: 31200, clicks: 1680, scans: 120 },
+          { name: "Viva Collective", reach: 21400, clicks: 1120, scans: 90 },
+          { name: "Orbit Goods", reach: 15600, clicks: 980, scans: 210 },
+        ],
+      },
+      clicks: "3.8K",
+      visits: "3.1K",
+      scans: "420",
+      activity: [
+        {
+          id: "a1",
+          label: "Viva Collective scheduled next social post",
+          when: "Today · 09:40",
+          group: "today",
+        },
+        {
+          id: "a2",
+          label: "Orbit Goods uploaded paid ads draft",
+          when: "Yesterday · 18:12",
+          group: "yesterday",
+        },
+        {
+          id: "a3",
+          label: "Packaging insert shipped by Viva",
+          when: "12 Jun",
+          group: "earlier",
+        },
+        {
+          id: "a4",
+          label: "3-brand campaign launched",
+          when: "2 Jun",
+          group: "earlier",
+        },
+      ],
+      comments: [
+        {
+          id: "c1",
+          author: "partner",
+          authorName: "Viva Collective",
+          body: "Can Orbit take the paid placement this week while we focus on packaging?",
+          attachedTo: "Activation plan",
+        },
+        {
+          id: "c2",
+          author: "you",
+          authorName: "You",
+          body: "Yes — let's rotate prominence as planned.",
+          attachedTo: "Activation plan",
+        },
+      ],
+    }),
+  },
   {
     id: "2146",
     type: "Partner audience exchange",
@@ -169,13 +355,22 @@ export const PLACEHOLDER_CAMPAIGNS: Campaign[] = [
       partnerChannels: ["Email", "Website", "Social media"],
       yourNextStep: "Review weekly report",
       waitingForPartner: "Partner has not yet uploaded Q3 creatives.",
+      daysRemaining: 72,
+      partnershipHealth: {
+        score: 8.4,
+        label: "Healthy",
+        reason:
+          "Healthy — both brands are active and campaign performance is on track.",
+      },
       progressSteps: [
-        { id: "agreed", label: "Partnership agreed", state: "done" },
-        { id: "created", label: "Campaign created", state: "done" },
-        { id: "channels", label: "Activation channels selected", state: "done" },
-        { id: "assets", label: "Assets prepared", state: "done" },
-        { id: "ready", label: "Ready to launch", state: "done" },
-        { id: "live", label: "Campaign live", state: "current" },
+        { id: "reconfirm", label: "Reconfirm setup", state: "done" },
+        { id: "recommend", label: "Recommendations", state: "done" },
+        { id: "configure", label: "Audience & activation", state: "done" },
+        { id: "materials", label: "Materials", state: "done" },
+        { id: "tracking", label: "Tracking", state: "done" },
+        { id: "plan", label: "Plan launch", state: "done" },
+        { id: "check", label: "Launch check", state: "done" },
+        { id: "live", label: "Live", state: "current" },
       ],
       yourTasks: [
         { id: "yt1", label: "Approve partner promotion", status: "complete" },
@@ -229,9 +424,10 @@ export const PLACEHOLDER_CAMPAIGNS: Campaign[] = [
         websiteDelta: "+9%",
       },
       brandShare: {
-        reach: { you: 30000, partner: 12800 },
-        clicks: { you: 1240, partner: 860 },
-        scans: { you: 180, partner: 140 },
+        byBrand: [
+          { name: "Natural Lab", reach: 30000, clicks: 1240, scans: 180 },
+          { name: "Wellness partner", reach: 12800, clicks: 860, scans: 140 },
+        ],
       },
       clicks: "2.1K",
       visits: "1.7K",
@@ -350,12 +546,20 @@ export const PLACEHOLDER_CAMPAIGNS: Campaign[] = [
         websiteDelta: "+11%",
       },
       brandShare: {
-        reach: { you: 26600, partner: 11500 },
-        clicks: { you: 1260, partner: 540 },
-        scans: { you: 40, partner: 20 },
+        byBrand: [
+          { name: "Natural Lab", reach: 26600, clicks: 1260, scans: 40 },
+          { name: "Grove Home", reach: 11500, clicks: 540, scans: 20 },
+        ],
       },
       clicks: "1.8K",
       visits: "1.5K",
+      daysRemaining: 54,
+      partnershipHealth: {
+        score: 9.1,
+        label: "Healthy",
+        reason:
+          "Healthy — both brands are active and campaign performance is on track.",
+      },
       activity: [
         {
           id: "a1",
@@ -448,9 +652,10 @@ export const PLACEHOLDER_CAMPAIGNS: Campaign[] = [
         websiteDelta: "+7%",
       },
       brandShare: {
-        reach: { you: 17600, partner: 11800 },
-        clicks: { you: 640, partner: 460 },
-        scans: { you: 90, partner: 70 },
+        byBrand: [
+          { name: "Natural Lab", reach: 17600, clicks: 640, scans: 90 },
+          { name: "Pulse Athletics", reach: 11800, clicks: 460, scans: 70 },
+        ],
       },
       clicks: "1.1K",
       visits: "0.9K",
@@ -527,9 +732,10 @@ export const PLACEHOLDER_CAMPAIGNS: Campaign[] = [
         },
       ],
       brandShare: {
-        reach: { you: 13000, partner: 8600 },
-        clicks: { you: 520, partner: 380 },
-        scans: { you: 120, partner: 90 },
+        byBrand: [
+          { name: "Natural Lab", reach: 13000, clicks: 520, scans: 120 },
+          { name: "Lumen Coffee", reach: 8600, clicks: 380, scans: 90 },
+        ],
       },
       clicks: "0.9K",
       visits: "0.8K",
@@ -606,9 +812,10 @@ export const PLACEHOLDER_CAMPAIGNS: Campaign[] = [
         },
       ],
       brandShare: {
-        reach: { you: 10900, partner: 7300 },
-        clicks: { you: 410, partner: 190 },
-        scans: { you: 30, partner: 20 },
+        byBrand: [
+          { name: "Natural Lab", reach: 10900, clicks: 410, scans: 30 },
+          { name: "North Trail", reach: 7300, clicks: 190, scans: 20 },
+        ],
       },
       clicks: "0.6K",
       visits: "0.5K",
@@ -646,13 +853,20 @@ export const PLACEHOLDER_CAMPAIGNS: Campaign[] = [
       partnerChannels: ["Website", "Email"],
       yourNextStep: "Final review of bundle landing page",
       waitingForPartner: null,
+      partnershipHealth: {
+        score: 7.5,
+        label: "Healthy",
+        reason: "Healthy — setup is nearly complete and both brands are on track.",
+      },
       progressSteps: [
-        { id: "agreed", label: "Partnership agreed", state: "done" },
-        { id: "created", label: "Campaign created", state: "done" },
-        { id: "channels", label: "Activation channels selected", state: "done" },
-        { id: "assets", label: "Assets prepared", state: "done" },
-        { id: "ready", label: "Ready to launch", state: "current" },
-        { id: "live", label: "Campaign live", state: "upcoming" },
+        { id: "reconfirm", label: "Reconfirm setup", state: "done" },
+        { id: "recommend", label: "Recommendations", state: "done" },
+        { id: "configure", label: "Audience & activation", state: "done" },
+        { id: "materials", label: "Materials", state: "done" },
+        { id: "tracking", label: "Tracking", state: "done" },
+        { id: "plan", label: "Plan launch", state: "done" },
+        { id: "check", label: "Launch check", state: "current" },
+        { id: "live", label: "Live", state: "upcoming" },
       ],
       yourTasks: [
         { id: "yt1", label: "Confirm bundle products", status: "complete" },
@@ -724,13 +938,21 @@ export const PLACEHOLDER_CAMPAIGNS: Campaign[] = [
       partnerChannels: ["Email", "Social media"],
       yourNextStep: "Confirm email send window",
       waitingForPartner: "Partner is approving the offer message.",
+      partnershipHealth: {
+        score: 6.8,
+        label: "Needs attention",
+        reason:
+          "Needs attention — partner offer approval is still pending before launch.",
+      },
       progressSteps: [
-        { id: "agreed", label: "Partnership agreed", state: "done" },
-        { id: "created", label: "Campaign created", state: "done" },
-        { id: "channels", label: "Activation channels selected", state: "done" },
-        { id: "assets", label: "Assets prepared", state: "done" },
-        { id: "ready", label: "Ready to launch", state: "current" },
-        { id: "live", label: "Campaign live", state: "upcoming" },
+        { id: "reconfirm", label: "Reconfirm setup", state: "done" },
+        { id: "recommend", label: "Recommendations", state: "done" },
+        { id: "configure", label: "Audience & activation", state: "done" },
+        { id: "materials", label: "Materials", state: "done" },
+        { id: "tracking", label: "Tracking", state: "done" },
+        { id: "plan", label: "Plan launch", state: "current" },
+        { id: "check", label: "Launch check", state: "upcoming" },
+        { id: "live", label: "Live", state: "upcoming" },
       ],
       yourTasks: [
         { id: "yt1", label: "Define offer", status: "complete" },
@@ -763,10 +985,11 @@ export const PLACEHOLDER_CAMPAIGNS: Campaign[] = [
   {
     id: "2153",
     type: "Partner rewards",
-    partnerLabel: "Natural Lab × Funkie",
+    partnerLabel: "Natural Lab × Funkie × Viva Collective",
     logos: [
       { name: "Natural Lab", src: "/logos/natural-lab.png" },
       { name: "Funkie", initial: "F" },
+      { name: "Viva Collective", src: "/logos/viva-collective.png" },
     ],
     status: "setting-up",
     progressScore: 7,
@@ -781,15 +1004,24 @@ export const PLACEHOLDER_CAMPAIGNS: Campaign[] = [
       endDate: "30 Sep",
       yourChannels: ["Email", "Loyalty"],
       partnerChannels: ["Email", "Social media"],
+      partner2Channels: ["Website", "Social media"],
       yourNextStep: "Add your campaign tracking link",
-      waitingForPartner: "Partner has not yet approved the landing page.",
+      waitingForPartner: "Funkie has not yet approved the landing page.",
+      partnershipHealth: {
+        score: 6.2,
+        label: "Needs attention",
+        reason:
+          "Needs attention — partner assets are delayed and tracking is not fully configured.",
+      },
       progressSteps: [
-        { id: "agreed", label: "Partnership agreed", state: "done" },
-        { id: "created", label: "Campaign created", state: "done" },
-        { id: "channels", label: "Activation channels selected", state: "done" },
-        { id: "assets", label: "Assets being prepared", state: "current" },
-        { id: "ready", label: "Ready to launch", state: "upcoming" },
-        { id: "live", label: "Campaign live", state: "upcoming" },
+        { id: "reconfirm", label: "Reconfirm setup", state: "done" },
+        { id: "recommend", label: "Recommendations", state: "done" },
+        { id: "configure", label: "Audience & activation", state: "done" },
+        { id: "materials", label: "Materials", state: "current" },
+        { id: "tracking", label: "Tracking", state: "upcoming" },
+        { id: "plan", label: "Plan launch", state: "upcoming" },
+        { id: "check", label: "Launch check", state: "upcoming" },
+        { id: "live", label: "Live", state: "upcoming" },
       ],
       yourTasks: [
         { id: "yt1", label: "Approve partner promotion", status: "complete" },
@@ -803,6 +1035,10 @@ export const PLACEHOLDER_CAMPAIGNS: Campaign[] = [
         { id: "pt3", label: "Add partner promotion", status: "to-do" },
         { id: "pt4", label: "Confirm launch", status: "to-do" },
       ],
+      partner2Tasks: [
+        { id: "p2t1", label: "Confirm social placement", status: "to-do" },
+        { id: "p2t2", label: "Share brand guidelines", status: "complete" },
+      ],
       yourAssets: [
         { id: "ya1", label: "Campaign copy", status: "complete" },
         { id: "ya2", label: "Images", status: "in-progress" },
@@ -814,6 +1050,10 @@ export const PLACEHOLDER_CAMPAIGNS: Campaign[] = [
         { id: "pa2", label: "Images", status: "complete" },
         { id: "pa3", label: "Tracking links", status: "to-do" },
         { id: "pa4", label: "QR codes", status: "to-do" },
+      ],
+      partner2Assets: [
+        { id: "p2a1", label: "Social creatives", status: "to-do" },
+        { id: "p2a2", label: "Brand kit", status: "complete" },
       ],
       trackingLinks: [],
       activity: [
@@ -873,3 +1113,40 @@ export const PRIMARY_CTA: Record<CampaignStatus, string> = {
   live: "View performance",
   completed: "View results",
 };
+
+export type CampaignBrandColumn = {
+  title: string;
+  name: string;
+  tasks: WorkspaceTask[];
+  assets: WorkspaceAsset[];
+};
+
+/** Build per-brand columns for tasks/assets (supports 2–3 brand partnerships). */
+export function campaignBrandColumns(campaign: Campaign): CampaignBrandColumn[] {
+  const ws = campaign.workspace;
+  const columns: CampaignBrandColumn[] = [
+    {
+      title: "Your brand",
+      name: campaign.logos[0]?.name ?? "You",
+      tasks: ws.yourTasks,
+      assets: ws.yourAssets,
+    },
+    {
+      title: "Partner brand",
+      name: campaign.logos[1]?.name ?? "Partner",
+      tasks: ws.partnerTasks,
+      assets: ws.partnerAssets,
+    },
+  ];
+
+  if (campaign.logos[2]) {
+    columns.push({
+      title: "Partner brand",
+      name: campaign.logos[2].name,
+      tasks: ws.partner2Tasks ?? [],
+      assets: ws.partner2Assets ?? [],
+    });
+  }
+
+  return columns;
+}

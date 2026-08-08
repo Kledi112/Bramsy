@@ -21,18 +21,18 @@ const STATUS_FILTERS: {
   label: string;
   count: number;
 }[] = [
-  { id: "all", label: "All", count: 8 },
-  { id: "live", label: "Live", count: 5 },
+  { id: "all", label: "All", count: 9 },
+  { id: "live", label: "Live", count: 6 },
   { id: "ready-to-launch", label: "Ready to launch", count: 2 },
   { id: "setting-up", label: "Setting up", count: 1 },
   { id: "completed", label: "Completed", count: 0 },
 ];
 
 const KPI_STATS = [
-  { label: "Active campaigns", value: "8", delta: null },
+  { label: "Active campaigns", value: "9", delta: null },
   { label: "Ready to launch", value: "2", delta: null },
-  { label: "Audience reached", value: "214K", delta: "+9%" },
-  { label: "Engagement", value: "11.2K", delta: "+6%" },
+  { label: "Audience reached", value: "282K", delta: "+9%" },
+  { label: "Engagement", value: "15.3K", delta: "+6%" },
 ] as const;
 
 function progressBarColor(score: number) {
@@ -69,7 +69,7 @@ function ActiveCampaignsPage() {
   const [statusFilter, setStatusFilter] =
     useState<CampaignStatusFilter>("all");
 
-  const partnershipCount = 8;
+  const partnershipCount = 9;
   const needsReply = 2;
 
   const campaigns =
@@ -445,7 +445,7 @@ function DataStat({
 function OverlappingLogos({
   logos,
 }: {
-  logos: [PartnerLogo, PartnerLogo];
+  logos: PartnerLogo[];
 }) {
   return (
     <div className="flex shrink-0 items-center">
