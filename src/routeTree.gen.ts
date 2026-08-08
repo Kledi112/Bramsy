@@ -19,6 +19,7 @@ import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as SolutionsRouteImport } from './routes/solutions'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
+import { Route as DashboardActiveCampaignsRouteImport } from './routes/dashboard/active-campaigns'
 import { Route as DashboardFindAPartnerRouteImport } from './routes/dashboard/find-a-partner'
 
 const IndexRoute = IndexRouteImport.update({
@@ -71,6 +72,12 @@ const DashboardIndexRoute = DashboardIndexRouteImport.update({
   path: '/',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardActiveCampaignsRoute =
+  DashboardActiveCampaignsRouteImport.update({
+    id: '/active-campaigns',
+    path: '/active-campaigns',
+    getParentRoute: () => DashboardRoute,
+  } as any)
 const DashboardFindAPartnerRoute = DashboardFindAPartnerRouteImport.update({
   id: '/find-a-partner',
   path: '/find-a-partner',
@@ -87,6 +94,7 @@ export interface FileRoutesByFullPath {
   '/pricing': typeof PricingRoute
   '/signup': typeof SignupRoute
   '/solutions': typeof SolutionsRoute
+  '/dashboard/active-campaigns': typeof DashboardActiveCampaignsRoute
   '/dashboard/find-a-partner': typeof DashboardFindAPartnerRoute
   '/dashboard/': typeof DashboardIndexRoute
 }
@@ -99,6 +107,7 @@ export interface FileRoutesByTo {
   '/pricing': typeof PricingRoute
   '/signup': typeof SignupRoute
   '/solutions': typeof SolutionsRoute
+  '/dashboard/active-campaigns': typeof DashboardActiveCampaignsRoute
   '/dashboard/find-a-partner': typeof DashboardFindAPartnerRoute
   '/dashboard': typeof DashboardIndexRoute
 }
@@ -113,6 +122,7 @@ export interface FileRoutesById {
   '/pricing': typeof PricingRoute
   '/signup': typeof SignupRoute
   '/solutions': typeof SolutionsRoute
+  '/dashboard/active-campaigns': typeof DashboardActiveCampaignsRoute
   '/dashboard/find-a-partner': typeof DashboardFindAPartnerRoute
   '/dashboard/': typeof DashboardIndexRoute
 }
@@ -128,6 +138,7 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/signup'
     | '/solutions'
+    | '/dashboard/active-campaigns'
     | '/dashboard/find-a-partner'
     | '/dashboard/'
   fileRoutesByTo: FileRoutesByTo
@@ -140,6 +151,7 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/signup'
     | '/solutions'
+    | '/dashboard/active-campaigns'
     | '/dashboard/find-a-partner'
     | '/dashboard'
   id:
@@ -153,6 +165,7 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/signup'
     | '/solutions'
+    | '/dashboard/active-campaigns'
     | '/dashboard/find-a-partner'
     | '/dashboard/'
   fileRoutesById: FileRoutesById
@@ -241,6 +254,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardIndexRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/active-campaigns': {
+      id: '/dashboard/active-campaigns'
+      path: '/active-campaigns'
+      fullPath: '/dashboard/active-campaigns'
+      preLoaderRoute: typeof DashboardActiveCampaignsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/dashboard/find-a-partner': {
       id: '/dashboard/find-a-partner'
       path: '/find-a-partner'
@@ -252,11 +272,13 @@ declare module '@tanstack/react-router' {
 }
 
 interface DashboardRouteChildren {
+  DashboardActiveCampaignsRoute: typeof DashboardActiveCampaignsRoute
   DashboardFindAPartnerRoute: typeof DashboardFindAPartnerRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
 }
 
 const DashboardRouteChildren: DashboardRouteChildren = {
+  DashboardActiveCampaignsRoute: DashboardActiveCampaignsRoute,
   DashboardFindAPartnerRoute: DashboardFindAPartnerRoute,
   DashboardIndexRoute: DashboardIndexRoute,
 }

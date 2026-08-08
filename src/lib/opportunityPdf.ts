@@ -8,8 +8,9 @@ type OpportunityPdfData = {
   digitalPresenceFit: number;
   marketPresence: string;
   audienceProfile: string;
-  partnershipTypes: string[];
-  openToPartners: number[];
+  campaigns: string[];
+  scales: string[];
+  channels: string[];
   why: string;
 };
 
@@ -125,14 +126,16 @@ export async function downloadOpportunityPdf(data: OpportunityPdfData) {
   addSection("Market presence", data.marketPresence);
   addSection("Audience profile", data.audienceProfile);
   addSection(
-    "Partnership types they are open to",
-    data.partnershipTypes.map((type) => `• ${type}`).join("\n"),
+    "Campaigns they are open to",
+    data.campaigns.map((campaign) => `• ${campaign}`).join("\n"),
   );
   addSection(
-    "Partnership capacity",
-    `Open to: ${data.openToPartners
-      .map((count) => `${count} partner${count > 1 ? "s" : ""}`)
-      .join(", ")}`,
+    "Partnership scale",
+    data.scales.map((scale) => `• ${scale}`).join("\n"),
+  );
+  addSection(
+    "Activation channels",
+    data.channels.map((channel) => `• ${channel}`).join("\n"),
   );
   addSection("Why this opportunity was identified", data.why);
 

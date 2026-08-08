@@ -323,9 +323,9 @@ type SuggestedBrand = {
   digitalPresenceFit: number;
   marketPresence: string;
   audienceProfile: string;
-  partnershipTypes: string[];
-  openToLabel: string;
-  openToPartners: number[];
+  campaigns: string[];
+  scales: string[];
+  channels: string[];
   why: string;
 };
 
@@ -380,14 +380,14 @@ const SEARCH_SUGGESTIONS: Record<string, SuggestedBrand[]> = {
       digitalPresenceFit: 75,
       marketPresence: "UK · Germany · France",
       audienceProfile: "Female · 25–45",
-      partnershipTypes: [
-        "Partner bundle",
-        "Email collaboration",
-        "Social media cross campaign",
-        "Website promotion",
+      campaigns: ["Partner bundle", "Partner audience exchange"],
+      scales: ["2 brands", "3 brands"],
+      channels: [
+        "Email",
+        "Website & online store",
+        "Social media",
+        "Paid advertising",
       ],
-      openToLabel: "1–3 partners",
-      openToPartners: [1, 2, 3],
       why: DEFAULT_WHY,
     },
     {
@@ -401,13 +401,14 @@ const SEARCH_SUGGESTIONS: Record<string, SuggestedBrand[]> = {
       digitalPresenceFit: 80,
       marketPresence: "Netherlands · Belgium · UK",
       audienceProfile: "Mixed · 28–50",
-      partnershipTypes: [
-        "Email collaboration",
-        "Website promotion",
-        "Customer reactivation",
+      campaigns: ["Partner bundle", "Customer reactivation"],
+      scales: ["2 brands"],
+      channels: [
+        "Email",
+        "Website & online store",
+        "Post-purchase",
+        "Loyalty & customer accounts",
       ],
-      openToLabel: "1 partner",
-      openToPartners: [1],
       why: DEFAULT_WHY,
     },
     {
@@ -421,13 +422,14 @@ const SEARCH_SUGGESTIONS: Record<string, SuggestedBrand[]> = {
       digitalPresenceFit: 90,
       marketPresence: "France · Spain · Italy",
       audienceProfile: "Female · 22–40",
-      partnershipTypes: [
-        "Partner bundle",
-        "Social media cross campaign",
-        "Website promotion",
+      campaigns: ["Partner bundle", "Partner rewards"],
+      scales: ["2 brands", "3 brands"],
+      channels: [
+        "Email",
+        "Website & online store",
+        "Social media",
+        "Packaging, flyers & QR codes",
       ],
-      openToLabel: "2 partners",
-      openToPartners: [2],
       why: DEFAULT_WHY,
     },
     {
@@ -441,9 +443,9 @@ const SEARCH_SUGGESTIONS: Record<string, SuggestedBrand[]> = {
       digitalPresenceFit: 78,
       marketPresence: "Germany · Austria · Switzerland",
       audienceProfile: "Mixed · 30–55",
-      partnershipTypes: ["Partner bundle", "Email collaboration"],
-      openToLabel: "1–2 partners",
-      openToPartners: [1, 2],
+      campaigns: ["Partner bundle"],
+      scales: ["2 brands"],
+      channels: ["Email", "Social media", "Paid advertising", "Post-purchase"],
       why: DEFAULT_WHY,
     },
     {
@@ -457,13 +459,14 @@ const SEARCH_SUGGESTIONS: Record<string, SuggestedBrand[]> = {
       digitalPresenceFit: 72,
       marketPresence: "UK · Ireland · Netherlands",
       audienceProfile: "Female · 20–35",
-      partnershipTypes: [
-        "Social media cross campaign",
-        "Website promotion",
-        "Customer reactivation",
+      campaigns: ["Partner audience exchange", "Partner bundle"],
+      scales: ["2 brands", "3 brands", "4 brands"],
+      channels: [
+        "Email",
+        "Website & online store",
+        "Social media",
+        "Packaging, flyers & QR codes",
       ],
-      openToLabel: "1–3 partners",
-      openToPartners: [1, 2, 3],
       why: DEFAULT_WHY,
     },
   ],
@@ -1422,6 +1425,24 @@ function SearchDetailView({
           identified complementary brands that could be a strong fit for
           collaboration.
         </p>
+        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+          <span>
+            <span className="font-semibold text-foreground">Campaign:</span>{" "}
+            {search.campaigns.join(", ") || "—"}
+          </span>
+          <span>
+            <span className="font-semibold text-foreground">Scale:</span>{" "}
+            {search.brands}
+          </span>
+          <span>
+            <span className="font-semibold text-foreground">Channels:</span>{" "}
+            {search.channels.join(", ") || "—"}
+          </span>
+          <span>
+            <span className="font-semibold text-foreground">Market:</span>{" "}
+            {search.market}
+          </span>
+        </div>
       </header>
 
       <OpportunityResultsTable
@@ -1458,7 +1479,7 @@ function OpportunityResultsTable({
 
   return (
     <div className={cn("w-full overflow-x-auto rounded-xl", well)}>
-      <table className="w-full min-w-[920px] border-collapse text-left text-sm">
+      <table className="w-full min-w-[1080px] border-collapse text-left text-sm">
         <thead className="bg-black/[0.04]">
           <tr className="border-b border-black/10 text-[0.675rem] font-semibold tracking-[0.06em] text-muted-foreground sm:text-[0.7875rem]">
             <th className="px-3 py-3 font-semibold normal-case tracking-normal sm:px-4">
@@ -1505,10 +1526,13 @@ function OpportunityResultsTable({
               );
             })}
             <th className="px-3 py-3 font-semibold normal-case tracking-normal sm:px-4">
-              Partnership types they are open to
+              Campaigns
             </th>
             <th className="px-3 py-3 font-semibold normal-case tracking-normal sm:px-4">
-              Open to
+              Partnership scale
+            </th>
+            <th className="px-3 py-3 font-semibold normal-case tracking-normal sm:px-4">
+              Activation channels
             </th>
             <th className="w-[6.5rem] px-3 py-3 sm:px-4">
               <span className="sr-only">View opportunity</span>
@@ -1578,11 +1602,14 @@ function OpportunityResultsTable({
               >
                 {brand.digitalPresenceFit}%
               </td>
-              <td className="max-w-[240px] px-3 py-3 text-xs leading-snug text-muted-foreground sm:px-4">
-                {brand.partnershipTypes.join(" · ")}
+              <td className="max-w-[200px] px-3 py-3 text-xs leading-snug text-muted-foreground sm:px-4">
+                {brand.campaigns.join(" · ")}
               </td>
-              <td className="whitespace-nowrap px-3 py-3 text-[11px] text-muted-foreground sm:px-4">
-                {brand.openToLabel}
+              <td className="whitespace-nowrap px-3 py-3 text-xs text-muted-foreground sm:px-4">
+                {brand.scales.join(" · ")}
+              </td>
+              <td className="max-w-[220px] px-3 py-3 text-xs leading-snug text-muted-foreground sm:px-4">
+                {brand.channels.join(" · ")}
               </td>
               <td className="px-3 py-3 text-right sm:px-4">
                 <button
@@ -1735,16 +1762,16 @@ function OpportunityDetailView({
 
           <section className="relative border-b border-black/10 py-5">
             <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-              Partnership types they are open to
+              Campaigns they are open to
             </h2>
             <ul className="mx-auto mt-3 flex max-w-xl flex-col items-center gap-1.5">
-              {opportunity.partnershipTypes.map((type) => (
+              {opportunity.campaigns.map((campaign) => (
                 <li
-                  key={type}
+                  key={campaign}
                   className="flex items-center gap-2 text-sm text-foreground"
                 >
                   <Check size={14} className="shrink-0 text-primary" />
-                  {type}
+                  {campaign}
                 </li>
               ))}
             </ul>
@@ -1752,17 +1779,33 @@ function OpportunityDetailView({
 
           <section className="relative border-b border-black/10 py-5">
             <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-              Partnership capacity
+              Partnership scale
             </h2>
-            <p className="mt-2 text-sm text-muted-foreground">Open to:</p>
-            <ul className="mt-1.5 flex flex-wrap justify-center gap-x-5 gap-y-1.5">
-              {opportunity.openToPartners.map((count) => (
+            <ul className="mt-2 flex flex-wrap justify-center gap-x-5 gap-y-1.5">
+              {opportunity.scales.map((scale) => (
                 <li
-                  key={count}
+                  key={scale}
                   className="flex items-center gap-2 text-sm text-foreground"
                 >
                   <Check size={14} className="shrink-0 text-primary" />
-                  {count} partner{count > 1 ? "s" : ""}
+                  {scale}
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="relative border-b border-black/10 py-5">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+              Activation channels
+            </h2>
+            <ul className="mx-auto mt-3 flex max-w-xl flex-col items-center gap-1.5">
+              {opportunity.channels.map((channel) => (
+                <li
+                  key={channel}
+                  className="flex items-center gap-2 text-sm text-foreground"
+                >
+                  <Check size={14} className="shrink-0 text-primary" />
+                  {channel}
                 </li>
               ))}
             </ul>
@@ -1804,8 +1847,9 @@ function OpportunityDetailView({
                     digitalPresenceFit: opportunity.digitalPresenceFit,
                     marketPresence: opportunity.marketPresence,
                     audienceProfile: opportunity.audienceProfile,
-                    partnershipTypes: opportunity.partnershipTypes,
-                    openToPartners: opportunity.openToPartners,
+                    campaigns: opportunity.campaigns,
+                    scales: opportunity.scales,
+                    channels: opportunity.channels,
                     why: opportunity.why,
                   });
                 }}

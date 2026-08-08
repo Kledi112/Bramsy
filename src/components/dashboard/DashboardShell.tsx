@@ -18,7 +18,12 @@ const navItems = [
     icon: Sparkles,
     to: "/dashboard/find-a-partner",
   },
-  { id: "campaigns", label: "Active campaigns", icon: Handshake },
+  {
+    id: "campaigns",
+    label: "Active campaigns",
+    icon: Handshake,
+    to: "/dashboard/active-campaigns",
+  },
   { id: "requests", label: "Incoming requests", icon: Megaphone },
   { id: "analytics", label: "Analytics", icon: BarChart3 },
   { id: "settings", label: "Settings", icon: Settings },

@@ -279,12 +279,12 @@ function ActivePartnershipsCard({
           )}
         </div>
         {!empty && (
-          <button
-            type="button"
+          <Link
+            to="/dashboard/active-campaigns"
             className="text-sm font-medium text-primary hover:underline"
           >
             View all
-          </button>
+          </Link>
         )}
       </div>
 
