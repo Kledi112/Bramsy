@@ -244,8 +244,8 @@ function AnalyticsPage() {
   };
 
   return (
-    <div className="relative flex h-full min-h-0 w-full flex-1 flex-col gap-2.5 overflow-y-auto sm:pr-4 lg:pr-5">
-      <header className="flex shrink-0 items-center justify-between gap-4">
+    <div className="relative flex w-full flex-col gap-2.5 pb-2 sm:pr-4 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-5">
+      <header className="flex shrink-0 items-center justify-between gap-3">
         <div className="min-w-0">
           <div className="flex min-w-0 items-center gap-1.5">
             <h1 className="truncate text-xl font-bold tracking-tight text-foreground sm:text-2xl">
@@ -253,7 +253,7 @@ function AnalyticsPage() {
             </h1>
             {verified ? (
               <span title="Verified by Bramsy" className="inline-flex">
-                <VerifiedBadge className="size-6 opacity-70" />
+                <VerifiedBadge className="size-5 opacity-70 sm:size-6" />
               </span>
             ) : null}
           </div>
@@ -262,19 +262,22 @@ function AnalyticsPage() {
           </p>
         </div>
 
-        <div className="flex shrink-0 items-center gap-3">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={() => void handleExport()}
             disabled={exporting}
-            className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#111827] px-[1.0625rem] py-[0.53125rem] text-[0.74375rem] font-semibold text-white transition hover:opacity-90 disabled:cursor-wait disabled:opacity-70"
+            aria-label={exporting ? "Exporting report" : "Export report"}
+            className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#111827] px-3 py-2 text-xs font-semibold text-white transition hover:opacity-90 disabled:cursor-wait disabled:opacity-70 sm:px-[1.0625rem] sm:py-[0.53125rem] sm:text-[0.74375rem]"
           >
             {exporting ? (
               <Loader2 size={14} strokeWidth={2} className="animate-spin" aria-hidden />
             ) : (
               <Download size={14} strokeWidth={2} aria-hidden />
             )}
-            {exporting ? "Exporting…" : "Export report"}
+            <span className="hidden sm:inline">
+              {exporting ? "Exporting…" : "Export report"}
+            </span>
           </button>
           <UserAccountMenu
             name={user.fullName}
@@ -284,12 +287,17 @@ function AnalyticsPage() {
         </div>
       </header>
 
-      <div className="grid min-h-0 flex-1 gap-2.5 lg:grid-cols-2">
-        <section className={cn(panel, "flex min-h-0 flex-col p-3.5")}>
-          <div className="mb-1.5 flex shrink-0 items-baseline justify-between gap-3">
+      <div className="grid gap-2.5 lg:min-h-0 lg:flex-1 lg:grid-cols-2">
+        <section
+          className={cn(
+            panel,
+            "flex min-h-[16rem] flex-col p-3.5 lg:min-h-0 lg:h-full",
+          )}
+        >
+          <div className="mb-1.5 flex shrink-0 flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
             <h2 className="text-sm font-medium text-muted-foreground">Reach</h2>
-            <div className="flex flex-wrap items-baseline justify-end gap-x-2 gap-y-0.5">
-              <p className="text-2xl font-bold tabular-nums tracking-tight text-foreground">
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 sm:justify-end">
+              <p className="text-xl font-bold tabular-nums tracking-tight text-foreground sm:text-2xl">
                 {REACH_LABEL}
               </p>
               <p className="text-sm text-muted-foreground">
@@ -300,12 +308,17 @@ function AnalyticsPage() {
               </p>
             </div>
           </div>
-          <div className="min-h-0 flex-1">
+          <div className="min-h-[12rem] flex-1">
             <ReachChart />
           </div>
         </section>
 
-        <section className={cn(panel, "flex min-h-0 flex-col overflow-hidden p-3.5")}>
+        <section
+          className={cn(
+            panel,
+            "flex min-h-[16rem] flex-col overflow-hidden p-3.5 lg:min-h-0 lg:h-full",
+          )}
+        >
           <TrafficMixChart />
         </section>
       </div>

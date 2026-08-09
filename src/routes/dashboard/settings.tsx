@@ -185,8 +185,8 @@ function SettingsPage() {
   };
 
   return (
-    <div className="relative flex h-full min-h-0 w-full flex-1 flex-col gap-4 overflow-y-auto sm:pr-4 lg:pr-5">
-      <header className="flex shrink-0 items-start justify-between gap-4">
+    <div className="relative flex w-full flex-col gap-4 sm:pr-4 lg:h-full lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-5">
+      <header className="flex shrink-0 items-start justify-between gap-3">
         <div className="min-w-0">
           <h1 className="truncate text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             Settings
@@ -203,7 +203,7 @@ function SettingsPage() {
       </header>
 
       <nav
-        className="flex shrink-0 flex-wrap gap-x-5 gap-y-2 border-b border-black/10"
+        className="scrollbar-hide flex min-h-10 shrink-0 items-end gap-x-5 overflow-x-auto border-b border-black/10"
         aria-label="Settings sections"
       >
         {TABS.map((item) => {
@@ -214,7 +214,7 @@ function SettingsPage() {
               type="button"
               onClick={() => setTab(item.id)}
               className={cn(
-                "-mb-px border-b-2 pb-2.5 text-sm transition-colors",
+                "-mb-px shrink-0 border-b-2 pb-2.5 text-sm whitespace-nowrap transition-colors",
                 active
                   ? "border-foreground font-semibold text-foreground"
                   : "border-transparent text-muted-foreground hover:text-foreground",
@@ -324,11 +324,11 @@ function SettingsPage() {
                 />
               </div>
 
-              <div className="mt-6 flex items-center gap-3">
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <button
                   type="button"
                   onClick={handleSave}
-                  className="inline-flex items-center justify-center rounded-full bg-[#111827] px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
+                  className="inline-flex w-full items-center justify-center rounded-full bg-[#111827] px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 sm:w-auto"
                 >
                   Save changes
                 </button>
@@ -421,7 +421,7 @@ function SettingsPage() {
                         type="button"
                         onClick={() => void handlePasswordChange()}
                         disabled={passwordSaving || !passwordFormReady}
-                        className="inline-flex w-fit items-center justify-center gap-2 rounded-full bg-[#111827] px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#111827] px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-60 sm:w-fit"
                       >
                         {passwordSaving ? (
                           <Loader2 size={14} className="animate-spin" />
@@ -541,7 +541,7 @@ function SettingsPage() {
           <button
             type="button"
             onClick={handleSave}
-            className="mt-6 inline-flex items-center justify-center rounded-full bg-[#111827] px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
+            className="mt-6 inline-flex w-full items-center justify-center rounded-full bg-[#111827] px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 sm:w-auto"
           >
             Save brand profile
           </button>
@@ -615,7 +615,7 @@ function SettingsPage() {
                 key={item.name}
                 className="flex items-center justify-between gap-3 py-3.5 first:pt-0 last:pb-0"
               >
-                <div>
+                <div className="min-w-0">
                   <p className="text-sm font-medium text-foreground">
                     {item.name}
                   </p>
@@ -624,7 +624,7 @@ function SettingsPage() {
                 <button
                   type="button"
                   className={cn(
-                    "rounded-full px-3.5 py-1.5 text-sm font-medium transition",
+                    "shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium transition",
                     item.connected
                       ? "border border-black/10 text-foreground hover:bg-black/5"
                       : "bg-[#111827] text-white hover:opacity-90",
@@ -663,16 +663,16 @@ function SettingsPage() {
               </div>
             ))}
           </div>
-          <div className="mt-5 flex flex-wrap gap-3">
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <button
               type="button"
-              className="inline-flex items-center justify-center rounded-full bg-[#111827] px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
+              className="inline-flex w-full items-center justify-center rounded-full bg-[#111827] px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 sm:w-auto"
             >
               Manage subscription
             </button>
             <button
               type="button"
-              className="inline-flex items-center justify-center rounded-full border border-black/10 px-5 py-2.5 text-sm font-semibold text-foreground transition hover:bg-black/5"
+              className="inline-flex w-full items-center justify-center rounded-full border border-black/10 px-5 py-2.5 text-sm font-semibold text-foreground transition hover:bg-black/5 sm:w-auto"
             >
               View invoices
             </button>
@@ -743,7 +743,7 @@ function PreferenceRow({
 }) {
   return (
     <li className="flex items-center justify-between gap-3 py-3.5 first:pt-0 last:pb-0">
-      <div>
+      <div className="min-w-0">
         <p className="text-sm font-medium text-foreground">{title}</p>
         <p className="text-xs text-muted-foreground">{description}</p>
       </div>

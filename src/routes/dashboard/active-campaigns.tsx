@@ -88,10 +88,10 @@ function ActiveCampaignsPage() {
   }, [page, totalPages]);
 
   return (
-    <div className="flex min-h-0 w-full flex-1 flex-col gap-3 overflow-hidden pb-3">
-      <header className="flex shrink-0 items-start justify-between gap-4">
+    <div className="flex w-full flex-col gap-3 pb-3 md:min-h-0 md:flex-1 md:overflow-hidden">
+      <header className="flex shrink-0 items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="truncate text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          <h1 className="text-xl font-bold tracking-tight text-foreground sm:truncate sm:text-2xl md:text-3xl">
             Active campaigns
           </h1>
           <p className="mt-0.5 text-sm text-muted-foreground">
@@ -102,21 +102,21 @@ function ActiveCampaignsPage() {
         <div className="flex shrink-0 items-center gap-3">
           <Link
             to="/dashboard/find-a-partner"
-            className="rounded-full bg-secondary px-5 py-2 text-sm font-semibold text-secondary-foreground transition hover:opacity-90"
+            className="hidden rounded-full bg-secondary px-5 py-2 text-sm font-semibold text-secondary-foreground transition hover:opacity-90 sm:inline-flex"
           >
             Find a partner
           </Link>
           <UserAccountMenu
             name={user.fullName}
             avatarUrl={user.avatarUrl}
-            avatarClassName="h-10 w-10 text-sm"
+            avatarClassName="h-9 w-9 text-sm sm:h-10 sm:w-10"
           />
         </div>
       </header>
 
       <section className="shrink-0">
         <div
-          className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-black/10"
+          className="scrollbar-hide flex min-h-10 shrink-0 items-end gap-x-5 overflow-x-auto border-b border-black/10"
           role="tablist"
           aria-label="Campaign status"
         >
@@ -133,7 +133,7 @@ function ActiveCampaignsPage() {
                   setPage(1);
                 }}
                 className={cn(
-                  "-mb-px border-b-2 pb-2 text-sm font-semibold transition-colors",
+                  "-mb-px shrink-0 border-b-2 pb-2 text-sm font-semibold whitespace-nowrap transition-colors",
                   selected
                     ? "border-primary text-foreground"
                     : "border-transparent text-muted-foreground hover:text-foreground",
@@ -200,13 +200,13 @@ function ActiveCampaignsPage() {
         </div>
       </section>
 
-      <div className="relative flex min-h-0 w-full flex-1 flex-col overflow-hidden sm:pr-4 lg:pr-5">
+      <div className="relative flex w-full flex-col sm:pr-4 lg:pr-5 md:min-h-0 md:flex-1 md:overflow-hidden">
         {campaigns.length === 0 ? (
           <ul
             ref={listRef}
-            className="flex min-h-0 w-full flex-1 flex-col rounded-lg bg-white"
+            className="flex w-full flex-col rounded-lg bg-white md:min-h-0 md:flex-1"
           >
-            <li className="flex flex-1 flex-col items-center justify-center py-12 text-center">
+            <li className="flex flex-col items-center justify-center py-12 text-center md:flex-1">
               <p className="text-sm text-muted-foreground">
                 No campaigns in this status.
               </p>
@@ -217,14 +217,19 @@ function ActiveCampaignsPage() {
             <ul
               ref={listRef}
               className={cn(
-                "flex min-h-0 min-w-0 w-full flex-col divide-y divide-black/10 overflow-hidden rounded-lg bg-white",
-                fillPage ? "flex-1" : "shrink-0",
+                "flex min-w-0 w-full flex-col divide-y divide-black/10 rounded-lg bg-white",
+                fillPage
+                  ? "md:min-h-0 md:flex-1 md:overflow-hidden"
+                  : "shrink-0",
               )}
             >
               {pageItems.map((campaign) => (
                 <li
                   key={campaign.id}
-                  className={cn("flex flex-col", fillPage && "min-h-0 flex-1")}
+                  className={cn(
+                    "flex flex-col",
+                    fillPage && "md:min-h-0 md:flex-1",
+                  )}
                 >
                   <CampaignRow campaign={campaign} fillPage={fillPage} />
                 </li>
@@ -233,7 +238,7 @@ function ActiveCampaignsPage() {
 
             {totalPages > 1 && (
               <nav
-                className="mt-2.5 flex shrink-0 items-center justify-center gap-4"
+                className="mt-2.5 flex shrink-0 items-center justify-center gap-4 pb-1"
                 aria-label="Campaign pages"
               >
                 {currentPage > 1 ? (
@@ -308,14 +313,19 @@ function CampaignRow({
       to="/dashboard/campaigns/$campaignId"
       params={{ campaignId: campaign.id }}
       className={cn(
-        "group grid w-full grid-cols-1 gap-2 overflow-hidden px-[1.15rem] py-[1.15rem] text-left transition-colors hover:bg-black/[0.03] sm:grid-cols-4 sm:items-center sm:gap-4 sm:px-[1.4375rem] lg:gap-5",
-        fillPage && "min-h-0 flex-1 py-[0.71875rem]",
+        "group grid w-full grid-cols-1 gap-3 overflow-hidden px-4 py-3.5 text-left transition-colors hover:bg-black/[0.03] sm:grid-cols-4 sm:items-center sm:gap-4 sm:px-[1.4375rem] sm:py-[1.15rem] lg:gap-5",
+        fillPage && "md:min-h-0 md:flex-1 md:py-[0.71875rem]",
       )}
     >
       <div className="min-w-0 overflow-hidden">
-        <p className="truncate text-sm font-bold tracking-tight text-foreground">
-          {campaign.type}
-        </p>
+        <div className="flex items-start justify-between gap-2 sm:block">
+          <p className="truncate text-sm font-bold tracking-tight text-foreground">
+            {campaign.type}
+          </p>
+          <div className="shrink-0 sm:hidden">
+            <StatusPill status={campaign.status} />
+          </div>
+        </div>
 
         <div className="mt-1.5 flex min-w-0 items-center gap-2">
           <OverlappingLogos logos={campaign.logos} />
@@ -330,7 +340,7 @@ function CampaignRow({
         </div>
       </div>
 
-      <div className="flex items-center justify-center sm:-translate-x-[70px]">
+      <div className="hidden items-center justify-center sm:flex sm:-translate-x-[70px]">
         <StatusPill status={campaign.status} />
       </div>
 
@@ -338,8 +348,8 @@ function CampaignRow({
         <CampaignStatusData campaign={campaign} />
       </div>
 
-      <div className="flex items-center justify-start gap-4 sm:gap-5">
-        <div className="w-32 shrink-0 sm:-translate-x-[70px] sm:w-40">
+      <div className="flex items-center justify-between gap-3 sm:justify-start sm:gap-5">
+        <div className="min-w-0 flex-1 sm:w-40 sm:flex-none sm:-translate-x-[70px]">
           <p className="text-xs text-muted-foreground">Performance</p>
           <div className="mt-1 flex items-center gap-2">
             <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-black/10">
@@ -357,7 +367,7 @@ function CampaignRow({
           </div>
         </div>
 
-        <span className="ml-auto inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-[#111827] transition group-hover:underline">
+        <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-[#111827] transition group-hover:underline sm:ml-auto">
           {ctaLabel}
           <ArrowRight size={14} className="opacity-70" />
         </span>

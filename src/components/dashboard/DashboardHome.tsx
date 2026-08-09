@@ -172,7 +172,7 @@ export function DashboardHome({
   const incomingCount = PLACEHOLDER_REQUESTS.length;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4">
+    <div className="flex flex-col gap-4 lg:min-h-0 lg:flex-1">
       <DashboardHeader
         greeting={greeting}
         userName={userName}
@@ -184,12 +184,12 @@ export function DashboardHome({
         }
       />
 
-      <div className="grid min-h-0 flex-1 gap-4 grid-rows-2">
-        <div className="flex min-h-0 flex-col">
-          <div className="mb-3 grid shrink-0 gap-4 lg:grid-cols-[1.4fr_0.6fr] lg:gap-0">
+      <div className="flex flex-col gap-5 lg:grid lg:min-h-0 lg:flex-1 lg:grid-rows-2 lg:gap-4">
+        <div className="flex flex-col gap-3 lg:min-h-0 lg:gap-0">
+          <div className="mb-0 grid shrink-0 gap-3 lg:mb-3 lg:grid-cols-[1.4fr_0.6fr] lg:gap-0">
             <div className="flex items-center justify-between gap-2 lg:border-r lg:border-black/10 lg:pr-6">
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold tracking-tight">
+                <h2 className="text-base font-bold tracking-tight sm:text-lg">
                   Active Campaigns
                 </h2>
                 {hasPartnerships && (
@@ -201,24 +201,29 @@ export function DashboardHome({
               {hasPartnerships && (
                 <Link
                   to="/dashboard/active-campaigns"
-                  className="text-sm font-medium text-[#111827] hover:underline"
+                  className="inline-flex min-h-11 items-center text-sm font-medium text-[#111827] hover:underline sm:min-h-0"
                 >
                   View all
                 </Link>
               )}
             </div>
-            <div className="lg:pl-6">
+            <div className="hidden lg:block lg:pl-6">
               <h2 className="text-lg font-bold tracking-tight">Analytics</h2>
             </div>
           </div>
 
-          <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[1.4fr_0.6fr] lg:gap-0">
+          <div className="grid gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[1.4fr_0.6fr] lg:gap-0">
             <ActivePartnershipsCard partnerships={partnerships} />
-            <SnapshotStrip />
+            <div className="flex flex-col gap-3 lg:contents">
+              <h2 className="text-base font-bold tracking-tight lg:hidden">
+                Analytics
+              </h2>
+              <SnapshotStrip />
+            </div>
           </div>
         </div>
 
-        <div className="grid min-h-0 gap-4 lg:grid-cols-[1fr_1.15fr]">
+        <div className="grid min-w-0 gap-4 lg:min-h-0 lg:grid-cols-[1fr_1.15fr]">
           <FeaturedMatchCard />
           <IncomingRequestsCard />
         </div>
@@ -239,9 +244,9 @@ function DashboardHeader({
   subtitle: string;
 }) {
   return (
-    <header className="flex shrink-0 items-start justify-between gap-4">
+    <header className="flex shrink-0 items-start justify-between gap-3">
       <div className="min-w-0">
-        <h1 className="truncate text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+        <h1 className="text-xl font-bold tracking-tight text-foreground sm:truncate sm:text-2xl md:text-3xl">
           {greeting}, {userName}
         </h1>
         <p className="mt-0.5 text-sm text-muted-foreground">{subtitle}</p>
@@ -249,7 +254,7 @@ function DashboardHeader({
       <UserAccountMenu
         name={userName}
         avatarUrl={avatarUrl}
-        avatarClassName="h-10 w-10 text-sm"
+        avatarClassName="h-9 w-9 text-sm sm:h-10 sm:w-10"
       />
     </header>
   );
@@ -287,9 +292,9 @@ function ActivePartnershipsCard({
   const empty = partnerships.length === 0;
 
   return (
-    <section className="flex h-full min-h-0 flex-col border-black/10 max-lg:border-b max-lg:pb-4 lg:border-r lg:pr-6">
+    <section className="flex min-h-0 min-w-0 flex-col border-black/10 max-lg:border-b max-lg:pb-4 lg:h-full lg:border-r lg:pr-6">
       {empty ? (
-        <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
+        <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-lg bg-white px-4 py-8 text-center lg:py-0">
           <p className="text-sm text-muted-foreground">No active partnerships yet.</p>
           <Link
             to="/dashboard/find-a-partner"
@@ -299,58 +304,60 @@ function ActivePartnershipsCard({
           </Link>
         </div>
       ) : (
-        <ul className="flex min-h-0 flex-1 flex-col justify-center divide-y divide-black/10 rounded-lg bg-white px-3">
+        <ul className="flex flex-col divide-y divide-black/10 rounded-lg bg-white px-3 lg:min-h-0 lg:flex-1 lg:justify-center">
           {partnerships.map((partner) => (
             <li
               key={partner.name}
-              className="flex min-h-0 flex-1 items-center gap-3 py-2.5"
+              className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:gap-3 sm:py-2.5 lg:min-h-0 lg:flex-1"
             >
-              {partner.logo ? (
-                <img
-                  src={partner.logo}
-                  alt={`${partner.name} logo`}
-                  className="h-10 w-10 shrink-0 rounded-full object-cover"
-                />
-              ) : (
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
-                  {partner.initial}
-                </div>
-              )}
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                {partner.logo ? (
+                  <img
+                    src={partner.logo}
+                    alt={`${partner.name} logo`}
+                    className="h-10 w-10 shrink-0 rounded-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+                    {partner.initial}
+                  </div>
+                )}
 
-              <div className="min-w-0 flex-1">
-                <div className="flex min-w-0 items-center gap-1.5">
-                  <p className="truncate text-sm font-semibold text-foreground">
-                    {partner.name}
-                  </p>
-                  {partner.verified && <VerifiedBadge />}
-                  <span className="truncate text-xs text-muted-foreground">
-                    · {partner.status}
-                  </span>
-                </div>
-                <div className="mt-1.5 max-w-[11rem]">
-                  <p className="mb-1 text-xs font-semibold text-muted-foreground">
-                    Performance:
-                  </p>
-                  <div className="flex items-center gap-2">
-                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-black/10">
-                      <div
-                        className={cn(
-                          "h-full rounded-full transition-all",
-                          scoreBarColor(partner.score),
-                        )}
-                        style={{ width: `${(partner.score / 10) * 100}%` }}
-                      />
-                    </div>
-                    <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
-                      {partner.score}/10
+                <div className="min-w-0 flex-1">
+                  <div className="flex min-w-0 items-center gap-1.5">
+                    <p className="truncate text-sm font-semibold text-foreground">
+                      {partner.name}
+                    </p>
+                    {partner.verified && <VerifiedBadge />}
+                    <span className="truncate text-xs text-muted-foreground">
+                      · {partner.status}
                     </span>
+                  </div>
+                  <div className="mt-1.5 max-w-[11rem]">
+                    <p className="mb-1 text-xs font-semibold text-muted-foreground">
+                      Performance:
+                    </p>
+                    <div className="flex items-center gap-2">
+                      <div className="h-2 flex-1 overflow-hidden rounded-full bg-black/10">
+                        <div
+                          className={cn(
+                            "h-full rounded-full transition-all",
+                            scoreBarColor(partner.score),
+                          )}
+                          style={{ width: `${(partner.score / 10) * 100}%` }}
+                        />
+                      </div>
+                      <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
+                        {partner.score}/10
+                      </span>
+                    </div>
                   </div>
                 </div>
               </div>
 
               <button
                 type="button"
-                className="inline-flex max-w-[11rem] shrink-0 items-center gap-1 text-left text-sm font-semibold text-[#111827] transition hover:underline sm:max-w-none"
+                className="inline-flex w-full items-center justify-between gap-1 text-left text-sm font-semibold text-[#111827] transition hover:underline sm:w-auto sm:max-w-none sm:justify-start"
               >
                 <span className="truncate">{partner.nextAction}</span>
                 <ArrowRight size={14} className="shrink-0 opacity-70" />
@@ -365,29 +372,31 @@ function ActivePartnershipsCard({
 
 function SnapshotStrip() {
   return (
-    <section className="h-full min-h-0 lg:pl-6">
-      <div className="relative grid h-full min-h-0 grid-cols-2 grid-rows-2 rounded-lg bg-white">
+    <section className="min-h-0 lg:h-full lg:pl-6">
+      <div className="relative grid min-h-[10.5rem] grid-cols-2 grid-rows-2 rounded-lg bg-white lg:h-full lg:min-h-0">
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-y-5 left-1/2 w-px -translate-x-1/2 bg-black/10"
+          className="pointer-events-none absolute inset-y-4 left-1/2 w-px -translate-x-1/2 bg-black/10 sm:inset-y-5"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-5 top-1/2 h-px -translate-y-1/2 bg-black/10"
+          className="pointer-events-none absolute inset-x-4 top-1/2 h-px -translate-y-1/2 bg-black/10 sm:inset-x-5"
         />
         {SNAPSHOT_STATS.map((stat) => (
           <div
             key={stat.label}
-            className="flex flex-col items-center justify-center px-4 py-3 text-center"
+            className="flex flex-col items-center justify-center px-3 py-3 text-center sm:px-4"
           >
-            <p className="text-xs text-muted-foreground">{stat.label}</p>
-            <div className="mt-1 flex items-baseline justify-center gap-2">
-              <span className="text-3xl font-bold tracking-tight text-foreground">
+            <p className="text-[11px] text-muted-foreground sm:text-xs">
+              {stat.label}
+            </p>
+            <div className="mt-1 flex flex-wrap items-baseline justify-center gap-x-2 gap-y-0.5">
+              <span className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
                 {stat.value}
               </span>
               <span
                 className={cn(
-                  "text-sm font-semibold",
+                  "text-xs font-semibold sm:text-sm",
                   stat.positive ? "text-primary" : "text-secondary",
                 )}
               >
@@ -403,29 +412,31 @@ function SnapshotStrip() {
 
 function IncomingRequestsCard() {
   return (
-    <section className="flex h-full min-h-0 flex-col">
+    <section className="flex min-h-0 min-w-0 flex-col lg:h-full">
       <div className="mb-3 flex shrink-0 items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <h2 className="text-lg font-bold tracking-tight">Incoming Requests</h2>
-          <span className="text-xs font-semibold text-secondary">
+        <div className="flex min-w-0 items-center gap-2">
+          <h2 className="text-base font-bold tracking-tight sm:text-lg">
+            Incoming Requests
+          </h2>
+          <span className="shrink-0 text-xs font-semibold text-secondary">
             {PLACEHOLDER_REQUESTS.length} new
           </span>
         </div>
         <Link
           to="/dashboard/incoming-requests"
-          className="text-sm font-medium text-[#111827] hover:underline"
+          className="inline-flex min-h-11 shrink-0 items-center text-sm font-medium text-[#111827] hover:underline sm:min-h-0"
         >
           View all
         </Link>
       </div>
 
-      <ul className="flex min-h-0 flex-1 flex-col justify-center divide-y divide-black/10 rounded-lg bg-white px-3">
+      <ul className="flex flex-col divide-y divide-black/10 rounded-lg bg-white px-3 lg:min-h-0 lg:flex-1 lg:justify-center">
         {PLACEHOLDER_REQUESTS.map((request) => {
           const strongMatch = request.match >= 70;
           return (
             <li
               key={`${request.category}-${request.date}`}
-              className="flex min-h-0 flex-1 items-center gap-3 py-2.5"
+              className="flex items-center gap-2 py-2.5 sm:gap-3 lg:min-h-0 lg:flex-1"
             >
               <div
                 className={cn(
@@ -464,7 +475,7 @@ function IncomingRequestsCard() {
 
               <button
                 type="button"
-                className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-[#111827] transition hover:underline"
+                className="inline-flex min-h-11 shrink-0 items-center gap-0.5 text-sm font-semibold text-[#111827] transition hover:underline sm:min-h-0"
               >
                 Review
                 <ArrowRight size={14} className="opacity-70" />
@@ -479,18 +490,18 @@ function IncomingRequestsCard() {
 
 function FeaturedMatchCard() {
   return (
-    <section className="relative flex h-full min-h-0 flex-col overflow-hidden rounded-2xl bg-[#cfece9] shadow-[inset_0_1px_0_rgb(255_255_255_/_0.5),inset_0_1px_2px_rgb(6_163_151_/_0.12)]">
+    <section className="relative flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl bg-[#cfece9] shadow-[inset_0_1px_0_rgb(255_255_255_/_0.5),inset_0_1px_2px_rgb(6_163_151_/_0.12)] lg:h-full">
       <div
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgb(6_163_151_/_0.28),transparent_55%)]"
         aria-hidden
       />
 
-      <div className="relative flex flex-1 flex-col px-6 pb-5 pt-5">
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#111827]">
+      <div className="relative flex flex-1 flex-col px-4 pb-4 pt-4 sm:px-6 sm:pb-5 sm:pt-5">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#111827] sm:tracking-[0.14em]">
             Suggested for you
           </p>
-          <span className="inline-flex items-center gap-1 text-xs font-bold text-[#111827]">
+          <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs font-bold text-[#111827]">
             <TrendingUp size={12} />
             {FEATURED_MATCH.match}% match
           </span>
@@ -501,7 +512,7 @@ function FeaturedMatchCard() {
             <Eye size={18} strokeWidth={1.75} />
           </div>
           <div className="min-w-0">
-            <h3 className="text-lg font-bold tracking-tight text-foreground">
+            <h3 className="text-base font-bold tracking-tight text-foreground sm:text-lg">
               [{FEATURED_MATCH.category}] brand
             </h3>
             <p className="text-xs text-muted-foreground">
@@ -517,17 +528,17 @@ function FeaturedMatchCard() {
           Brand name stays hidden until both sides accept an intro.
         </p>
 
-        <div className="mt-auto flex flex-wrap items-center gap-3 pt-4">
+        <div className="mt-auto flex flex-col gap-3 pt-4 sm:flex-row sm:flex-wrap sm:items-center">
           <button
             type="button"
-            className="inline-flex items-center justify-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-[#058a80]"
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-[#058a80] sm:w-auto"
           >
             Request intro
             <ArrowRight size={15} />
           </button>
           <Link
             to="/dashboard/find-a-partner"
-            className="text-sm font-semibold text-secondary transition hover:opacity-80"
+            className="text-center text-sm font-semibold text-secondary transition hover:opacity-80 sm:text-left"
           >
             Browse new matches
           </Link>

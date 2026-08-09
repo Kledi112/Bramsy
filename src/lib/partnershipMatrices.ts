@@ -270,7 +270,9 @@ export function combineFit(a: FitLevel, b: FitLevel): FitLevel {
   return "doable";
 }
 
-export function isOffered(fit: FitLevel): boolean {
+export function isOffered(
+  fit: FitLevel,
+): fit is Exclude<FitLevel, "not-offered"> {
   return fit !== "not-offered";
 }
 
@@ -316,7 +318,11 @@ export function channelFitForSelection(
 /** Scales offered for every selected campaign (Matrix 2 intersection). */
 export function availableScales(
   campaigns: CampaignId | CampaignId[],
-): { id: PartnershipScaleId; label: string; fit: FitLevel }[] {
+): {
+  id: PartnershipScaleId;
+  label: string;
+  fit: Exclude<FitLevel, "not-offered">;
+}[] {
   const list = Array.isArray(campaigns) ? campaigns : [campaigns];
   if (list.length === 0) return [];
 
@@ -332,7 +338,11 @@ export function availableScales(
 export function availableChannels(
   campaigns: CampaignId | CampaignId[],
   scale: PartnershipScaleId,
-): { id: ActivationChannelId; label: string; fit: FitLevel }[] {
+): {
+  id: ActivationChannelId;
+  label: string;
+  fit: Exclude<FitLevel, "not-offered">;
+}[] {
   const list = Array.isArray(campaigns) ? campaigns : [campaigns];
   if (list.length === 0) return [];
 

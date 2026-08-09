@@ -13,8 +13,6 @@ import {
   ArrowRight,
   ArrowUp,
   Check,
-  ChevronLeft,
-  ChevronRight,
   LoaderCircle,
   Sparkles,
   UserPlus,
@@ -651,11 +649,21 @@ type FindPartnerSearch = {
 
 export const Route = createFileRoute("/dashboard/find-a-partner")({
   validateSearch: (search: Record<string, unknown>): FindPartnerSearch => {
-    const rawId = typeof search.id === "string" ? search.id : undefined;
+    const rawId =
+      typeof search.id === "string"
+        ? search.id
+        : typeof search.id === "number"
+          ? String(search.id)
+          : undefined;
+    const rawOpportunity =
+      typeof search.opportunity === "string"
+        ? search.opportunity
+        : typeof search.opportunity === "number"
+          ? String(search.opportunity)
+          : undefined;
     return {
       id: rawId?.replace(/^["']|["']$/g, ""),
-      opportunity:
-        typeof search.opportunity === "string" ? search.opportunity : undefined,
+      opportunity: rawOpportunity?.replace(/^["']|["']$/g, ""),
     };
   },
   component: FindAPartnerPage,
@@ -855,7 +863,7 @@ function FindPartnerFlow({
           <button
             type="button"
             onClick={resetToHub}
-            className="mt-8 rounded-full bg-primary px-8 py-3 text-sm font-semibold text-primary-foreground transition hover:bg-[#058a80]"
+            className="mt-8 w-full rounded-full bg-primary px-8 py-3 text-sm font-semibold text-primary-foreground transition hover:bg-[#058a80] sm:w-auto"
           >
             Back to Find a partner
           </button>
@@ -864,7 +872,7 @@ function FindPartnerFlow({
     }
 
     return (
-      <div className="mx-auto flex min-h-0 w-full max-w-2xl flex-1 flex-col gap-5 overflow-y-auto pb-4">
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-5 pb-4 md:min-h-0 md:flex-1 md:overflow-y-auto">
         <button
           type="button"
           onClick={resetToHub}
@@ -979,9 +987,9 @@ function FindPartnerFlow({
 
   if (searchStep === "hub") {
     return (
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden">
+      <div className="flex flex-col gap-4 max-lg:pb-2 lg:min-h-0 lg:flex-1 lg:overflow-hidden">
         <header className="shrink-0">
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl md:text-3xl">
             Find a partner
           </h1>
           <p className="mt-0.5 text-sm text-muted-foreground">
@@ -989,7 +997,7 @@ function FindPartnerFlow({
           </p>
         </header>
 
-        <div className="grid min-h-0 flex-1 gap-4 overflow-hidden lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)] lg:gap-0">
+        <div className="grid min-w-0 gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)] lg:gap-0 lg:overflow-hidden">
           <YourSearchesPanel
             searches={searches}
             onOpenSearch={(searchId) => {
@@ -1000,18 +1008,19 @@ function FindPartnerFlow({
             }}
           />
 
-          <div className="flex min-h-0 flex-col gap-4 overflow-hidden lg:pl-6">
+          <div className="flex min-w-0 flex-col gap-4 lg:min-h-0 lg:overflow-hidden lg:pl-6">
             <section
               className={cn(
-                "relative flex min-h-0 flex-[6] flex-col overflow-hidden",
+                "relative flex min-w-0 flex-col",
                 wellTeal,
+                "lg:min-h-0 lg:flex-[6] lg:overflow-hidden",
               )}
             >
               <div
                 className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgb(6_163_151_/_0.28),transparent_55%)]"
                 aria-hidden
               />
-              <div className="relative flex flex-1 flex-col px-5 py-5 sm:px-6">
+              <div className="relative flex flex-1 flex-col px-4 py-4 sm:px-6 sm:py-5">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#111827]">
                   New search
                 </p>
@@ -1020,7 +1029,7 @@ function FindPartnerFlow({
                     <Sparkles size={18} strokeWidth={1.75} />
                   </div>
                   <div className="min-w-0">
-                    <h2 className="text-lg font-bold tracking-tight text-foreground">
+                    <h2 className="text-base font-bold tracking-tight text-foreground sm:text-lg">
                       Start a partner search
                     </h2>
                     <p className="text-xs text-muted-foreground">
@@ -1032,7 +1041,7 @@ function FindPartnerFlow({
                   Tell Bramsy the campaign format, scale and markets you want —
                   we&apos;ll surface complementary brands for review.
                 </p>
-                <div className="mt-auto pt-4">
+                <div className="mt-4 pt-0 lg:mt-auto lg:pt-4">
                   <button
                     type="button"
                     onClick={() => setSearchStep("campaign")}
@@ -1045,8 +1054,13 @@ function FindPartnerFlow({
               </div>
             </section>
 
-            <section className="relative flex min-h-0 flex-[4] flex-col overflow-hidden rounded-2xl border border-black/10 bg-white">
-              <div className="relative flex flex-1 flex-col px-5 py-5 sm:px-6">
+            <section
+              className={cn(
+                "relative flex min-w-0 flex-col rounded-2xl border border-black/10 bg-white",
+                "lg:min-h-0 lg:flex-[4] lg:overflow-hidden",
+              )}
+            >
+              <div className="relative flex flex-1 flex-col px-4 py-4 sm:px-6 sm:py-5">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#111827]">
                   Know a brand
                 </p>
@@ -1066,7 +1080,7 @@ function FindPartnerFlow({
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                   Invite them to Bramsy and connect once their profile is ready.
                 </p>
-                <div className="mt-auto pt-3">
+                <div className="mt-3 pt-0 lg:mt-auto lg:pt-3">
                   <button
                     type="button"
                     onClick={() => {
@@ -1088,7 +1102,7 @@ function FindPartnerFlow({
   }
 
   return (
-    <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col gap-5 overflow-y-auto pb-4">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 pb-4 md:min-h-0 md:flex-1 md:overflow-y-auto">
       <WizardProgress step={searchStep} />
 
       {searchStep === "campaign" && (
@@ -1381,10 +1395,12 @@ function YourSearchesPanel({
   }, [page, totalPages]);
 
   return (
-    <aside className="flex min-h-0 flex-col border-black/10 max-lg:border-b max-lg:pb-4 lg:border-r lg:pr-6">
+    <aside className="flex min-w-0 flex-col border-black/10 max-lg:border-b max-lg:pb-4 lg:min-h-0 lg:border-r lg:pr-6">
       <div className="mb-3 flex shrink-0 items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <h2 className="text-lg font-bold tracking-tight">Recent searches</h2>
+          <h2 className="text-base font-bold tracking-tight sm:text-lg">
+            Recent searches
+          </h2>
           <span className="text-xs font-semibold text-primary">
             {searches.length}
           </span>
@@ -1392,7 +1408,7 @@ function YourSearchesPanel({
       </div>
 
       {searches.length === 0 ? (
-        <div className="flex flex-1 flex-col items-center justify-center gap-2 rounded-lg bg-white px-4 py-8 text-center">
+        <div className="flex flex-col items-center justify-center gap-2 rounded-lg bg-white px-4 py-8 text-center lg:min-h-0 lg:flex-1">
           <p className="text-sm text-muted-foreground">No searches yet.</p>
           <p className="text-xs text-muted-foreground">
             Start a partner search to see progress here.
@@ -1402,8 +1418,8 @@ function YourSearchesPanel({
         <>
           <ul
             className={cn(
-              "flex min-h-0 flex-col divide-y divide-black/10 overflow-hidden rounded-lg bg-white",
-              fillPage ? "flex-1" : "shrink-0",
+              "flex flex-col divide-y divide-black/10 rounded-lg bg-white",
+              fillPage ? "lg:min-h-0 lg:flex-1 lg:overflow-hidden" : "shrink-0",
             )}
           >
             {pageItems.map((search) => {
@@ -1420,20 +1436,21 @@ function YourSearchesPanel({
                   key={search.id}
                   className={cn(
                     "flex flex-col",
-                    fillPage && "min-h-0 flex-1",
+                    fillPage && "lg:min-h-0 lg:flex-1",
                   )}
                 >
                   <button
                     type="button"
                     onClick={() => onOpenSearch(search.id)}
                     className={cn(
-                      "flex w-full items-center gap-3 overflow-hidden px-[1.15rem] py-[1.15rem] text-left transition-colors hover:bg-black/[0.03] sm:gap-3.5 sm:px-[1.4375rem]",
-                      fillPage && "min-h-0 flex-1 py-[0.71875rem]",
+                      "flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors hover:bg-black/[0.03] sm:items-center sm:gap-3.5 sm:px-[1.4375rem] sm:py-[1.15rem]",
+                      fillPage &&
+                        "lg:min-h-0 lg:flex-1 lg:items-center lg:overflow-hidden lg:py-[0.71875rem]",
                     )}
                   >
-                    <div className="min-w-0 flex-1 overflow-hidden">
-                      <div className="flex min-w-0 items-center gap-2">
-                        <p className="truncate text-sm font-semibold text-foreground">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex min-w-0 flex-wrap items-center gap-2">
+                        <p className="min-w-0 truncate text-sm font-semibold text-foreground">
                           {search.title}
                         </p>
                         <span
@@ -1453,7 +1470,7 @@ function YourSearchesPanel({
                       </p>
 
                       {isReady ? (
-                        <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+                        <div className="mt-1 flex min-w-0 flex-col gap-0.5">
                           <p className="text-xs font-semibold text-primary">
                             {resultCount} opportunities
                             {bestMatch != null && (
@@ -1491,7 +1508,7 @@ function YourSearchesPanel({
 
                     <span
                       className={cn(
-                        "inline-flex shrink-0 items-center gap-1 text-sm font-semibold",
+                        "inline-flex shrink-0 items-center gap-1 self-center text-sm font-semibold",
                         isReady ? "text-primary" : "text-[#111827]",
                       )}
                     >
@@ -1611,7 +1628,7 @@ function SearchDetailView({
         <button
           type="button"
           onClick={backToHub}
-          className="mt-6 rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground"
+          className="mt-6 w-full rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground sm:w-auto"
         >
           Back to Find a partner
         </button>
@@ -1626,7 +1643,7 @@ function SearchDetailView({
 
   if (search.status !== "ready") {
     return (
-      <div className="mx-auto flex min-h-0 w-full max-w-2xl flex-1 flex-col gap-5 overflow-y-auto pb-4">
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-5 pb-4 md:min-h-0 md:flex-1 md:overflow-y-auto">
         <button
           type="button"
           onClick={backToHub}
@@ -1679,14 +1696,15 @@ function SearchDetailView({
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pb-4">
+    <div className="flex flex-col gap-3 pb-4 md:min-h-0 md:flex-1 md:overflow-y-auto">
       <button
         type="button"
         onClick={backToHub}
-        className="inline-flex w-fit shrink-0 items-center gap-1.5 text-sm font-medium text-muted-foreground transition hover:text-foreground"
+        className="inline-flex min-h-11 w-fit shrink-0 items-center gap-1.5 text-sm font-medium text-muted-foreground transition hover:text-foreground sm:min-h-0"
       >
         <ArrowLeft size={16} />
-        Back to Find a partner
+        <span className="sm:hidden">Back</span>
+        <span className="hidden sm:inline">Back to Find a partner</span>
       </button>
 
       <header className="shrink-0">
@@ -1762,157 +1780,285 @@ function OpportunityResultsTable({
   };
 
   return (
-    <div className="w-full overflow-x-auto rounded-lg bg-white">
-      <table className="w-full min-w-[1080px] border-collapse text-left text-sm">
-        <thead>
-          <tr className="border-b border-black/10 text-[0.675rem] font-semibold tracking-[0.06em] text-muted-foreground sm:text-[0.7875rem]">
-            <th className="px-3 py-3 font-semibold normal-case tracking-normal sm:px-4">
-              Category
-            </th>
-            {PERCENT_SORT_COLUMNS.map((column) => {
-              const active = sortKey === column.key;
-              return (
-                <th
-                  key={column.key}
-                  className="px-3 py-3 text-right uppercase sm:px-4"
-                >
+    <>
+      <div className="mb-3 flex flex-col gap-2 lg:hidden">
+        <p className="text-xs text-muted-foreground">
+          {sorted.length} opportunities
+        </p>
+        <div className="flex items-center gap-2">
+          <p className="shrink-0 text-xs font-semibold text-foreground">
+            Order by:
+          </p>
+          <div className="relative min-w-0 flex-1">
+            <div className="scrollbar-hide flex gap-2 overflow-x-auto pb-0.5">
+              {PERCENT_SORT_COLUMNS.map((column) => {
+                const active = sortKey === column.key;
+                const shortLabel =
+                  column.key === "match"
+                    ? "Match"
+                    : column.key === "audienceFit"
+                      ? "Audience"
+                      : column.key === "productFit"
+                        ? "Product"
+                        : column.key === "businessScaleFit"
+                          ? "Scale"
+                          : "Presence";
+                return (
                   <button
+                    key={column.key}
                     type="button"
                     onClick={() => toggleSort(column.key)}
                     className={cn(
-                      "inline-flex items-center justify-end gap-1 transition-colors hover:text-foreground",
-                      active && "text-foreground",
-                    )}
-                    aria-sort={
+                      "inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold transition",
                       active
-                        ? sortDir === "desc"
-                          ? "descending"
-                          : "ascending"
-                        : "none"
-                    }
+                        ? "bg-primary text-primary-foreground"
+                        : "border border-black/10 text-muted-foreground hover:text-foreground",
+                    )}
                   >
-                    {column.label}
+                    {shortLabel}
                     {active ? (
                       sortDir === "desc" ? (
-                        <ArrowDown size={15} strokeWidth={2.5} />
+                        <ArrowDown size={12} strokeWidth={2.5} />
                       ) : (
-                        <ArrowUp size={15} strokeWidth={2.5} />
+                        <ArrowUp size={12} strokeWidth={2.5} />
                       )
-                    ) : (
-                      <ArrowDown
-                        size={15}
-                        strokeWidth={2}
-                        className="opacity-30"
-                      />
-                    )}
+                    ) : null}
                   </button>
-                </th>
-              );
-            })}
-            <th className="px-3 py-3 font-semibold normal-case tracking-normal sm:px-4">
-              Campaigns
-            </th>
-            <th className="px-3 py-3 font-semibold normal-case tracking-normal sm:px-4">
-              Partnership scale
-            </th>
-            <th className="px-3 py-3 font-semibold normal-case tracking-normal sm:px-4">
-              Activation channels
-            </th>
-            <th className="w-[6.5rem] px-3 py-3 sm:px-4">
-              <span className="sr-only">View opportunity</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {sorted.map((brand) => (
-            <tr
-              key={brand.id}
-              className="group cursor-pointer border-b border-black/10 last:border-b-0 transition-colors hover:bg-[#eceff3]/55"
+                );
+              })}
+            </div>
+            <div
+              className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-[#eceff3] to-transparent"
+              aria-hidden
+            />
+          </div>
+        </div>
+      </div>
+
+      <ul className="flex flex-col gap-3 lg:hidden">
+        {sorted.map((brand) => (
+          <li key={brand.id}>
+            <button
+              type="button"
               onClick={() => onOpen(brand.id)}
+              className="flex w-full flex-col gap-3 rounded-lg bg-white px-4 py-3.5 text-left transition-colors hover:bg-white/80"
             >
-              <td className="px-3 py-3 text-[0.83125rem] font-semibold text-foreground sm:px-4">
-                {brand.category}
-              </td>
-              <td className="px-3 py-3 sm:px-4">
-                <div className="ml-auto flex w-[7.5rem] items-center justify-end gap-2">
-                  <span
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-bold tracking-tight text-foreground">
+                    {brand.category}
+                  </p>
+                  <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
+                    {brand.campaigns.join(" · ")}
+                  </p>
+                </div>
+                <div className="shrink-0 text-right">
+                  <p
                     className={cn(
-                      "shrink-0 font-semibold tabular-nums",
+                      "text-lg font-bold tabular-nums",
                       matchPercentClass(brand.match),
                     )}
                   >
                     {brand.match}%
-                  </span>
-                  <div className="h-1.5 w-14 shrink-0 overflow-hidden rounded-full bg-black/10">
-                    <div
-                      className={cn(
-                        "h-full rounded-full",
-                        brand.match > 85 ? "bg-primary" : "bg-secondary",
-                      )}
-                      style={{ width: `${brand.match}%` }}
-                    />
-                  </div>
+                  </p>
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    Match
+                  </p>
                 </div>
-              </td>
-              <td
-                className={cn(
-                  "px-3 py-3 text-right tabular-nums sm:px-4",
-                  matchPercentClass(brand.audienceFit),
-                )}
-              >
-                {brand.audienceFit}%
-              </td>
-              <td
-                className={cn(
-                  "px-3 py-3 text-right tabular-nums sm:px-4",
-                  matchPercentClass(brand.productFit),
-                )}
-              >
-                {brand.productFit}%
-              </td>
-              <td
-                className={cn(
-                  "px-3 py-3 text-right tabular-nums sm:px-4",
-                  matchPercentClass(brand.businessScaleFit),
-                )}
-              >
-                {brand.businessScaleFit}%
-              </td>
-              <td
-                className={cn(
-                  "px-3 py-3 text-right tabular-nums sm:px-4",
-                  matchPercentClass(brand.digitalPresenceFit),
-                )}
-              >
-                {brand.digitalPresenceFit}%
-              </td>
-              <td className="max-w-[200px] px-3 py-3 text-xs leading-snug text-muted-foreground sm:px-4">
-                {brand.campaigns.join(" · ")}
-              </td>
-              <td className="whitespace-nowrap px-3 py-3 text-xs text-muted-foreground sm:px-4">
-                {brand.scales.join(" · ")}
-              </td>
-              <td className="max-w-[220px] px-3 py-3 text-xs leading-snug text-muted-foreground sm:px-4">
-                {brand.channels.join(" · ")}
-              </td>
-              <td className="px-3 py-3 text-right sm:px-4">
-                <button
-                  type="button"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    onOpen(brand.id);
-                  }}
-                  className="inline-flex items-center gap-1 text-sm font-semibold text-primary transition hover:underline"
-                >
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                {(
+                  [
+                    ["Audience", brand.audienceFit],
+                    ["Product", brand.productFit],
+                    ["Scale", brand.businessScaleFit],
+                    ["Presence", brand.digitalPresenceFit],
+                  ] as const
+                ).map(([label, value]) => (
+                  <div
+                    key={label}
+                    className="rounded-lg bg-[#eceff3]/70 px-2.5 py-2"
+                  >
+                    <p className="text-[10px] text-muted-foreground">{label}</p>
+                    <p
+                      className={cn(
+                        "mt-0.5 text-sm font-bold tabular-nums",
+                        matchPercentClass(value),
+                      )}
+                    >
+                      {value}%
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex flex-col gap-2 border-t border-black/5 pt-2.5">
+                <p className="line-clamp-2 text-xs leading-snug text-muted-foreground">
+                  {brand.channels.join(" · ")}
+                </p>
+                <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary">
                   View
                   <ArrowRight size={14} className="opacity-70" />
-                </button>
-              </td>
+                </span>
+              </div>
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <div className="hidden w-full overflow-x-auto rounded-lg bg-white lg:block">
+        <table className="w-full min-w-[1080px] border-collapse text-left text-sm">
+          <thead>
+            <tr className="border-b border-black/10 text-[0.675rem] font-semibold tracking-[0.06em] text-muted-foreground sm:text-[0.7875rem]">
+              <th className="px-3 py-3 font-semibold normal-case tracking-normal sm:px-4">
+                Category
+              </th>
+              {PERCENT_SORT_COLUMNS.map((column) => {
+                const active = sortKey === column.key;
+                return (
+                  <th
+                    key={column.key}
+                    className="px-3 py-3 text-right uppercase sm:px-4"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => toggleSort(column.key)}
+                      className={cn(
+                        "inline-flex items-center justify-end gap-1 transition-colors hover:text-foreground",
+                        active && "text-foreground",
+                      )}
+                      aria-sort={
+                        active
+                          ? sortDir === "desc"
+                            ? "descending"
+                            : "ascending"
+                          : "none"
+                      }
+                    >
+                      {column.label}
+                      {active ? (
+                        sortDir === "desc" ? (
+                          <ArrowDown size={15} strokeWidth={2.5} />
+                        ) : (
+                          <ArrowUp size={15} strokeWidth={2.5} />
+                        )
+                      ) : (
+                        <ArrowDown
+                          size={15}
+                          strokeWidth={2}
+                          className="opacity-30"
+                        />
+                      )}
+                    </button>
+                  </th>
+                );
+              })}
+              <th className="px-3 py-3 font-semibold normal-case tracking-normal sm:px-4">
+                Campaigns
+              </th>
+              <th className="px-3 py-3 font-semibold normal-case tracking-normal sm:px-4">
+                Partnership scale
+              </th>
+              <th className="px-3 py-3 font-semibold normal-case tracking-normal sm:px-4">
+                Activation channels
+              </th>
+              <th className="w-[6.5rem] px-3 py-3 sm:px-4">
+                <span className="sr-only">View opportunity</span>
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody>
+            {sorted.map((brand) => (
+              <tr
+                key={brand.id}
+                className="group cursor-pointer border-b border-black/10 last:border-b-0 transition-colors hover:bg-[#eceff3]/55"
+                onClick={() => onOpen(brand.id)}
+              >
+                <td className="px-3 py-3 text-[0.83125rem] font-semibold text-foreground sm:px-4">
+                  {brand.category}
+                </td>
+                <td className="px-3 py-3 sm:px-4">
+                  <div className="ml-auto flex w-[7.5rem] items-center justify-end gap-2">
+                    <span
+                      className={cn(
+                        "shrink-0 font-semibold tabular-nums",
+                        matchPercentClass(brand.match),
+                      )}
+                    >
+                      {brand.match}%
+                    </span>
+                    <div className="h-1.5 w-14 shrink-0 overflow-hidden rounded-full bg-black/10">
+                      <div
+                        className={cn(
+                          "h-full rounded-full",
+                          brand.match > 85 ? "bg-primary" : "bg-secondary",
+                        )}
+                        style={{ width: `${brand.match}%` }}
+                      />
+                    </div>
+                  </div>
+                </td>
+                <td
+                  className={cn(
+                    "px-3 py-3 text-right tabular-nums sm:px-4",
+                    matchPercentClass(brand.audienceFit),
+                  )}
+                >
+                  {brand.audienceFit}%
+                </td>
+                <td
+                  className={cn(
+                    "px-3 py-3 text-right tabular-nums sm:px-4",
+                    matchPercentClass(brand.productFit),
+                  )}
+                >
+                  {brand.productFit}%
+                </td>
+                <td
+                  className={cn(
+                    "px-3 py-3 text-right tabular-nums sm:px-4",
+                    matchPercentClass(brand.businessScaleFit),
+                  )}
+                >
+                  {brand.businessScaleFit}%
+                </td>
+                <td
+                  className={cn(
+                    "px-3 py-3 text-right tabular-nums sm:px-4",
+                    matchPercentClass(brand.digitalPresenceFit),
+                  )}
+                >
+                  {brand.digitalPresenceFit}%
+                </td>
+                <td className="max-w-[200px] px-3 py-3 text-xs leading-snug text-muted-foreground sm:px-4">
+                  {brand.campaigns.join(" · ")}
+                </td>
+                <td className="whitespace-nowrap px-3 py-3 text-xs text-muted-foreground sm:px-4">
+                  {brand.scales.join(" · ")}
+                </td>
+                <td className="max-w-[220px] px-3 py-3 text-xs leading-snug text-muted-foreground sm:px-4">
+                  {brand.channels.join(" · ")}
+                </td>
+                <td className="px-3 py-3 text-right sm:px-4">
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onOpen(brand.id);
+                    }}
+                    className="inline-flex items-center gap-1 text-sm font-semibold text-primary transition hover:underline"
+                  >
+                    View
+                    <ArrowRight size={14} className="opacity-70" />
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 }
 
@@ -1935,20 +2081,21 @@ function OpportunityDetailView({
   return (
     <div className="font-sans relative mx-auto flex w-full max-w-4xl gap-6 pb-6">
       <div className={cn("min-w-0 flex-1 overflow-hidden text-center", well)}>
-        <div className="relative overflow-hidden px-6 pb-6 pt-5 sm:px-8 sm:pb-8 sm:pt-6">
+        <div className="relative overflow-hidden px-4 pb-5 pt-4 sm:px-8 sm:pb-8 sm:pt-6">
           <div
             className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[radial-gradient(ellipse_at_top,rgb(6_163_151_/_0.18),transparent_70%)]"
             aria-hidden
           />
 
-          <div className="relative mb-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+          <div className="relative mb-5 flex items-center justify-between gap-3 sm:justify-center sm:gap-x-4">
             <button
               type="button"
               onClick={onBack}
               className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition hover:text-foreground"
             >
               <ArrowLeft size={16} />
-              Back to opportunities
+              <span className="sm:hidden">Back</span>
+              <span className="hidden sm:inline">Back to opportunities</span>
             </button>
             <span
               className="hidden h-4 w-0.5 bg-foreground/35 sm:block"
@@ -1956,7 +2103,7 @@ function OpportunityDetailView({
             />
             <button
               type="button"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-secondary transition hover:opacity-80"
+              className="hidden items-center gap-1.5 text-sm font-medium text-secondary transition hover:opacity-80 sm:inline-flex"
             >
               Request introduction
               <ArrowRight size={16} />
@@ -1965,7 +2112,7 @@ function OpportunityDetailView({
 
           <section className="relative border-b border-black/10 pb-5">
             <p className="text-sm font-semibold text-primary">BRAMSY</p>
-            <h1 className="mt-1 text-3xl font-bold tracking-tight">
+            <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
               Partnership opportunity
             </h1>
             <p className="mt-1 text-base font-medium text-foreground">
@@ -2111,10 +2258,10 @@ function OpportunityDetailView({
             <p className="mx-auto mt-1.5 max-w-xl text-sm text-muted-foreground">
               Request an introduction and Bramsy will connect both brands.
             </p>
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-4 flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center">
               <button
                 type="button"
-                className="rounded-full bg-secondary px-6 py-3 text-sm font-semibold text-secondary-foreground transition hover:opacity-90"
+                className="w-full rounded-full bg-secondary px-6 py-3 text-sm font-semibold text-secondary-foreground transition hover:opacity-90 sm:w-auto"
               >
                 Request introduction
               </button>
@@ -2137,7 +2284,7 @@ function OpportunityDetailView({
                     why: opportunity.why,
                   });
                 }}
-                className="rounded-full bg-[#eceff3]/70 px-6 py-3 text-sm font-semibold text-foreground transition hover:bg-[#eceff3]"
+                className="w-full rounded-full bg-[#eceff3]/70 px-6 py-3 text-sm font-semibold text-foreground transition hover:bg-[#eceff3] sm:w-auto"
               >
                 Download as PDF
               </button>
@@ -2257,22 +2404,29 @@ function StepFrame({
   nextVariant?: "primary" | "secondary";
 }) {
   return (
-    <section className="flex flex-1 flex-col">
+    <section className="flex flex-col md:flex-1">
       <header className="mb-5">
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
-        <div className="mt-2 flex items-start justify-between gap-3">
-          <p className="text-sm text-muted-foreground">{subtitle}</p>
-          {headerAction}
+        <div className="flex items-start justify-between gap-3">
+          <h1 className="text-xl font-bold tracking-tight sm:text-2xl md:text-3xl">
+            {title}
+          </h1>
+          {headerAction ? (
+            <div className="hidden shrink-0 pt-1 sm:block">{headerAction}</div>
+          ) : null}
         </div>
+        <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p>
+        {headerAction ? (
+          <div className="mt-2 sm:hidden">{headerAction}</div>
+        ) : null}
       </header>
 
-      <div className="flex-1">{children}</div>
+      <div className="md:flex-1">{children}</div>
 
-      <div className="mt-8 flex items-center justify-between gap-3">
+      <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition hover:text-foreground"
+          className="inline-flex min-h-11 items-center justify-center gap-1.5 py-2 text-sm font-medium text-muted-foreground transition hover:text-foreground sm:min-h-0 sm:justify-start sm:py-0"
         >
           <ArrowLeft size={16} />
           Back
@@ -2282,7 +2436,7 @@ function StepFrame({
           disabled={nextDisabled}
           onClick={onNext}
           className={cn(
-            "inline-flex items-center gap-1.5 rounded-full px-6 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50",
+            "inline-flex w-full items-center justify-center gap-1.5 rounded-full px-6 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto",
             nextVariant === "secondary"
               ? "bg-secondary text-secondary-foreground hover:opacity-90"
               : "bg-primary text-primary-foreground hover:bg-[#058a80]",
@@ -2307,7 +2461,7 @@ function CampaignLearnMorePanel({ onClose }: { onClose: () => void }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4 sm:items-center"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:items-center sm:pb-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="campaign-learn-more-title"
@@ -2315,7 +2469,7 @@ function CampaignLearnMorePanel({ onClose }: { onClose: () => void }) {
     >
       <div
         className={cn(
-          "flex max-h-[min(88vh,720px)] w-full max-w-2xl flex-col overflow-hidden",
+          "flex max-h-[min(80vh,720px)] w-full max-w-2xl flex-col overflow-hidden sm:max-h-[min(88vh,720px)]",
           well,
         )}
         onClick={(event) => event.stopPropagation()}
@@ -2516,7 +2670,7 @@ function FindPartnerProfileGate() {
 
         <button
           type="button"
-          className="mt-6 rounded-full bg-secondary px-8 py-3 text-sm font-semibold text-secondary-foreground transition hover:opacity-90"
+          className="mt-6 w-full rounded-full bg-secondary px-8 py-3 text-sm font-semibold text-secondary-foreground transition hover:opacity-90 sm:w-auto"
         >
           Complete business profile
         </button>

@@ -11,9 +11,17 @@ type IncomingRequestsSearch = {
 };
 
 export const Route = createFileRoute("/dashboard/incoming-requests")({
-  validateSearch: (search: Record<string, unknown>): IncomingRequestsSearch => ({
-    id: typeof search.id === "string" ? search.id : undefined,
-  }),
+  validateSearch: (search: Record<string, unknown>): IncomingRequestsSearch => {
+    const rawId =
+      typeof search.id === "string"
+        ? search.id
+        : typeof search.id === "number"
+          ? String(search.id)
+          : undefined;
+    return {
+      id: rawId?.replace(/^["']|["']$/g, ""),
+    };
+  },
   component: IncomingRequestsPage,
 });
 
@@ -314,10 +322,10 @@ function IncomingRequestsPage() {
   }
 
   return (
-    <div className="flex min-h-0 w-full flex-1 flex-col gap-3 overflow-hidden pb-3">
-      <header className="flex shrink-0 items-start justify-between gap-4">
+    <div className="flex w-full flex-col gap-3 pb-3 md:min-h-0 md:flex-1 md:overflow-hidden">
+      <header className="flex shrink-0 items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="truncate text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          <h1 className="text-xl font-bold tracking-tight text-foreground sm:truncate sm:text-2xl md:text-3xl">
             Incoming requests
           </h1>
           <p className="mt-0.5 text-sm text-muted-foreground">
@@ -328,21 +336,21 @@ function IncomingRequestsPage() {
         <div className="flex shrink-0 items-center gap-3">
           <Link
             to="/dashboard/find-a-partner"
-            className="rounded-full bg-secondary px-5 py-2 text-sm font-semibold text-secondary-foreground transition hover:opacity-90"
+            className="hidden rounded-full bg-secondary px-5 py-2 text-sm font-semibold text-secondary-foreground transition hover:opacity-90 sm:inline-flex"
           >
             Find a partner
           </Link>
           <UserAccountMenu
             name={user.fullName}
             avatarUrl={user.avatarUrl}
-            avatarClassName="h-10 w-10 text-sm"
+            avatarClassName="h-9 w-9 text-sm sm:h-10 sm:w-10"
           />
         </div>
       </header>
 
       <section className="shrink-0">
         <div
-          className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-black/10"
+          className="scrollbar-hide flex min-h-10 shrink-0 items-end gap-x-5 overflow-x-auto border-b border-black/10"
           role="tablist"
           aria-label="Request status"
         >
@@ -365,7 +373,7 @@ function IncomingRequestsPage() {
                   setPage(1);
                 }}
                 className={cn(
-                  "-mb-px border-b-2 pb-2 text-sm font-semibold transition-colors",
+                  "-mb-px shrink-0 border-b-2 pb-2 text-sm font-semibold whitespace-nowrap transition-colors",
                   selected
                     ? "border-primary text-foreground"
                     : "border-transparent text-muted-foreground hover:text-foreground",
@@ -386,10 +394,10 @@ function IncomingRequestsPage() {
         </div>
       </section>
 
-      <div className="relative flex min-h-0 w-full flex-1 flex-col overflow-hidden">
+      <div className="relative flex w-full flex-col md:min-h-0 md:flex-1 md:overflow-hidden">
         {requests.length === 0 ? (
-          <ul className="flex min-h-0 w-full flex-1 flex-col rounded-lg bg-white">
-            <li className="flex flex-1 flex-col items-center justify-center py-12 text-center">
+          <ul className="flex w-full flex-col rounded-lg bg-white md:min-h-0 md:flex-1">
+            <li className="flex flex-col items-center justify-center py-12 text-center md:flex-1">
               <p className="text-sm text-muted-foreground">
                 No requests in this status.
               </p>
@@ -399,14 +407,19 @@ function IncomingRequestsPage() {
           <>
             <ul
               className={cn(
-                "flex min-h-0 min-w-0 w-full flex-col divide-y divide-black/10 overflow-hidden rounded-lg bg-white",
-                fillPage ? "flex-1" : "shrink-0",
+                "flex min-w-0 w-full flex-col divide-y divide-black/10 rounded-lg bg-white",
+                fillPage
+                  ? "md:min-h-0 md:flex-1 md:overflow-hidden"
+                  : "shrink-0",
               )}
             >
               {pageItems.map((request) => (
                 <li
                   key={request.id}
-                  className={cn("flex flex-col", fillPage && "min-h-0 flex-1")}
+                  className={cn(
+                    "flex flex-col",
+                    fillPage && "md:min-h-0 md:flex-1",
+                  )}
                 >
                   <RequestRow request={request} fillPage={fillPage} />
                 </li>
@@ -415,7 +428,7 @@ function IncomingRequestsPage() {
 
             {totalPages > 1 && (
               <nav
-                className="mt-2.5 flex shrink-0 items-center justify-center gap-4"
+                className="mt-2.5 flex shrink-0 items-center justify-center gap-4 pb-1"
                 aria-label="Request pages"
               >
                 {currentPage > 1 ? (
@@ -496,8 +509,8 @@ function RequestRow({
       type="button"
       onClick={openRequest}
       className={cn(
-        "group flex w-full flex-col gap-2 overflow-hidden px-[1.15rem] py-[1.15rem] text-left transition-colors hover:bg-black/[0.03] sm:flex-row sm:items-center sm:gap-4 sm:px-[1.4375rem] lg:gap-5",
-        fillPage && "min-h-0 flex-1 py-[0.71875rem]",
+        "group flex w-full flex-col gap-3 overflow-hidden px-4 py-3.5 text-left transition-colors hover:bg-black/[0.03] sm:flex-row sm:items-center sm:gap-4 sm:px-[1.4375rem] sm:py-[1.15rem] lg:gap-5",
+        fillPage && "md:min-h-0 md:flex-1 md:py-[0.71875rem]",
       )}
     >
       <div className="flex min-w-0 flex-[1.4] items-center gap-2.5 overflow-hidden">
@@ -512,10 +525,15 @@ function RequestRow({
         >
           {request.initial}
         </div>
-        <div className="min-w-0">
-          <p className="truncate text-sm font-bold tracking-tight text-foreground">
-            [{request.category}]
-          </p>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-2 sm:block">
+            <p className="truncate text-sm font-bold tracking-tight text-foreground">
+              [{request.category}]
+            </p>
+            <div className="shrink-0 sm:hidden">
+              <StatusPill status={request.status} />
+            </div>
+          </div>
           <p className="truncate text-[11px] text-muted-foreground">
             <span className="font-medium text-foreground/70">{request.type}</span>
             {" · "}
@@ -524,26 +542,33 @@ function RequestRow({
         </div>
       </div>
 
-      <div className="flex flex-1 items-center justify-center sm:-translate-x-24 lg:-translate-x-36">
+      <div className="hidden flex-1 items-center justify-center sm:flex sm:-translate-x-24 lg:-translate-x-36">
         <StatusPill status={request.status} />
       </div>
 
-      <div className="flex flex-1 flex-col items-start justify-center sm:-translate-x-24 sm:items-center lg:-translate-x-36">
-        <p className="text-xs text-muted-foreground">Match</p>
-        <p
-          className={cn(
-            "mt-0.5 text-lg font-bold tracking-tight tabular-nums",
-            strongMatch ? "text-primary" : "text-secondary",
-          )}
-        >
-          {request.match}%
-        </p>
-        <p className="mt-0.5 text-[11px] text-muted-foreground">
-          Received {request.date}
-        </p>
+      <div className="flex items-end justify-between gap-3 sm:flex-1 sm:flex-col sm:items-center sm:justify-center sm:-translate-x-24 lg:-translate-x-36">
+        <div className="text-left sm:text-center">
+          <p className="text-xs text-muted-foreground">Match</p>
+          <p
+            className={cn(
+              "mt-0.5 text-lg font-bold tracking-tight tabular-nums",
+              strongMatch ? "text-primary" : "text-secondary",
+            )}
+          >
+            {request.match}%
+          </p>
+          <p className="mt-0.5 text-[11px] text-muted-foreground">
+            Received {request.date}
+          </p>
+        </div>
+
+        <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-[#111827] transition group-hover:underline sm:hidden">
+          Review
+          <ArrowRight size={14} className="opacity-70" />
+        </span>
       </div>
 
-      <span className="inline-flex shrink-0 items-center gap-1 self-start text-sm font-semibold text-[#111827] transition group-hover:underline sm:-translate-x-14 sm:ml-auto sm:self-center lg:-translate-x-20">
+      <span className="hidden shrink-0 items-center gap-1 self-start text-sm font-semibold text-[#111827] transition group-hover:underline sm:inline-flex sm:-translate-x-14 sm:ml-auto sm:self-center lg:-translate-x-20">
         Review
         <ArrowRight size={14} className="opacity-70" />
       </span>
@@ -568,20 +593,21 @@ function RequestDetailView({
   return (
     <div className="font-sans relative mx-auto flex w-full max-w-4xl gap-6 pb-6">
       <div className={cn("min-w-0 flex-1 overflow-hidden text-center", well)}>
-        <div className="relative overflow-hidden px-6 pb-6 pt-5 sm:px-8 sm:pb-8 sm:pt-6">
+        <div className="relative overflow-hidden px-4 pb-5 pt-4 sm:px-8 sm:pb-8 sm:pt-6">
           <div
             className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[radial-gradient(ellipse_at_top,rgb(6_163_151_/_0.18),transparent_70%)]"
             aria-hidden
           />
 
-          <div className="relative mb-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+          <div className="relative mb-5 flex items-center justify-between gap-3 sm:justify-center sm:gap-x-4">
             <button
               type="button"
               onClick={onBack}
               className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition hover:text-foreground"
             >
               <ArrowLeft size={16} />
-              Back to Incoming requests
+              <span className="sm:hidden">Back</span>
+              <span className="hidden sm:inline">Back to Incoming requests</span>
             </button>
             <span
               className="hidden h-4 w-0.5 bg-foreground/35 sm:block"
@@ -589,7 +615,7 @@ function RequestDetailView({
             />
             <button
               type="button"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-secondary transition hover:opacity-80"
+              className="hidden items-center gap-1.5 text-sm font-medium text-secondary transition hover:opacity-80 sm:inline-flex"
             >
               Accept partnership
               <ArrowRight size={16} />
@@ -598,7 +624,7 @@ function RequestDetailView({
 
           <section className="relative border-b border-black/10 pb-5">
             <p className="text-sm font-semibold text-primary">BRAMSY</p>
-            <h1 className="mt-1 text-3xl font-bold tracking-tight">
+            <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
               Incoming partnership request
             </h1>
             <p className="mt-1 text-base font-medium text-foreground">
@@ -745,10 +771,10 @@ function RequestDetailView({
               Accept the partnership and Bramsy will open a shared campaign
               workspace for both brands.
             </p>
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-4 flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center">
               <button
                 type="button"
-                className="rounded-full bg-secondary px-6 py-3 text-sm font-semibold text-secondary-foreground transition hover:opacity-90"
+                className="w-full rounded-full bg-secondary px-6 py-3 text-sm font-semibold text-secondary-foreground transition hover:opacity-90 sm:w-auto"
               >
                 Accept partnership
               </button>
@@ -771,7 +797,7 @@ function RequestDetailView({
                     why: request.why,
                   });
                 }}
-                className="rounded-full bg-[#eceff3]/70 px-6 py-3 text-sm font-semibold text-foreground transition hover:bg-[#eceff3]"
+                className="w-full rounded-full bg-[#eceff3]/70 px-6 py-3 text-sm font-semibold text-foreground transition hover:bg-[#eceff3] sm:w-auto"
               >
                 Download as PDF
               </button>

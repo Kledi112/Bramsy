@@ -182,7 +182,7 @@ export function CampaignWorkspace({
   };
 
   return (
-    <div className="flex min-h-0 w-full flex-1 flex-col gap-5 pb-6">
+    <div className="flex w-full flex-col gap-5 pb-16 md:min-h-0 md:flex-1 md:pb-6">
       <WorkspaceHeader
         campaign={displayCampaign}
         userName={userName}
@@ -201,7 +201,7 @@ export function CampaignWorkspace({
       ) : null}
 
       <div
-        className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-black/10"
+        className="scrollbar-hide flex min-h-10 shrink-0 items-end gap-x-5 overflow-x-auto border-b border-black/10"
         role="tablist"
         aria-label="Workspace sections"
       >
@@ -215,7 +215,7 @@ export function CampaignWorkspace({
               aria-selected={selected}
               onClick={() => setTab(item.id)}
               className={cn(
-                "-mb-px border-b-2 pb-2.5 text-sm font-semibold transition-colors",
+                "-mb-px shrink-0 border-b-2 pb-2.5 text-sm font-semibold whitespace-nowrap transition-colors",
                 selected
                   ? "border-primary text-foreground"
                   : "border-transparent text-muted-foreground hover:text-foreground",
@@ -292,32 +292,47 @@ function WorkspaceHeader({
         Active campaigns
       </Link>
 
-      <header className="mt-3 flex flex-wrap items-start justify-between gap-4">
-        <div className="flex min-w-0 items-start gap-3">
-          <OverlappingLogos logos={campaign.logos} />
-          <div className="min-w-0">
-            <h1 className="truncate text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-              {campaign.type}
-            </h1>
-            <p className="mt-0.5 text-sm text-muted-foreground">
-              {campaign.partnerLabel}
-            </p>
-            <p className="mt-0.5 text-sm text-muted-foreground">
-              {ws.scaleLabel} · {ws.market} · {ws.startDate} → {ws.endDate}
-            </p>
-            {timing ? (
-              <p className="mt-1 text-xs font-semibold text-primary">{timing}</p>
-            ) : null}
+      <header className="mt-3 flex flex-col gap-4 md:flex-row md:flex-wrap md:items-start md:justify-between">
+        <div className="flex items-start justify-between gap-3 md:contents">
+          <div className="flex min-w-0 items-start gap-3">
+            <OverlappingLogos logos={campaign.logos} />
+            <div className="min-w-0">
+              <h1 className="text-xl font-bold tracking-tight text-foreground sm:truncate sm:text-2xl md:text-3xl">
+                {campaign.type}
+              </h1>
+              <p className="mt-0.5 text-sm text-muted-foreground">
+                {campaign.partnerLabel}
+              </p>
+              <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
+                {ws.scaleLabel} · {ws.market} · {ws.startDate} → {ws.endDate}
+              </p>
+              {timing ? (
+                <p className="mt-1 text-xs font-semibold text-primary">{timing}</p>
+              ) : null}
+            </div>
+          </div>
+          <div className="md:hidden">
+            <UserAccountMenu
+              name={userName}
+              avatarUrl={userAvatarUrl}
+              avatarClassName="h-9 w-9 text-sm"
+            />
           </div>
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-2.5">
-          <StatusPill status={campaign.status} />
+        <div className="flex w-full flex-col items-stretch gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center md:shrink-0">
+          {!(
+            campaign.status === "live" && campaign.workspace.daysRemaining != null
+          ) ? (
+            <div className="self-start">
+              <StatusPill status={campaign.status} />
+            </div>
+          ) : null}
           <button
             type="button"
             onClick={onPrimaryAction}
             className={cn(
-              "rounded-full px-5 py-2.5 text-sm font-semibold transition",
+              "w-full rounded-full px-5 py-2.5 text-sm font-semibold transition sm:w-auto",
               campaign.status === "ready-to-launch"
                 ? "bg-secondary text-secondary-foreground hover:opacity-90"
                 : "bg-primary text-primary-foreground hover:bg-[#058a80]",
@@ -327,15 +342,17 @@ function WorkspaceHeader({
           </button>
           <button
             type="button"
-            className="rounded-full border border-black/10 px-4 py-2.5 text-sm font-semibold text-foreground transition hover:border-black/20"
+            className="w-full rounded-full border border-black/10 px-4 py-2.5 text-sm font-semibold text-foreground transition hover:border-black/20 sm:w-auto"
           >
             {campaign.logos.length > 2 ? "Message partners" : "Message partner"}
           </button>
-          <UserAccountMenu
-            name={userName}
-            avatarUrl={userAvatarUrl}
-            avatarClassName="h-10 w-10 text-sm"
-          />
+          <div className="hidden md:block">
+            <UserAccountMenu
+              name={userName}
+              avatarUrl={userAvatarUrl}
+              avatarClassName="h-10 w-10 text-sm"
+            />
+          </div>
         </div>
       </header>
     </div>
@@ -347,51 +364,88 @@ function ProgressStepper({
 }: {
   steps: Campaign["workspace"]["progressSteps"];
 }) {
+  const currentIndex = Math.max(
+    0,
+    steps.findIndex((step) => step.state === "current"),
+  );
+  const current = steps[currentIndex] ?? steps[0];
+
   return (
-    <ol className="flex flex-wrap items-start gap-x-1 gap-y-3 border-b border-black/10 pb-5 sm:gap-x-0">
-      {steps.map((step, index) => {
-        const done = step.state === "done";
-        const current = step.state === "current";
-        return (
-          <li
-            key={step.id}
-            className="flex min-w-0 flex-1 items-start gap-1 sm:min-w-[5.5rem]"
-          >
-            <div className="flex min-w-0 flex-1 flex-col items-center text-center">
+    <div className="border-b border-black/10 pb-5">
+      <div className="sm:hidden">
+        <div className="flex items-center gap-1.5">
+          {steps.map((step, index) => {
+            const done = step.state === "done";
+            const isCurrent = step.state === "current";
+            return (
               <div
+                key={step.id}
                 className={cn(
-                  "flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold",
-                  done && "bg-primary text-primary-foreground",
-                  current && "bg-primary/15 text-primary ring-2 ring-primary",
-                  !done &&
-                    !current &&
-                    "border border-black/15 bg-transparent text-muted-foreground",
-                )}
-              >
-                {done ? <Check size={14} strokeWidth={2.5} /> : index + 1}
-              </div>
-              <p
-                className={cn(
-                  "mt-2 text-[11px] leading-snug font-semibold sm:text-xs",
-                  current ? "text-foreground" : "text-muted-foreground",
-                )}
-              >
-                {step.label}
-              </p>
-            </div>
-            {index < steps.length - 1 ? (
-              <div
-                className={cn(
-                  "mt-3.5 hidden h-px flex-[0.35] sm:block",
-                  done ? "bg-primary/50" : "bg-black/10",
+                  "h-1.5 flex-1 rounded-full",
+                  done || isCurrent ? "bg-primary" : "bg-black/10",
+                  isCurrent && "ring-2 ring-primary/30",
                 )}
                 aria-hidden
               />
-            ) : null}
-          </li>
-        );
-      })}
-    </ol>
+            );
+          })}
+        </div>
+        <p className="mt-2.5 text-sm font-semibold text-foreground">
+          Step {currentIndex + 1} of {steps.length}
+          {current ? (
+            <span className="font-medium text-muted-foreground">
+              {" "}
+              · {current.label}
+            </span>
+          ) : null}
+        </p>
+      </div>
+
+      <ol className="hidden items-start gap-x-0 sm:flex sm:flex-wrap lg:flex-nowrap">
+        {steps.map((step, index) => {
+          const done = step.state === "done";
+          const isCurrent = step.state === "current";
+          return (
+            <li
+              key={step.id}
+              className="flex min-w-0 flex-1 items-start gap-1 sm:min-w-[5.5rem]"
+            >
+              <div className="flex min-w-0 flex-1 flex-col items-center text-center">
+                <div
+                  className={cn(
+                    "flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold",
+                    done && "bg-primary text-primary-foreground",
+                    isCurrent && "bg-primary/15 text-primary ring-2 ring-primary",
+                    !done &&
+                      !isCurrent &&
+                      "border border-black/15 bg-transparent text-muted-foreground",
+                  )}
+                >
+                  {done ? <Check size={14} strokeWidth={2.5} /> : index + 1}
+                </div>
+                <p
+                  className={cn(
+                    "mt-2 text-xs leading-snug font-semibold",
+                    isCurrent ? "text-foreground" : "text-muted-foreground",
+                  )}
+                >
+                  {step.label}
+                </p>
+              </div>
+              {index < steps.length - 1 ? (
+                <div
+                  className={cn(
+                    "mt-3.5 h-px flex-[0.35]",
+                    done ? "bg-primary/50" : "bg-black/10",
+                  )}
+                  aria-hidden
+                />
+              ) : null}
+            </li>
+          );
+        })}
+      </ol>
+    </div>
   );
 }
 
@@ -454,10 +508,10 @@ function OverviewTab({
               onClick={
                 campaign.status === "setting-up" ? onOpenSetup : undefined
               }
-              className="mt-1.5 inline-flex items-center gap-1 text-left text-sm font-semibold text-foreground hover:underline"
+              className="mt-1.5 inline-flex max-w-full items-start gap-1 text-left text-sm font-semibold text-foreground hover:underline"
             >
-              {ws.yourNextStep}
-              <ArrowRight size={14} className="opacity-70" />
+              <span className="min-w-0">{ws.yourNextStep}</span>
+              <ArrowRight size={14} className="mt-0.5 shrink-0 opacity-70" />
             </button>
           </div>
           <div className={cn("px-4 py-3.5", panel)}>
@@ -770,7 +824,7 @@ function BrandTaskColumn({
             className="flex items-center justify-between gap-3 py-2.5"
           >
             <p className="min-w-0 truncate text-sm">{task.label}</p>
-            <TaskStatusPill status={task.status} />
+            <TaskStatusPill status={task.status} compact />
           </li>
         ))}
       </ul>
@@ -986,24 +1040,30 @@ function SetupTab({
         locked so Bramsy can maintain consistent measurement and reporting.
       </p>
 
-      <div className="flex flex-wrap gap-2">
-        {SETUP_STEPS.map((step, index) => (
-          <button
-            key={step.id}
-            type="button"
-            onClick={() => onSetupStepChange(step.id)}
-            className={cn(
-              "rounded-full px-3.5 py-1.5 text-xs font-semibold transition",
-              setupStep === step.id
-                ? "bg-primary text-primary-foreground"
-                : index < stepIndex
-                  ? "bg-primary/15 text-primary"
-                  : "border border-black/10 text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {index + 1}. {step.label}
-          </button>
-        ))}
+      <div className="relative sm:static">
+        <div className="scrollbar-hide -mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible">
+          {SETUP_STEPS.map((step, index) => (
+            <button
+              key={step.id}
+              type="button"
+              onClick={() => onSetupStepChange(step.id)}
+              className={cn(
+                "shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition",
+                setupStep === step.id
+                  ? "bg-primary text-primary-foreground"
+                  : index < stepIndex
+                    ? "bg-primary/15 text-primary"
+                    : "border border-black/10 text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {index + 1}. {step.label}
+            </button>
+          ))}
+        </div>
+        <div
+          className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#eceff3] to-transparent sm:hidden"
+          aria-hidden
+        />
       </div>
 
       {setupStep === "reconfirm" ? (
@@ -1319,7 +1379,7 @@ function AssetOwnerColumn({
             key={asset.id}
             className="flex items-center justify-between gap-2 text-sm"
           >
-            <span>{asset.label}</span>
+            <span className="min-w-0 truncate">{asset.label}</span>
             <TaskStatusPill status={asset.status} compact />
           </li>
         ))}
@@ -1415,8 +1475,8 @@ function PlanLaunchStep({
             key={channel}
             className="flex items-center justify-between gap-3 py-2.5 text-sm"
           >
-            <span className="font-medium">{channel}</span>
-            <span className="text-muted-foreground">
+            <span className="min-w-0 truncate font-medium">{channel}</span>
+            <span className="shrink-0 text-muted-foreground">
               {ws.startDate} → {ws.endDate}
             </span>
           </li>
@@ -1444,21 +1504,21 @@ function StepNav({
   nextLabel: string;
 }) {
   return (
-    <div className="mt-5 flex flex-wrap gap-2">
+    <div className="mt-5 flex flex-col-reverse gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
       <button
         type="button"
         onClick={onBack}
-        className="rounded-full border border-black/10 px-4 py-2 text-sm font-semibold hover:border-black/20"
+        className="w-full rounded-full border border-black/10 px-4 py-2.5 text-sm font-semibold hover:border-black/20 sm:w-auto"
       >
         Back
       </button>
       <button
         type="button"
         onClick={onNext}
-        className="rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground hover:bg-[#058a80]"
+        className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-[#058a80] sm:w-auto"
       >
         {nextLabel}
-        <ArrowRight size={14} className="ml-1.5 inline opacity-80" />
+        <ArrowRight size={14} className="opacity-80" />
       </button>
     </div>
   );
@@ -1624,7 +1684,14 @@ function ChangeCampaignPanel({
         </div>
       </fieldset>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:flex-wrap sm:gap-2">
+        <button
+          type="button"
+          onClick={onCancel}
+          className="w-full rounded-full border border-black/10 px-5 py-2.5 text-sm font-semibold hover:border-black/20 sm:w-auto"
+        >
+          Cancel
+        </button>
         <button
           type="button"
           disabled={!canApply}
@@ -1645,20 +1712,13 @@ function ChangeCampaignPanel({
             });
           }}
           className={cn(
-            "rounded-full px-5 py-2.5 text-sm font-semibold",
+            "w-full rounded-full px-5 py-2.5 text-sm font-semibold sm:w-auto",
             canApply
               ? "bg-primary text-primary-foreground hover:bg-[#058a80]"
               : "cursor-not-allowed bg-black/10 text-muted-foreground",
           )}
         >
           Apply changes
-        </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="rounded-full border border-black/10 px-5 py-2.5 text-sm font-semibold hover:border-black/20"
-        >
-          Cancel
         </button>
       </div>
     </div>
@@ -1677,22 +1737,28 @@ function KpiStrip({ campaign }: { campaign: Campaign }) {
 
   return (
     <div className="grid grid-cols-2 border-b border-black/10 sm:grid-cols-5">
-      {stats.map((stat, index) => (
-        <div
-          key={stat.label}
-          className={cn(
-            "px-4 py-4",
-            index < stats.length - 1 && "sm:border-r sm:border-black/10",
-            index % 2 === 0 && "border-r border-black/10 sm:border-r-0",
-            index < 2 && "border-b border-black/10 sm:border-b-0",
-          )}
-        >
-          <p className="text-xs text-muted-foreground">{stat.label}</p>
-          <p className="mt-1 text-2xl font-bold tracking-tight tabular-nums">
-            {stat.value}
-          </p>
-        </div>
-      ))}
+      {stats.map((stat, index) => {
+        const isLast = index === stats.length - 1;
+        const oddLast = isLast && stats.length % 2 === 1;
+        return (
+          <div
+            key={stat.label}
+            className={cn(
+              "px-4 py-3 sm:py-4",
+              index < stats.length - 1 && "sm:border-r sm:border-black/10",
+              index % 2 === 0 && !isLast && "border-r border-black/10 sm:border-r-0",
+              index < stats.length - (oddLast ? 1 : 2) &&
+                "border-b border-black/10 sm:border-b-0",
+              oddLast && "col-span-2 sm:col-span-1",
+            )}
+          >
+            <p className="text-xs text-muted-foreground">{stat.label}</p>
+            <p className="mt-1 text-xl font-bold tracking-tight tabular-nums sm:text-2xl">
+              {stat.value}
+            </p>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -1928,7 +1994,9 @@ function SharedAssetsList({ campaign }: { campaign: Campaign }) {
                   key={asset.id}
                   className="flex items-center justify-between gap-2 text-sm"
                 >
-                  <span className="text-muted-foreground">{asset.label}</span>
+                  <span className="min-w-0 truncate text-muted-foreground">
+                    {asset.label}
+                  </span>
                   <TaskStatusPill status={asset.status} compact />
                 </li>
               ))}
@@ -2065,42 +2133,83 @@ function TrackingCenter({
           </p>
         </div>
       ) : (
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full min-w-[36rem] text-left text-sm">
-            <thead>
-              <tr className="border-b border-black/10 text-xs text-muted-foreground">
-                <th className="pb-2.5 pr-3 font-semibold">Name</th>
-                <th className="pb-2.5 pr-3 font-semibold">Destination</th>
-                <th className="pb-2.5 pr-3 font-semibold">Channel</th>
-                <th className="pb-2.5 pr-3 font-semibold tabular-nums">Clicks</th>
-                <th className="pb-2.5 pr-3 font-semibold tabular-nums">Visits</th>
-                <th className="pb-2.5 font-semibold tabular-nums">Scans</th>
-              </tr>
-            </thead>
-            <tbody>
-              {links.map((link) => (
-                <tr key={link.id} className="border-b border-black/10">
-                  <td className="py-3 pr-3 font-semibold">{link.name}</td>
-                  <td className="max-w-[14rem] truncate py-3 pr-3 font-mono text-xs text-muted-foreground">
-                    {link.destination}
-                  </td>
-                  <td className="py-3 pr-3 text-muted-foreground">
+        <>
+          <ul className="mt-3 flex flex-col gap-2.5 sm:hidden">
+            {links.map((link) => (
+              <li
+                key={link.id}
+                className={cn("px-4 py-3", panel)}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-foreground">
+                      {link.name}
+                    </p>
+                    <p className="mt-0.5 truncate font-mono text-xs text-muted-foreground">
+                      {link.destination}
+                    </p>
+                  </div>
+                  <span className="shrink-0 text-xs font-medium text-muted-foreground">
                     {link.channel}
-                  </td>
-                  <td className="py-3 pr-3 tabular-nums font-semibold">
-                    {link.clicks}
-                  </td>
-                  <td className="py-3 pr-3 tabular-nums font-semibold">
-                    {link.visits}
-                  </td>
-                  <td className="py-3 tabular-nums font-semibold">
-                    {link.scans ?? "—"}
-                  </td>
+                  </span>
+                </div>
+                <div className="mt-2.5 grid grid-cols-3 gap-2 border-t border-black/5 pt-2.5">
+                  <div>
+                    <p className="text-[10px] text-muted-foreground">Clicks</p>
+                    <p className="text-sm font-bold tabular-nums">{link.clicks}</p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] text-muted-foreground">Visits</p>
+                    <p className="text-sm font-bold tabular-nums">{link.visits}</p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] text-muted-foreground">Scans</p>
+                    <p className="text-sm font-bold tabular-nums">
+                      {link.scans ?? "—"}
+                    </p>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-3 hidden overflow-x-auto sm:block">
+            <table className="w-full min-w-[36rem] text-left text-sm">
+              <thead>
+                <tr className="border-b border-black/10 text-xs text-muted-foreground">
+                  <th className="pb-2.5 pr-3 font-semibold">Name</th>
+                  <th className="pb-2.5 pr-3 font-semibold">Destination</th>
+                  <th className="pb-2.5 pr-3 font-semibold">Channel</th>
+                  <th className="pb-2.5 pr-3 font-semibold tabular-nums">Clicks</th>
+                  <th className="pb-2.5 pr-3 font-semibold tabular-nums">Visits</th>
+                  <th className="pb-2.5 font-semibold tabular-nums">Scans</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {links.map((link) => (
+                  <tr key={link.id} className="border-b border-black/10">
+                    <td className="py-3 pr-3 font-semibold">{link.name}</td>
+                    <td className="max-w-[14rem] truncate py-3 pr-3 font-mono text-xs text-muted-foreground">
+                      {link.destination}
+                    </td>
+                    <td className="py-3 pr-3 text-muted-foreground">
+                      {link.channel}
+                    </td>
+                    <td className="py-3 pr-3 tabular-nums font-semibold">
+                      {link.clicks}
+                    </td>
+                    <td className="py-3 pr-3 tabular-nums font-semibold">
+                      {link.visits}
+                    </td>
+                    <td className="py-3 tabular-nums font-semibold">
+                      {link.scans ?? "—"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
     </section>
   );
@@ -2354,7 +2463,7 @@ function ActivityTab({ campaign }: { campaign: Campaign }) {
                       key={item.id}
                       className="flex items-start justify-between gap-3 py-2.5"
                     >
-                      <p className="text-sm font-medium">{item.label}</p>
+                      <p className="min-w-0 text-sm font-medium">{item.label}</p>
                       <span className="shrink-0 text-xs text-muted-foreground">
                         {item.when}
                       </span>
@@ -2395,7 +2504,7 @@ function ActivityTab({ campaign }: { campaign: Campaign }) {
             ))}
           </div>
         )}
-        <div className="mt-4 flex gap-2">
+        <div className="mt-4 flex flex-col gap-2 sm:flex-row">
           <input
             type="text"
             placeholder="Add a comment…"
@@ -2403,7 +2512,7 @@ function ActivityTab({ campaign }: { campaign: Campaign }) {
           />
           <button
             type="button"
-            className="rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-[#058a80]"
+            className="w-full rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-[#058a80] sm:w-auto"
           >
             Post
           </button>
@@ -2437,6 +2546,10 @@ function TaskStatusPill({
   status: TaskStatus;
   compact?: boolean;
 }) {
+  const fullLabel = TASK_STATUS_LABEL[status];
+  const shortLabel =
+    status === "waiting-for-partner" ? "Waiting" : fullLabel;
+
   return (
     <span
       className={cn(
@@ -2448,7 +2561,14 @@ function TaskStatusPill({
         status === "waiting-for-partner" && "bg-black/8 text-muted-foreground",
       )}
     >
-      {TASK_STATUS_LABEL[status]}
+      {compact ? (
+        <>
+          <span className="sm:hidden">{shortLabel}</span>
+          <span className="hidden sm:inline">{fullLabel}</span>
+        </>
+      ) : (
+        fullLabel
+      )}
     </span>
   );
 }
