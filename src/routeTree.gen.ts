@@ -18,11 +18,13 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as SolutionsRouteImport } from './routes/solutions'
+import { Route as WhyBramsyRouteImport } from './routes/why-bramsy'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as DashboardActiveCampaignsRouteImport } from './routes/dashboard/active-campaigns'
 import { Route as DashboardAnalyticsRouteImport } from './routes/dashboard/analytics'
 import { Route as DashboardFindAPartnerRouteImport } from './routes/dashboard/find-a-partner'
 import { Route as DashboardIncomingRequestsRouteImport } from './routes/dashboard/incoming-requests'
+import { Route as DashboardSettingsRouteImport } from './routes/dashboard/settings'
 import { Route as DashboardCampaignsCampaignIdRouteImport } from './routes/dashboard/campaigns.$campaignId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -70,6 +72,11 @@ const SolutionsRoute = SolutionsRouteImport.update({
   path: '/solutions',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WhyBramsyRoute = WhyBramsyRouteImport.update({
+  id: '/why-bramsy',
+  path: '/why-bramsy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardIndexRoute = DashboardIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -97,6 +104,11 @@ const DashboardIncomingRequestsRoute =
     path: '/incoming-requests',
     getParentRoute: () => DashboardRoute,
   } as any)
+const DashboardSettingsRoute = DashboardSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => DashboardRoute,
+} as any)
 const DashboardCampaignsCampaignIdRoute =
   DashboardCampaignsCampaignIdRouteImport.update({
     id: '/campaigns/$campaignId',
@@ -114,10 +126,12 @@ export interface FileRoutesByFullPath {
   '/pricing': typeof PricingRoute
   '/signup': typeof SignupRoute
   '/solutions': typeof SolutionsRoute
+  '/why-bramsy': typeof WhyBramsyRoute
   '/dashboard/active-campaigns': typeof DashboardActiveCampaignsRoute
   '/dashboard/analytics': typeof DashboardAnalyticsRoute
   '/dashboard/find-a-partner': typeof DashboardFindAPartnerRoute
   '/dashboard/incoming-requests': typeof DashboardIncomingRequestsRoute
+  '/dashboard/settings': typeof DashboardSettingsRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/dashboard/campaigns/$campaignId': typeof DashboardCampaignsCampaignIdRoute
 }
@@ -130,10 +144,12 @@ export interface FileRoutesByTo {
   '/pricing': typeof PricingRoute
   '/signup': typeof SignupRoute
   '/solutions': typeof SolutionsRoute
+  '/why-bramsy': typeof WhyBramsyRoute
   '/dashboard/active-campaigns': typeof DashboardActiveCampaignsRoute
   '/dashboard/analytics': typeof DashboardAnalyticsRoute
   '/dashboard/find-a-partner': typeof DashboardFindAPartnerRoute
   '/dashboard/incoming-requests': typeof DashboardIncomingRequestsRoute
+  '/dashboard/settings': typeof DashboardSettingsRoute
   '/dashboard': typeof DashboardIndexRoute
   '/dashboard/campaigns/$campaignId': typeof DashboardCampaignsCampaignIdRoute
 }
@@ -148,10 +164,12 @@ export interface FileRoutesById {
   '/pricing': typeof PricingRoute
   '/signup': typeof SignupRoute
   '/solutions': typeof SolutionsRoute
+  '/why-bramsy': typeof WhyBramsyRoute
   '/dashboard/active-campaigns': typeof DashboardActiveCampaignsRoute
   '/dashboard/analytics': typeof DashboardAnalyticsRoute
   '/dashboard/find-a-partner': typeof DashboardFindAPartnerRoute
   '/dashboard/incoming-requests': typeof DashboardIncomingRequestsRoute
+  '/dashboard/settings': typeof DashboardSettingsRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/dashboard/campaigns/$campaignId': typeof DashboardCampaignsCampaignIdRoute
 }
@@ -167,10 +185,12 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/signup'
     | '/solutions'
+    | '/why-bramsy'
     | '/dashboard/active-campaigns'
     | '/dashboard/analytics'
     | '/dashboard/find-a-partner'
     | '/dashboard/incoming-requests'
+    | '/dashboard/settings'
     | '/dashboard/'
     | '/dashboard/campaigns/$campaignId'
   fileRoutesByTo: FileRoutesByTo
@@ -183,10 +203,12 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/signup'
     | '/solutions'
+    | '/why-bramsy'
     | '/dashboard/active-campaigns'
     | '/dashboard/analytics'
     | '/dashboard/find-a-partner'
     | '/dashboard/incoming-requests'
+    | '/dashboard/settings'
     | '/dashboard'
     | '/dashboard/campaigns/$campaignId'
   id:
@@ -200,10 +222,12 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/signup'
     | '/solutions'
+    | '/why-bramsy'
     | '/dashboard/active-campaigns'
     | '/dashboard/analytics'
     | '/dashboard/find-a-partner'
     | '/dashboard/incoming-requests'
+    | '/dashboard/settings'
     | '/dashboard/'
     | '/dashboard/campaigns/$campaignId'
   fileRoutesById: FileRoutesById
@@ -218,6 +242,7 @@ export interface RootRouteChildren {
   PricingRoute: typeof PricingRoute
   SignupRoute: typeof SignupRoute
   SolutionsRoute: typeof SolutionsRoute
+  WhyBramsyRoute: typeof WhyBramsyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -285,6 +310,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SolutionsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/why-bramsy': {
+      id: '/why-bramsy'
+      path: '/why-bramsy'
+      fullPath: '/why-bramsy'
+      preLoaderRoute: typeof WhyBramsyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dashboard/': {
       id: '/dashboard/'
       path: '/'
@@ -320,6 +352,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardIncomingRequestsRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/settings': {
+      id: '/dashboard/settings'
+      path: '/settings'
+      fullPath: '/dashboard/settings'
+      preLoaderRoute: typeof DashboardSettingsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/dashboard/campaigns/$campaignId': {
       id: '/dashboard/campaigns/$campaignId'
       path: '/campaigns/$campaignId'
@@ -335,6 +374,7 @@ interface DashboardRouteChildren {
   DashboardAnalyticsRoute: typeof DashboardAnalyticsRoute
   DashboardFindAPartnerRoute: typeof DashboardFindAPartnerRoute
   DashboardIncomingRequestsRoute: typeof DashboardIncomingRequestsRoute
+  DashboardSettingsRoute: typeof DashboardSettingsRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
   DashboardCampaignsCampaignIdRoute: typeof DashboardCampaignsCampaignIdRoute
 }
@@ -344,6 +384,7 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardAnalyticsRoute: DashboardAnalyticsRoute,
   DashboardFindAPartnerRoute: DashboardFindAPartnerRoute,
   DashboardIncomingRequestsRoute: DashboardIncomingRequestsRoute,
+  DashboardSettingsRoute: DashboardSettingsRoute,
   DashboardIndexRoute: DashboardIndexRoute,
   DashboardCampaignsCampaignIdRoute: DashboardCampaignsCampaignIdRoute,
 }
@@ -362,6 +403,7 @@ const rootRouteChildren: RootRouteChildren = {
   PricingRoute: PricingRoute,
   SignupRoute: SignupRoute,
   SolutionsRoute: SolutionsRoute,
+  WhyBramsyRoute: WhyBramsyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

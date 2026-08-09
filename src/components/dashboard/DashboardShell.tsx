@@ -36,7 +36,12 @@ const navItems = [
     icon: BarChart3,
     to: "/dashboard/analytics",
   },
-  { id: "settings", label: "Settings", icon: Settings },
+  {
+    id: "settings",
+    label: "Settings",
+    icon: Settings,
+    to: "/dashboard/settings",
+  },
 ] as const;
 
 type DashboardShellProps = {
@@ -62,14 +67,14 @@ export function DashboardShell({ children }: DashboardShellProps) {
 
   return (
     <div className="flex h-dvh overflow-hidden bg-[#eceff3] text-foreground">
-      <aside className="flex w-16 shrink-0 flex-col items-center border-r border-black/10 bg-[#e8ebf0] py-4 sm:w-[72px]">
+      <aside className="relative flex w-16 shrink-0 flex-col items-center border-r border-black/10 bg-[#e8ebf0] py-4 sm:w-[72px]">
         <img
-          src="/icon.png"
+          src="/icon.svg"
           alt="Bramsy"
-          className="mb-6 h-16 w-16 object-contain"
+          className="pointer-events-none absolute top-4 h-16 w-16 object-contain"
         />
 
-        <nav className="flex flex-1 flex-col items-center gap-2.5" aria-label="Dashboard">
+        <nav className="flex h-full flex-col items-center justify-center gap-2.5" aria-label="Dashboard">
           {navItems.map((item) => {
             const { id, label, icon: Icon } = item;
             const to = "to" in item ? item.to : undefined;
@@ -77,7 +82,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
             const className = cn(
               "flex h-10 w-10 items-center justify-center rounded-full transition-colors",
               active
-                ? "bg-[#1f2937] text-white"
+                ? "bg-[#111827] text-white"
                 : "text-[#374151] hover:bg-black/5",
             );
 
@@ -111,7 +116,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
         </nav>
       </aside>
 
-      <div className="scrollbar-hide flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto px-5 py-4 sm:px-8 sm:py-5 lg:px-10">
+      <div className="scrollbar-hide flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto px-5 py-3 sm:px-8 sm:py-4 lg:px-10">
         {children}
       </div>
     </div>

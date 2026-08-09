@@ -12,19 +12,19 @@ export function Header() {
   const showAuth = SECTION_PATHS.has(pathname as (typeof NAV_LINKS)[number]["to"]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-transparent bg-background/80 backdrop-blur-md">
+    <header className="sticky top-0 z-50 h-[4.75rem] border-b border-transparent bg-background/80 backdrop-blur-md lg:h-[5rem]">
       {showAuth ? (
-        <div className="container-page relative flex items-center justify-between pt-5 pb-3 lg:pt-6">
+        <div className="container-page relative flex h-full items-center justify-between">
           <Link to="/" className="relative z-10 shrink-0" aria-label="Bramsy home">
             <BrandLogo className="h-10 sm:h-11" />
           </Link>
 
-          <nav className="absolute top-1/2 left-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-center gap-6 xl:gap-8 lg:flex">
+          <nav className="absolute top-1/2 left-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-center gap-4 xl:gap-6 lg:flex">
             {NAV_LINKS.map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
-                className="whitespace-nowrap text-[15px] font-medium text-foreground/80 transition-colors hover:text-foreground"
+                className="whitespace-nowrap text-[14px] font-medium text-foreground/80 transition-colors hover:text-foreground xl:text-[15px]"
                 activeProps={{ className: "text-primary" }}
               >
                 {item.label}
@@ -53,7 +53,7 @@ export function Header() {
           </div>
         </div>
       ) : (
-        <div className="container-page grid items-center gap-6 pt-5 pb-3 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-10 lg:pt-6">
+        <div className="container-page grid h-full items-center gap-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-10">
           <div className="flex items-center justify-between gap-4">
             <Link to="/" className="shrink-0" aria-label="Bramsy home">
               <BrandLogo className="h-10 sm:h-11" />
@@ -69,12 +69,12 @@ export function Header() {
             </button>
           </div>
 
-          <nav className="hidden w-full max-w-[640px] items-center justify-between justify-self-end lg:flex">
+          <nav className="hidden w-full max-w-[720px] items-center justify-between justify-self-end gap-3 lg:flex">
             {NAV_LINKS.map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
-                className="text-[15px] font-medium text-foreground/80 transition-colors hover:text-foreground"
+                className="whitespace-nowrap text-[14px] font-medium text-foreground/80 transition-colors hover:text-foreground xl:text-[15px]"
                 activeProps={{ className: "text-primary" }}
               >
                 {item.label}

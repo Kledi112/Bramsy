@@ -18,5 +18,11 @@ export const Route = createFileRoute("/dashboard/")({
 function DashboardIndexPage() {
   const { user } = Route.useRouteContext() as { user: AuthUser };
 
-  return <DashboardHome userName={user.fullName} state={DASHBOARD_STATE} />;
+  return (
+    <DashboardHome
+      userName={user.fullName}
+      avatarUrl={user.avatarUrl}
+      state={DASHBOARD_STATE}
+    />
+  );
 }

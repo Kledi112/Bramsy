@@ -609,12 +609,12 @@ const STATUS_COPY: Record<
     className: "bg-muted text-foreground",
   },
   "under-review": {
-    label: "Under review",
-    className: "bg-primary/10 text-primary",
+    label: "In review",
+    className: "bg-[#111827]/50 text-white",
   },
   ready: {
     label: "Ready",
-    className: "bg-secondary/15 text-secondary",
+    className: "bg-primary text-primary-foreground",
   },
 };
 
@@ -964,7 +964,7 @@ function FindPartnerFlow({
         </p>
         <div className="mt-8 rounded-xl bg-[#eceff3]/70 px-4 py-3 text-sm">
           <span className="text-muted-foreground">Status: </span>
-          <span className="font-semibold text-primary">Under review</span>
+          <span className="font-semibold text-primary">In review</span>
         </div>
         <button
           type="button"
@@ -1012,7 +1012,7 @@ function FindPartnerFlow({
                 aria-hidden
               />
               <div className="relative flex flex-1 flex-col px-5 py-5 sm:px-6">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#111827]">
                   New search
                 </p>
                 <div className="mt-4 flex items-center gap-3">
@@ -1047,11 +1047,11 @@ function FindPartnerFlow({
 
             <section className="relative flex min-h-0 flex-[4] flex-col overflow-hidden rounded-2xl border border-black/10 bg-white">
               <div className="relative flex flex-1 flex-col px-5 py-5 sm:px-6">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-secondary">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#111827]">
                   Know a brand
                 </p>
                 <div className="mt-3 flex items-center gap-3">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#eceff3]/80 text-secondary">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#eceff3]/80 text-primary">
                     <UserPlus size={18} strokeWidth={1.75} />
                   </div>
                   <div className="min-w-0">
@@ -1073,7 +1073,7 @@ function FindPartnerFlow({
                       setMode("invite");
                       setInviteStep("form");
                     }}
-                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-[#058a80] sm:w-auto"
+                    className="btn-outline w-full gap-1.5 px-5 py-2.5 text-sm sm:w-auto"
                   >
                     Invite a brand
                     <ArrowRight size={15} />
@@ -1374,6 +1374,7 @@ function YourSearchesPanel({
   const currentPage = Math.min(page, totalPages);
   const pageStart = (currentPage - 1) * SEARCHES_PER_PAGE;
   const pageItems = searches.slice(pageStart, pageStart + SEARCHES_PER_PAGE);
+  const fillPage = pageItems.length >= SEARCHES_PER_PAGE;
 
   useEffect(() => {
     if (page > totalPages) setPage(totalPages);
@@ -1399,7 +1400,12 @@ function YourSearchesPanel({
         </div>
       ) : (
         <>
-          <ul className="flex min-h-0 flex-1 flex-col divide-y divide-black/10 overflow-hidden rounded-lg bg-white">
+          <ul
+            className={cn(
+              "flex min-h-0 flex-col divide-y divide-black/10 overflow-hidden rounded-lg bg-white",
+              fillPage ? "flex-1" : "shrink-0",
+            )}
+          >
             {pageItems.map((search) => {
               const status = STATUS_COPY[search.status];
               const isReady = search.status === "ready";
@@ -1410,26 +1416,21 @@ function YourSearchesPanel({
                 search.resultCount ?? (suggestions.length || 5);
 
               return (
-                <li key={search.id} className="flex min-h-0 flex-1 flex-col">
+                <li
+                  key={search.id}
+                  className={cn(
+                    "flex flex-col",
+                    fillPage && "min-h-0 flex-1",
+                  )}
+                >
                   <button
                     type="button"
                     onClick={() => onOpenSearch(search.id)}
-                    className="flex min-h-0 w-full flex-1 items-center gap-3 overflow-hidden px-3 py-2 text-left transition-colors hover:bg-black/[0.03] sm:gap-3.5 sm:px-4"
+                    className={cn(
+                      "flex w-full items-center gap-3 overflow-hidden px-[1.15rem] py-[1.15rem] text-left transition-colors hover:bg-black/[0.03] sm:gap-3.5 sm:px-[1.4375rem]",
+                      fillPage && "min-h-0 flex-1 py-[0.71875rem]",
+                    )}
                   >
-                    <div
-                      className={cn(
-                        "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[11px] font-bold",
-                        isReady
-                          ? "bg-secondary/15 text-secondary"
-                          : search.status === "under-review"
-                            ? "bg-primary/15 text-primary"
-                            : "bg-black/5 text-muted-foreground",
-                      )}
-                      aria-hidden
-                    >
-                      #{search.id.slice(-2)}
-                    </div>
-
                     <div className="min-w-0 flex-1 overflow-hidden">
                       <div className="flex min-w-0 items-center gap-2">
                         <p className="truncate text-sm font-semibold text-foreground">
@@ -1453,7 +1454,7 @@ function YourSearchesPanel({
 
                       {isReady ? (
                         <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
-                          <p className="text-xs font-semibold text-secondary">
+                          <p className="text-xs font-semibold text-primary">
                             {resultCount} opportunities
                             {bestMatch != null && (
                               <span className="font-medium text-muted-foreground">
@@ -1481,7 +1482,7 @@ function YourSearchesPanel({
                       ) : (
                         search.status === "under-review" &&
                         search.eta && (
-                          <p className="mt-0.5 text-xs font-medium text-primary">
+                          <p className="mt-0.5 text-xs font-medium text-[#111827]">
                             {search.eta}
                           </p>
                         )
@@ -1491,7 +1492,7 @@ function YourSearchesPanel({
                     <span
                       className={cn(
                         "inline-flex shrink-0 items-center gap-1 text-sm font-semibold",
-                        isReady ? "text-secondary" : "text-[#1f2937]",
+                        isReady ? "text-primary" : "text-[#111827]",
                       )}
                     >
                       <span className="hidden sm:inline">

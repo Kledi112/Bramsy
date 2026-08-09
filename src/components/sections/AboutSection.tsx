@@ -24,12 +24,13 @@ export function AboutSection({ id = "about" }: { id?: string }) {
         <div className="mt-10 grid gap-12 lg:grid-cols-2 lg:gap-16">
           <div className="space-y-5 text-[0.975rem] leading-relaxed text-muted-foreground">
             <p>   
-              Bramsy was created by a team with over 22 years of combined experience in marketing, consumer research and brand strategy.
+            Bramsy was created by a team with over 22 years of combined experience in marketing, consumer research and brand strategy.
             </p>
-            <p>After years of studying how brands grow, compete and connect with customers, we saw how difficult sustainable customer growth can be. Brands invest heavily in advertising to reach new customers, but paid campaigns do not always deliver the right audience or the expected results.</p>
             <p>
-              At the same time, complementary brands often have access to similar and highly relevant customer communities, yet there is no simple way to discover these opportunities and turn them into meaningful partnerships. Brands also struggle to find the right partners, coordinate collaborations across channels and understand whether those partnerships actually create value.
-We saw an opportunity to change this. Instead of always paying to reach a new audience, brands can create value together with brands that already reach relevant customers.
+              After years of studying how brands grow, we saw a common challenge: brands invest heavily in advertising to reach new customers, yet reaching the right audiences consistently can be difficult and expensive.
+            </p>
+            <p>
+              At the same time, complementary brands often already reach highly relevant customer communities, but lack a simple way to discover the right partners, build collaborations and measure their impact. We saw an opportunity to turn these existing connections into a new source of sustainable growth.
             </p>
           </div>
 
@@ -58,7 +59,7 @@ We saw an opportunity to change this. Instead of always paying to reach a new au
 
         {/* overflow-x-clip avoids the CSS quirk where overflow-x:hidden forces
             overflow-y:auto and breaks IntersectionObserver on iOS Safari */}
-        <div className="mt-16 overflow-x-clip border-y border-border/80 py-10 md:mt-20 md:py-14">
+        <div className="mt-16 overflow-x-clip border-y border-border/80 py-10 md:mt-10 md:pt-4 md:pb-12">
           <EcosystemDiagram />
         </div>
 

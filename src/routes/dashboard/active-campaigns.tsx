@@ -1,7 +1,8 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { ScrollProgressRail } from "@/components/dashboard/ScrollProgressRail";
+import { UserAccountMenu } from "@/components/dashboard/UserAccountMenu";
 import type { AuthUser } from "@/lib/auth";
 import {
   PLACEHOLDER_CAMPAIGNS,
@@ -17,23 +18,25 @@ export const Route = createFileRoute("/dashboard/active-campaigns")({
 
 type CampaignStatusFilter = "all" | CampaignStatus;
 
+const CAMPAIGNS_PER_PAGE = 5;
+
 const STATUS_FILTERS: {
   id: CampaignStatusFilter;
   label: string;
   count: number;
 }[] = [
-  { id: "all", label: "All", count: 9 },
+  { id: "all", label: "All", count: 10 },
   { id: "live", label: "Live", count: 6 },
   { id: "ready-to-launch", label: "Ready to launch", count: 2 },
   { id: "setting-up", label: "Setting up", count: 1 },
-  { id: "completed", label: "Completed", count: 0 },
+  { id: "completed", label: "Completed", count: 1 },
 ];
 
 const KPI_STATS = [
-  { label: "Active campaigns", value: "9", delta: null },
-  { label: "Ready to launch", value: "2", delta: null },
-  { label: "Audience reached", value: "282K", delta: "+9%" },
-  { label: "Engagement", value: "15.3K", delta: "+6%" },
+  { label: "Active campaigns", value: "9", delta: null, positive: true },
+  { label: "Ready to launch", value: "2", delta: null, positive: true },
+  { label: "Audience reached", value: "282K", delta: "+9%", positive: true },
+  { label: "Engagement", value: "15.3K", delta: "+6%", positive: true },
 ] as const;
 
 function progressBarColor(score: number) {
@@ -56,21 +59,14 @@ const CTA_LABEL: Record<CampaignStatus, string> = {
   completed: "View results",
 };
 
-function initialsFromName(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "?";
-  if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase();
-  return `${parts[0]![0] ?? ""}${parts[1]![0] ?? ""}`.toUpperCase();
-}
-
 function ActiveCampaignsPage() {
   const { user } = Route.useRouteContext() as { user: AuthUser };
-  const initials = initialsFromName(user.fullName);
   const listRef = useRef<HTMLUListElement>(null);
   const [statusFilter, setStatusFilter] =
     useState<CampaignStatusFilter>("all");
+  const [page, setPage] = useState(1);
 
-  const partnershipCount = 9;
+  const partnershipCount = 10; // includes 1 completed
   const needsReply = 2;
 
   const campaigns =
@@ -78,8 +74,21 @@ function ActiveCampaignsPage() {
       ? PLACEHOLDER_CAMPAIGNS
       : PLACEHOLDER_CAMPAIGNS.filter((c) => c.status === statusFilter);
 
+  const totalPages = Math.max(
+    1,
+    Math.ceil(campaigns.length / CAMPAIGNS_PER_PAGE),
+  );
+  const currentPage = Math.min(page, totalPages);
+  const pageStart = (currentPage - 1) * CAMPAIGNS_PER_PAGE;
+  const pageItems = campaigns.slice(pageStart, pageStart + CAMPAIGNS_PER_PAGE);
+  const fillPage = pageItems.length >= CAMPAIGNS_PER_PAGE;
+
+  useEffect(() => {
+    if (page > totalPages) setPage(totalPages);
+  }, [page, totalPages]);
+
   return (
-    <div className="flex min-h-0 w-full flex-1 flex-col gap-5 pb-4">
+    <div className="flex min-h-0 w-full flex-1 flex-col gap-3 overflow-hidden pb-3">
       <header className="flex shrink-0 items-start justify-between gap-4">
         <div className="min-w-0">
           <h1 className="truncate text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
@@ -93,16 +102,15 @@ function ActiveCampaignsPage() {
         <div className="flex shrink-0 items-center gap-3">
           <Link
             to="/dashboard/find-a-partner"
-            className="rounded-full bg-secondary px-5 py-2.5 text-sm font-semibold text-secondary-foreground transition hover:opacity-90"
+            className="rounded-full bg-secondary px-5 py-2 text-sm font-semibold text-secondary-foreground transition hover:opacity-90"
           >
             Find a partner
           </Link>
-          <div
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/15 text-sm font-bold text-primary"
-            aria-hidden
-          >
-            {initials}
-          </div>
+          <UserAccountMenu
+            name={user.fullName}
+            avatarUrl={user.avatarUrl}
+            avatarClassName="h-10 w-10 text-sm"
+          />
         </div>
       </header>
 
@@ -120,9 +128,12 @@ function ActiveCampaignsPage() {
                 type="button"
                 role="tab"
                 aria-selected={selected}
-                onClick={() => setStatusFilter(filter.id)}
+                onClick={() => {
+                  setStatusFilter(filter.id);
+                  setPage(1);
+                }}
                 className={cn(
-                  "-mb-px border-b-2 pb-2.5 text-sm font-semibold transition-colors",
+                  "-mb-px border-b-2 pb-2 text-sm font-semibold transition-colors",
                   selected
                     ? "border-primary text-foreground"
                     : "border-transparent text-muted-foreground hover:text-foreground",
@@ -142,25 +153,44 @@ function ActiveCampaignsPage() {
           })}
         </div>
 
-        <div className="grid grid-cols-2 border-b border-black/10 sm:grid-cols-4">
-          {KPI_STATS.map((stat, index) => (
+        <div className="relative mt-2.5 grid grid-cols-2 grid-rows-2 rounded-2xl bg-[#cfece9] shadow-[inset_0_1px_0_rgb(255_255_255_/_0.5),inset_0_1px_2px_rgb(6_163_151_/_0.12)] sm:grid-cols-4 sm:grid-rows-1">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-y-3.5 left-1/2 w-px -translate-x-1/2 bg-black/10 sm:hidden"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-4 top-1/2 h-px -translate-y-1/2 bg-black/10 sm:hidden"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-y-3.5 left-1/4 hidden w-px -translate-x-1/2 bg-black/10 sm:block"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-y-3.5 left-1/2 hidden w-px -translate-x-1/2 bg-black/10 sm:block"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-y-3.5 left-3/4 hidden w-px -translate-x-1/2 bg-black/10 sm:block"
+          />
+          {KPI_STATS.map((stat) => (
             <div
               key={stat.label}
-              className={cn(
-                "flex flex-col justify-center px-4 py-5 sm:px-6",
-                index % 2 === 0 && "border-r border-black/10",
-                index < 2 && "border-b border-black/10 sm:border-b-0",
-                index === 1 && "sm:border-r sm:border-black/10",
-                index === 2 && "sm:border-r sm:border-black/10",
-              )}
+              className="flex flex-col items-center justify-center px-3 py-3 text-center"
             >
-              <p className="text-xs text-muted-foreground">{stat.label}</p>
-              <div className="mt-1 flex items-baseline gap-2">
-                <span className="text-3xl font-bold tracking-tight text-foreground tabular-nums">
+              <p className="text-[11px] text-muted-foreground">{stat.label}</p>
+              <div className="mt-0.5 flex items-baseline justify-center gap-1.5">
+                <span className="text-2xl font-bold tracking-tight text-foreground">
                   {stat.value}
                 </span>
                 {stat.delta ? (
-                  <span className="text-sm font-semibold text-primary">
+                  <span
+                    className={cn(
+                      "text-xs font-semibold",
+                      stat.positive ? "text-primary" : "text-secondary",
+                    )}
+                  >
                     {stat.delta}
                   </span>
                 ) : null}
@@ -170,25 +200,93 @@ function ActiveCampaignsPage() {
         </div>
       </section>
 
-      <div className="relative w-full sm:pr-4 lg:pr-5">
-        <ul
-          ref={listRef}
-          className="flex min-w-0 w-full flex-col"
-        >
-          {campaigns.length === 0 ? (
+      <div className="relative flex min-h-0 w-full flex-1 flex-col overflow-hidden sm:pr-4 lg:pr-5">
+        {campaigns.length === 0 ? (
+          <ul
+            ref={listRef}
+            className="flex min-h-0 w-full flex-1 flex-col rounded-lg bg-white"
+          >
             <li className="flex flex-1 flex-col items-center justify-center py-12 text-center">
               <p className="text-sm text-muted-foreground">
                 No campaigns in this status.
               </p>
             </li>
-          ) : (
-            campaigns.map((campaign) => (
-              <li key={campaign.id}>
-                <CampaignRow campaign={campaign} />
-              </li>
-            ))
-          )}
-        </ul>
+          </ul>
+        ) : (
+          <>
+            <ul
+              ref={listRef}
+              className={cn(
+                "flex min-h-0 min-w-0 w-full flex-col divide-y divide-black/10 overflow-hidden rounded-lg bg-white",
+                fillPage ? "flex-1" : "shrink-0",
+              )}
+            >
+              {pageItems.map((campaign) => (
+                <li
+                  key={campaign.id}
+                  className={cn("flex flex-col", fillPage && "min-h-0 flex-1")}
+                >
+                  <CampaignRow campaign={campaign} fillPage={fillPage} />
+                </li>
+              ))}
+            </ul>
+
+            {totalPages > 1 && (
+              <nav
+                className="mt-2.5 flex shrink-0 items-center justify-center gap-4"
+                aria-label="Campaign pages"
+              >
+                {currentPage > 1 ? (
+                  <button
+                    type="button"
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    className="inline-flex items-center gap-1 text-sm font-semibold text-foreground transition hover:opacity-70"
+                  >
+                    <ArrowLeft size={14} />
+                    Prev
+                  </button>
+                ) : (
+                  <span className="w-[3.25rem]" aria-hidden />
+                )}
+
+                <div className="flex items-center gap-3">
+                  {Array.from({ length: totalPages }, (_, index) => {
+                    const pageNumber = index + 1;
+                    const active = pageNumber === currentPage;
+                    return (
+                      <button
+                        key={pageNumber}
+                        type="button"
+                        onClick={() => setPage(pageNumber)}
+                        aria-label={`Page ${pageNumber}`}
+                        aria-current={active ? "page" : undefined}
+                        className={cn(
+                          "text-sm font-semibold tabular-nums transition hover:opacity-70",
+                          active ? "text-foreground" : "text-muted-foreground",
+                        )}
+                      >
+                        {pageNumber}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {currentPage < totalPages ? (
+                  <button
+                    type="button"
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    className="inline-flex items-center gap-1 text-sm font-semibold text-foreground transition hover:opacity-70"
+                  >
+                    Next
+                    <ArrowRight size={14} />
+                  </button>
+                ) : (
+                  <span className="w-[3.5rem]" aria-hidden />
+                )}
+              </nav>
+            )}
+          </>
+        )}
 
         <ScrollProgressRail trackRef={listRef} />
       </div>
@@ -196,9 +294,13 @@ function ActiveCampaignsPage() {
   );
 }
 
-function CampaignRow({ campaign }: { campaign: Campaign }) {
-  const isLive = campaign.status === "live";
-  const isReady = campaign.status === "ready-to-launch";
+function CampaignRow({
+  campaign,
+  fillPage,
+}: {
+  campaign: Campaign;
+  fillPage: boolean;
+}) {
   const ctaLabel = CTA_LABEL[campaign.status];
 
   return (
@@ -206,24 +308,22 @@ function CampaignRow({ campaign }: { campaign: Campaign }) {
       to="/dashboard/campaigns/$campaignId"
       params={{ campaignId: campaign.id }}
       className={cn(
-        "group grid w-full grid-cols-1 gap-4 border-b border-black/10 px-3 py-4 text-left transition-colors sm:grid-cols-4 sm:items-center sm:gap-5 sm:px-4 lg:gap-6",
-        isLive
-          ? "rounded-2xl border-b-0 bg-[#cfece9] shadow-[inset_0_1px_0_rgb(255_255_255_/_0.5),inset_0_1px_2px_rgb(6_163_151_/_0.12)] sm:mb-2"
-          : "hover:bg-[#eceff3]/55",
+        "group grid w-full grid-cols-1 gap-2 overflow-hidden px-[1.15rem] py-[1.15rem] text-left transition-colors hover:bg-black/[0.03] sm:grid-cols-4 sm:items-center sm:gap-4 sm:px-[1.4375rem] lg:gap-5",
+        fillPage && "min-h-0 flex-1 py-[0.71875rem]",
       )}
     >
-      <div className="min-w-0">
-        <p className="text-base font-bold tracking-tight text-foreground">
+      <div className="min-w-0 overflow-hidden">
+        <p className="truncate text-sm font-bold tracking-tight text-foreground">
           {campaign.type}
         </p>
 
-        <div className="mt-2.5 flex min-w-0 items-center gap-2.5">
+        <div className="mt-1.5 flex min-w-0 items-center gap-2">
           <OverlappingLogos logos={campaign.logos} />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold text-foreground">
               {campaign.partnerLabel}
             </p>
-            <p className="mt-1 truncate text-xs text-muted-foreground">
+            <p className="truncate text-[11px] text-muted-foreground">
               {campaign.meta}
             </p>
           </div>
@@ -234,15 +334,15 @@ function CampaignRow({ campaign }: { campaign: Campaign }) {
         <StatusPill status={campaign.status} />
       </div>
 
-      <div className="flex min-w-0 items-center justify-start sm:-translate-x-[70px]">
+      <div className="flex min-w-0 items-center justify-start overflow-hidden sm:-translate-x-[70px]">
         <CampaignStatusData campaign={campaign} />
       </div>
 
-      <div className="flex items-center justify-start gap-5 sm:gap-6">
-        <div className="w-36 shrink-0 sm:-translate-x-[70px] sm:w-44">
-          <p className="text-sm text-muted-foreground">Performance</p>
-          <div className="mt-1.5 flex items-center gap-2.5">
-            <div className="h-2 flex-1 overflow-hidden rounded-full bg-black/10">
+      <div className="flex items-center justify-start gap-4 sm:gap-5">
+        <div className="w-32 shrink-0 sm:-translate-x-[70px] sm:w-40">
+          <p className="text-xs text-muted-foreground">Performance</p>
+          <div className="mt-1 flex items-center gap-2">
+            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-black/10">
               <div
                 className={cn(
                   "h-full rounded-full transition-all",
@@ -251,18 +351,13 @@ function CampaignRow({ campaign }: { campaign: Campaign }) {
                 style={{ width: `${(campaign.progressScore / 10) * 100}%` }}
               />
             </div>
-            <span className="shrink-0 text-xs font-medium tabular-nums text-muted-foreground">
+            <span className="shrink-0 text-[11px] font-medium tabular-nums text-muted-foreground">
               {campaign.progressScore}/10
             </span>
           </div>
         </div>
 
-        <span
-          className={cn(
-            "ml-auto inline-flex shrink-0 items-center gap-1 text-sm font-semibold transition group-hover:underline",
-            isReady ? "text-secondary" : "text-primary",
-          )}
-        >
+        <span className="ml-auto inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-[#111827] transition group-hover:underline">
           {ctaLabel}
           <ArrowRight size={14} className="opacity-70" />
         </span>
@@ -275,11 +370,11 @@ function StatusPill({ status }: { status: CampaignStatus }) {
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap",
+        "inline-flex shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap",
         status === "live" && "bg-primary text-primary-foreground",
         status === "ready-to-launch" &&
           "bg-secondary text-secondary-foreground",
-        status === "setting-up" && "bg-[#1f2937] text-white",
+        status === "setting-up" && "bg-[#111827] text-white",
         status === "completed" && "bg-black/10 text-foreground",
       )}
     >
@@ -294,7 +389,7 @@ function CampaignStatusData({ campaign }: { campaign: Campaign }) {
       <div className="flex min-w-0 items-stretch">
         <DataStat label="Audience reached:" value={campaign.audienceReached!} />
         <div
-          className="mx-5 w-px shrink-0 self-stretch bg-black/10"
+          className="mx-3 w-px shrink-0 self-stretch bg-black/10 sm:mx-4"
           aria-hidden
         />
         <DataStat label="Engagement:" value={campaign.engagement!} />
@@ -307,21 +402,21 @@ function CampaignStatusData({ campaign }: { campaign: Campaign }) {
       <DataStat
         label="Launch date:"
         value={campaign.launchDate!}
-        valueClassName="text-[1.275rem]"
+        valueClassName="text-lg"
       />
     );
   }
 
   if (campaign.status === "setting-up" && campaign.setupPercent != null) {
     return (
-      <div className="w-full min-w-0 max-w-[13rem]">
-        <p className="text-sm text-muted-foreground">
+      <div className="w-full min-w-0 max-w-[12rem]">
+        <p className="text-xs text-muted-foreground">
           Workspace setup:{" "}
           <span className="font-semibold tabular-nums text-foreground">
             {campaign.setupPercent}%
           </span>
         </p>
-        <div className="mt-2 h-2 overflow-hidden rounded-full bg-black/10">
+        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-black/10">
           <div
             className="h-full rounded-full bg-primary transition-all"
             style={{ width: `${campaign.setupPercent}%` }}
@@ -345,10 +440,10 @@ function DataStat({
 }) {
   return (
     <div className="min-w-0">
-      <p className="text-sm text-muted-foreground">{label}</p>
+      <p className="text-xs text-muted-foreground">{label}</p>
       <p
         className={cn(
-          "mt-0.5 text-2xl font-bold tracking-tight tabular-nums text-[#111827]",
+          "mt-0.5 text-lg font-bold tracking-tight tabular-nums text-[#111827]",
           valueClassName,
         )}
       >
@@ -358,19 +453,15 @@ function DataStat({
   );
 }
 
-function OverlappingLogos({
-  logos,
-}: {
-  logos: PartnerLogo[];
-}) {
+function OverlappingLogos({ logos }: { logos: PartnerLogo[] }) {
   return (
     <div className="flex shrink-0 items-center">
       {logos.map((logo, index) => (
         <div
           key={`${logo.name}-${index}`}
           className={cn(
-            "flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border-2 border-[#eceff3] bg-primary/15 text-xs font-bold text-primary",
-            index > 0 && "-ml-2.5",
+            "flex h-8 w-8 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-primary/15 text-[10px] font-bold text-primary",
+            index > 0 && "-ml-2",
           )}
           style={{ zIndex: logos.length - index }}
         >

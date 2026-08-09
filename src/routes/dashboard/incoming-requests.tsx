@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { UserAccountMenu } from "@/components/dashboard/UserAccountMenu";
 import type { AuthUser } from "@/lib/auth";
 import { downloadOpportunityPdf } from "@/lib/opportunityPdf";
 import { cn } from "@/lib/utils";
@@ -111,7 +112,129 @@ const PLACEHOLDER_REQUESTS: IncomingRequest[] = [
     ],
     why: DEFAULT_WHY,
   },
+  {
+    id: "req-4",
+    category: "Wellness",
+    match: 82,
+    type: "Partner bundle",
+    description: "Recovery + skincare overlap",
+    date: "15/07/2026",
+    initial: "W",
+    status: "new",
+    audienceFit: 84,
+    productFit: 80,
+    businessScaleFit: 78,
+    digitalPresenceFit: 81,
+    marketPresence: "Germany · Austria · Switzerland",
+    audienceProfile: "Mixed · 28–45",
+    campaigns: ["Partner bundle", "Co-marketing"],
+    scales: ["2 brands"],
+    channels: ["Email", "Social media", "Post-purchase"],
+    why: DEFAULT_WHY,
+  },
+  {
+    id: "req-5",
+    category: "Jewellery",
+    match: 76,
+    type: "Partner audience exchange",
+    description: "Premium gifting audience",
+    date: "12/07/2026",
+    initial: "J",
+    status: "reviewed",
+    audienceFit: 79,
+    productFit: 74,
+    businessScaleFit: 72,
+    digitalPresenceFit: 70,
+    marketPresence: "UK · France",
+    audienceProfile: "Female · 25–45",
+    campaigns: ["Partner audience exchange"],
+    scales: ["2 brands", "3 brands"],
+    channels: ["Email", "Website & online store", "Paid advertising"],
+    why: DEFAULT_WHY,
+  },
+  {
+    id: "req-6",
+    category: "Home & living",
+    match: 58,
+    type: "Commerce bundle",
+    description: "Interior design adjacent",
+    date: "10/07/2026",
+    initial: "H",
+    status: "declined",
+    audienceFit: 55,
+    productFit: 60,
+    businessScaleFit: 52,
+    digitalPresenceFit: 48,
+    marketPresence: "Netherlands · Belgium · Germany",
+    audienceProfile: "Mixed · 30–55",
+    campaigns: ["Commerce bundle"],
+    scales: ["2 brands"],
+    channels: ["Website & online store", "Social media"],
+    why: "Category adjacency is interesting, but audience and digital presence alignment sit below our current bar.",
+  },
+  {
+    id: "req-7",
+    category: "Accessories",
+    match: 88,
+    type: "Co-marketing",
+    description: "Fashion-forward EU shoppers",
+    date: "08/07/2026",
+    initial: "A",
+    status: "new",
+    audienceFit: 90,
+    productFit: 85,
+    businessScaleFit: 84,
+    digitalPresenceFit: 86,
+    marketPresence: "France · Italy · Spain",
+    audienceProfile: "Female · 20–35",
+    campaigns: ["Co-marketing", "Partner rewards"],
+    scales: ["2 brands"],
+    channels: ["Social media", "Email", "Packaging, flyers & QR codes"],
+    why: DEFAULT_WHY,
+  },
+  {
+    id: "req-8",
+    category: "Books & lifestyle",
+    match: 71,
+    type: "Partner rewards",
+    description: "Mindful living community",
+    date: "05/07/2026",
+    initial: "B",
+    status: "reviewed",
+    audienceFit: 73,
+    productFit: 70,
+    businessScaleFit: 68,
+    digitalPresenceFit: 66,
+    marketPresence: "UK · Netherlands",
+    audienceProfile: "Mixed · 28–50",
+    campaigns: ["Partner rewards", "Customer reactivation"],
+    scales: ["2 brands", "3 brands"],
+    channels: ["Email", "Loyalty & customer accounts"],
+    why: DEFAULT_WHY,
+  },
+  {
+    id: "req-9",
+    category: "Pet care",
+    match: 39,
+    type: "Partner bundle",
+    description: "Limited brand overlap",
+    date: "02/07/2026",
+    initial: "P",
+    status: "declined",
+    audienceFit: 35,
+    productFit: 42,
+    businessScaleFit: 38,
+    digitalPresenceFit: 40,
+    marketPresence: "United States",
+    audienceProfile: "Mixed · 25–45",
+    campaigns: ["Partner bundle"],
+    scales: ["2 brands"],
+    channels: ["Email", "Social media"],
+    why: "Audience and category fit are too weak to pursue right now.",
+  },
 ];
+
+const REQUESTS_PER_PAGE = 5;
 
 type StatusFilter = "all" | RequestStatus;
 
@@ -132,19 +255,31 @@ function matchPercentClass(value: number) {
   return value > 85 ? "text-primary" : "text-secondary";
 }
 
-function initialsFromName(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "?";
-  if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase();
-  return `${parts[0]![0] ?? ""}${parts[1]![0] ?? ""}`.toUpperCase();
-}
-
 function IncomingRequestsPage() {
   const { id } = Route.useSearch();
   const navigate = useNavigate({ from: "/dashboard/incoming-requests" });
   const { user } = Route.useRouteContext() as { user: AuthUser };
-  const initials = initialsFromName(user.fullName);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [page, setPage] = useState(1);
+
+  const requests =
+    statusFilter === "all"
+      ? PLACEHOLDER_REQUESTS
+      : PLACEHOLDER_REQUESTS.filter((r) => r.status === statusFilter);
+
+  const newCount = PLACEHOLDER_REQUESTS.filter((r) => r.status === "new").length;
+  const totalPages = Math.max(
+    1,
+    Math.ceil(requests.length / REQUESTS_PER_PAGE),
+  );
+  const currentPage = Math.min(page, totalPages);
+  const pageStart = (currentPage - 1) * REQUESTS_PER_PAGE;
+  const pageItems = requests.slice(pageStart, pageStart + REQUESTS_PER_PAGE);
+  const fillPage = pageItems.length >= REQUESTS_PER_PAGE;
+
+  useEffect(() => {
+    if (page > totalPages) setPage(totalPages);
+  }, [page, totalPages]);
 
   if (id) {
     const request = PLACEHOLDER_REQUESTS.find((item) => item.id === id);
@@ -178,15 +313,8 @@ function IncomingRequestsPage() {
     );
   }
 
-  const requests =
-    statusFilter === "all"
-      ? PLACEHOLDER_REQUESTS
-      : PLACEHOLDER_REQUESTS.filter((r) => r.status === statusFilter);
-
-  const newCount = PLACEHOLDER_REQUESTS.filter((r) => r.status === "new").length;
-
   return (
-    <div className="flex min-h-0 w-full flex-1 flex-col gap-5 pb-4">
+    <div className="flex min-h-0 w-full flex-1 flex-col gap-3 overflow-hidden pb-3">
       <header className="flex shrink-0 items-start justify-between gap-4">
         <div className="min-w-0">
           <h1 className="truncate text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
@@ -200,16 +328,15 @@ function IncomingRequestsPage() {
         <div className="flex shrink-0 items-center gap-3">
           <Link
             to="/dashboard/find-a-partner"
-            className="rounded-full bg-secondary px-5 py-2.5 text-sm font-semibold text-secondary-foreground transition hover:opacity-90"
+            className="rounded-full bg-secondary px-5 py-2 text-sm font-semibold text-secondary-foreground transition hover:opacity-90"
           >
             Find a partner
           </Link>
-          <div
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/15 text-sm font-bold text-primary"
-            aria-hidden
-          >
-            {initials}
-          </div>
+          <UserAccountMenu
+            name={user.fullName}
+            avatarUrl={user.avatarUrl}
+            avatarClassName="h-10 w-10 text-sm"
+          />
         </div>
       </header>
 
@@ -233,9 +360,12 @@ function IncomingRequestsPage() {
                 type="button"
                 role="tab"
                 aria-selected={selected}
-                onClick={() => setStatusFilter(filter.id)}
+                onClick={() => {
+                  setStatusFilter(filter.id);
+                  setPage(1);
+                }}
                 className={cn(
-                  "-mb-px border-b-2 pb-2.5 text-sm font-semibold transition-colors",
+                  "-mb-px border-b-2 pb-2 text-sm font-semibold transition-colors",
                   selected
                     ? "border-primary text-foreground"
                     : "border-transparent text-muted-foreground hover:text-foreground",
@@ -256,26 +386,101 @@ function IncomingRequestsPage() {
         </div>
       </section>
 
-      <ul className="flex min-w-0 w-full flex-col divide-y divide-black/10 rounded-lg bg-white px-3">
+      <div className="relative flex min-h-0 w-full flex-1 flex-col overflow-hidden">
         {requests.length === 0 ? (
-          <li className="flex flex-1 flex-col items-center justify-center py-12 text-center">
-            <p className="text-sm text-muted-foreground">
-              No requests in this status.
-            </p>
-          </li>
-        ) : (
-          requests.map((request) => (
-            <li key={request.id}>
-              <RequestRow request={request} />
+          <ul className="flex min-h-0 w-full flex-1 flex-col rounded-lg bg-white">
+            <li className="flex flex-1 flex-col items-center justify-center py-12 text-center">
+              <p className="text-sm text-muted-foreground">
+                No requests in this status.
+              </p>
             </li>
-          ))
+          </ul>
+        ) : (
+          <>
+            <ul
+              className={cn(
+                "flex min-h-0 min-w-0 w-full flex-col divide-y divide-black/10 overflow-hidden rounded-lg bg-white",
+                fillPage ? "flex-1" : "shrink-0",
+              )}
+            >
+              {pageItems.map((request) => (
+                <li
+                  key={request.id}
+                  className={cn("flex flex-col", fillPage && "min-h-0 flex-1")}
+                >
+                  <RequestRow request={request} fillPage={fillPage} />
+                </li>
+              ))}
+            </ul>
+
+            {totalPages > 1 && (
+              <nav
+                className="mt-2.5 flex shrink-0 items-center justify-center gap-4"
+                aria-label="Request pages"
+              >
+                {currentPage > 1 ? (
+                  <button
+                    type="button"
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    className="inline-flex items-center gap-1 text-sm font-semibold text-foreground transition hover:opacity-70"
+                  >
+                    <ArrowLeft size={14} />
+                    Prev
+                  </button>
+                ) : (
+                  <span className="w-[3.25rem]" aria-hidden />
+                )}
+
+                <div className="flex items-center gap-3">
+                  {Array.from({ length: totalPages }, (_, index) => {
+                    const pageNumber = index + 1;
+                    const active = pageNumber === currentPage;
+                    return (
+                      <button
+                        key={pageNumber}
+                        type="button"
+                        onClick={() => setPage(pageNumber)}
+                        aria-label={`Page ${pageNumber}`}
+                        aria-current={active ? "page" : undefined}
+                        className={cn(
+                          "text-sm font-semibold tabular-nums transition hover:opacity-70",
+                          active ? "text-foreground" : "text-muted-foreground",
+                        )}
+                      >
+                        {pageNumber}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {currentPage < totalPages ? (
+                  <button
+                    type="button"
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    className="inline-flex items-center gap-1 text-sm font-semibold text-foreground transition hover:opacity-70"
+                  >
+                    Next
+                    <ArrowRight size={14} />
+                  </button>
+                ) : (
+                  <span className="w-[3.5rem]" aria-hidden />
+                )}
+              </nav>
+            )}
+          </>
         )}
-      </ul>
+      </div>
     </div>
   );
 }
 
-function RequestRow({ request }: { request: IncomingRequest }) {
+function RequestRow({
+  request,
+  fillPage,
+}: {
+  request: IncomingRequest;
+  fillPage: boolean;
+}) {
   const navigate = useNavigate({ from: "/dashboard/incoming-requests" });
   const strongMatch = request.match >= 70;
 
@@ -290,12 +495,15 @@ function RequestRow({ request }: { request: IncomingRequest }) {
     <button
       type="button"
       onClick={openRequest}
-      className="group flex w-full flex-col gap-4 px-3 py-4 text-left transition-colors hover:bg-[#eceff3]/55 sm:flex-row sm:items-center sm:gap-5 sm:px-4 lg:gap-6"
+      className={cn(
+        "group flex w-full flex-col gap-2 overflow-hidden px-[1.15rem] py-[1.15rem] text-left transition-colors hover:bg-black/[0.03] sm:flex-row sm:items-center sm:gap-4 sm:px-[1.4375rem] lg:gap-5",
+        fillPage && "min-h-0 flex-1 py-[0.71875rem]",
+      )}
     >
-      <div className="flex min-w-0 flex-[1.4] items-center gap-3">
+      <div className="flex min-w-0 flex-[1.4] items-center gap-2.5 overflow-hidden">
         <div
           className={cn(
-            "flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold",
+            "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold",
             strongMatch
               ? "bg-primary/15 text-primary"
               : "bg-black/5 text-muted-foreground",
@@ -305,10 +513,10 @@ function RequestRow({ request }: { request: IncomingRequest }) {
           {request.initial}
         </div>
         <div className="min-w-0">
-          <p className="truncate text-base font-bold tracking-tight text-foreground">
+          <p className="truncate text-sm font-bold tracking-tight text-foreground">
             [{request.category}]
           </p>
-          <p className="mt-0.5 truncate text-xs text-muted-foreground">
+          <p className="truncate text-[11px] text-muted-foreground">
             <span className="font-medium text-foreground/70">{request.type}</span>
             {" · "}
             {request.description}
@@ -321,23 +529,23 @@ function RequestRow({ request }: { request: IncomingRequest }) {
       </div>
 
       <div className="flex flex-1 flex-col items-start justify-center sm:-translate-x-24 sm:items-center lg:-translate-x-36">
-        <p className="text-sm text-muted-foreground">Match</p>
+        <p className="text-xs text-muted-foreground">Match</p>
         <p
           className={cn(
-            "mt-0.5 text-2xl font-bold tracking-tight tabular-nums",
+            "mt-0.5 text-lg font-bold tracking-tight tabular-nums",
             strongMatch ? "text-primary" : "text-secondary",
           )}
         >
           {request.match}%
         </p>
-        <p className="mt-0.5 text-xs text-muted-foreground">
+        <p className="mt-0.5 text-[11px] text-muted-foreground">
           Received {request.date}
         </p>
       </div>
 
-      <span className="inline-flex shrink-0 items-center gap-1 self-start text-base font-semibold text-primary transition group-hover:underline sm:-translate-x-14 sm:ml-auto sm:self-center lg:-translate-x-20">
+      <span className="inline-flex shrink-0 items-center gap-1 self-start text-sm font-semibold text-[#111827] transition group-hover:underline sm:-translate-x-14 sm:ml-auto sm:self-center lg:-translate-x-20">
         Review
-        <ArrowRight size={16} className="opacity-70" />
+        <ArrowRight size={14} className="opacity-70" />
       </span>
     </button>
   );
@@ -638,7 +846,7 @@ function StatusPill({ status }: { status: RequestStatus }) {
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap",
+        "inline-flex shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap",
         status === "new" && "bg-secondary text-secondary-foreground",
         status === "reviewed" && "bg-primary/15 text-primary",
         status === "declined" && "bg-black/10 text-foreground",

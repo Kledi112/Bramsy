@@ -22,7 +22,8 @@ export type ActivationChannelId =
   | "paid"
   | "post-purchase"
   | "loyalty"
-  | "packaging";
+  | "packaging"
+  | "other";
 
 export const CAMPAIGN_OPTIONS: {
   id: CampaignId;
@@ -147,6 +148,7 @@ export const ACTIVATION_CHANNEL_OPTIONS: {
   { id: "post-purchase", label: "Post-purchase" },
   { id: "loyalty", label: "Loyalty & customer accounts" },
   { id: "packaging", label: "Packaging, flyers & QR codes" },
+  { id: "other", label: "Other partner channels" },
 ];
 
 const S: FitLevel = "suggested";
@@ -166,6 +168,7 @@ const CAMPAIGN_CHANNEL_FIT: Record<
     "post-purchase": S,
     loyalty: D,
     packaging: S,
+    other: D,
   },
   "partner-bundle": {
     email: S,
@@ -175,6 +178,7 @@ const CAMPAIGN_CHANNEL_FIT: Record<
     "post-purchase": S,
     loyalty: D,
     packaging: S,
+    other: D,
   },
   "customer-reactivation": {
     email: S,
@@ -184,6 +188,7 @@ const CAMPAIGN_CHANNEL_FIT: Record<
     "post-purchase": S,
     loyalty: S,
     packaging: N,
+    other: D,
   },
   "partner-rewards": {
     email: S,
@@ -193,6 +198,7 @@ const CAMPAIGN_CHANNEL_FIT: Record<
     "post-purchase": D,
     loyalty: S,
     packaging: D,
+    other: D,
   },
   "growth-ecosystem": {
     email: S,
@@ -202,6 +208,7 @@ const CAMPAIGN_CHANNEL_FIT: Record<
     "post-purchase": N,
     loyalty: N,
     packaging: S,
+    other: D,
   },
 };
 
@@ -254,6 +261,7 @@ const CHANNEL_SCALE_FIT: Record<
   "post-purchase": { two: S, three: D, four: N, "five-to-eight": N },
   loyalty: { two: S, three: S, four: D, "five-to-eight": N },
   packaging: { two: S, three: S, four: D, "five-to-eight": S },
+  other: { two: D, three: D, four: D, "five-to-eight": D },
 };
 
 export function combineFit(a: FitLevel, b: FitLevel): FitLevel {

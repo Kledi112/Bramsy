@@ -5,6 +5,9 @@ node_modules
 dist
 dist-ssr
 
+# User uploads
+uploads
+
 # Env & secrets
 .env
 .env.*
@@ -36,3 +39,6 @@ lerna-debug.log*
 *.njsproj
 *.sln
 *.sw?
+
+# TanStack / Vite cache
+.tanstack

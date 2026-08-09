@@ -10,6 +10,7 @@ const LINK_COLUMNS = [
   ],
   [
     { to: "/about", label: "About us" },
+    { to: "/why-bramsy", label: "Why Bramsy" },
     { to: "/contact", label: "Contact us" },
   ],
   [

@@ -12,6 +12,7 @@ import {
   Package,
   QrCode,
 } from "lucide-react";
+import { UserAccountMenu } from "@/components/dashboard/UserAccountMenu";
 import type {
   Campaign,
   CampaignStatus,
@@ -68,7 +69,8 @@ type EditableCampaignConfig = {
 
 type CampaignWorkspaceProps = {
   campaign: Campaign;
-  userInitials: string;
+  userName: string;
+  userAvatarUrl?: string | null;
 };
 
 const SETUP_STEPS = [
@@ -123,11 +125,13 @@ const CHANNEL_PLACEMENTS: Record<ActivationChannelId, string[]> = {
     "QR code",
     "Other",
   ],
+  other: ["Partner event", "In-store activation", "Affiliate / referral", "Other"],
 };
 
 export function CampaignWorkspace({
   campaign,
-  userInitials,
+  userName,
+  userAvatarUrl = null,
 }: CampaignWorkspaceProps) {
   const [tab, setTab] = useState<TabId>("overview");
   const [config, setConfig] = useState<EditableCampaignConfig>(() =>
@@ -152,6 +156,15 @@ export function CampaignWorkspace({
   const showJourneyStepper =
     campaign.status === "setting-up" ||
     campaign.status === "ready-to-launch";
+  const visibleTabs = isCompleted
+    ? TABS.filter((item) => item.id !== "tools")
+    : TABS;
+
+  useEffect(() => {
+    if (isCompleted && tab === "tools") {
+      setTab("overview");
+    }
+  }, [isCompleted, tab]);
 
   const openPerformance = () => setTab("performance");
   const openSetup = () => setTab("setup");
@@ -172,7 +185,8 @@ export function CampaignWorkspace({
     <div className="flex min-h-0 w-full flex-1 flex-col gap-5 pb-6">
       <WorkspaceHeader
         campaign={displayCampaign}
-        userInitials={userInitials}
+        userName={userName}
+        userAvatarUrl={userAvatarUrl}
         onPrimaryAction={
           isLive || isCompleted
             ? openPerformance
@@ -191,7 +205,7 @@ export function CampaignWorkspace({
         role="tablist"
         aria-label="Workspace sections"
       >
-        {TABS.map((item) => {
+        {visibleTabs.map((item) => {
           const selected = tab === item.id;
           return (
             <button
@@ -236,7 +250,9 @@ export function CampaignWorkspace({
           onConfigChange={setConfig}
         />
       ) : null}
-      {tab === "tools" ? <ToolsTab campaign={displayCampaign} /> : null}
+      {tab === "tools" && !isCompleted ? (
+        <ToolsTab campaign={displayCampaign} />
+      ) : null}
       {tab === "performance" ? (
         <PerformanceTab
           campaign={displayCampaign}
@@ -250,11 +266,13 @@ export function CampaignWorkspace({
 
 function WorkspaceHeader({
   campaign,
-  userInitials,
+  userName,
+  userAvatarUrl,
   onPrimaryAction,
 }: {
   campaign: Campaign;
-  userInitials: string;
+  userName: string;
+  userAvatarUrl?: string | null;
   onPrimaryAction?: () => void;
 }) {
   const ws = campaign.workspace;
@@ -313,12 +331,11 @@ function WorkspaceHeader({
           >
             {campaign.logos.length > 2 ? "Message partners" : "Message partner"}
           </button>
-          <div
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/15 text-sm font-bold text-primary"
-            aria-hidden
-          >
-            {userInitials}
-          </div>
+          <UserAccountMenu
+            name={userName}
+            avatarUrl={userAvatarUrl}
+            avatarClassName="h-10 w-10 text-sm"
+          />
         </div>
       </header>
     </div>
@@ -400,6 +417,7 @@ function OverviewTab({
   onToggleTasks: () => void;
 }) {
   const ws = campaign.workspace;
+  const isCompleted = campaign.status === "completed";
   const isLiveLike =
     campaign.status === "live" || campaign.status === "completed";
   const yourOpen = ws.yourTasks.filter((t) => t.status !== "complete");
@@ -412,54 +430,82 @@ function OverviewTab({
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className={cn("px-4 py-3.5", wellTeal)}>
+      {isCompleted ? (
+        <div className={cn("px-5 py-4", wellTeal)}>
           <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-primary">
-            Your next step
-          </p>
-          <button
-            type="button"
-            onClick={
-              campaign.status === "setting-up" ? onOpenSetup : undefined
-            }
-            className="mt-1.5 inline-flex items-center gap-1 text-left text-sm font-semibold text-foreground hover:underline"
-          >
-            {ws.yourNextStep}
-            <ArrowRight size={14} className="opacity-70" />
-          </button>
-        </div>
-        <div className={cn("px-4 py-3.5", panel)}>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-            {multiBrand ? "Waiting for partners" : "Waiting for partner"}
+            Campaign completed
           </p>
           <p className="mt-1.5 text-sm font-semibold text-foreground">
-            {ws.waitingForPartner ??
-              (multiBrand
-                ? "Nothing blocked — partners are up to date."
-                : "Nothing blocked — partner is up to date.")}
+            {ws.yourNextStep}
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Review results below, then grow the partnership with another
+            campaign.
           </p>
         </div>
-      </div>
+      ) : (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className={cn("px-4 py-3.5", wellTeal)}>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-primary">
+              Your next step
+            </p>
+            <button
+              type="button"
+              onClick={
+                campaign.status === "setting-up" ? onOpenSetup : undefined
+              }
+              className="mt-1.5 inline-flex items-center gap-1 text-left text-sm font-semibold text-foreground hover:underline"
+            >
+              {ws.yourNextStep}
+              <ArrowRight size={14} className="opacity-70" />
+            </button>
+          </div>
+          <div className={cn("px-4 py-3.5", panel)}>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+              {multiBrand ? "Waiting for partners" : "Waiting for partner"}
+            </p>
+            <p className="mt-1.5 text-sm font-semibold text-foreground">
+              {ws.waitingForPartner ??
+                (multiBrand
+                  ? "Nothing blocked — partners are up to date."
+                  : "Nothing blocked — partner is up to date.")}
+            </p>
+          </div>
+        </div>
+      )}
 
       <PartnershipHealthCard campaign={campaign} />
 
       {isLiveLike ? (
         <div>
           <div className="mb-2 flex items-center justify-between gap-2">
-            <h2 className="text-lg font-bold tracking-tight">Performance</h2>
+            <h2 className="text-lg font-bold tracking-tight">
+              {isCompleted ? "Campaign results" : "Performance"}
+            </h2>
             <button
               type="button"
               onClick={onOpenPerformance}
               className="text-sm font-semibold text-primary hover:underline"
             >
-              View performance
+              {isCompleted ? "View full results" : "View performance"}
             </button>
           </div>
           <KpiStrip campaign={campaign} />
         </div>
       ) : null}
 
-      {isLiveLike ? <LiveActivations channels={config.channelLabels} /> : null}
+      {isCompleted && ws.partnershipInsights ? (
+        <PartnershipInsightsCard insights={ws.partnershipInsights} />
+      ) : null}
+
+      {isCompleted ? <CreateAnotherCampaignCard campaign={campaign} /> : null}
+
+      {isLiveLike ? (
+        <LiveActivations
+          channels={config.channelLabels}
+          title={isCompleted ? "Activations used" : "Live activations"}
+        />
+      ) : null}
 
       <section>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -578,10 +624,80 @@ function PartnershipHealthCard({ campaign }: { campaign: Campaign }) {
   );
 }
 
-function LiveActivations({ channels }: { channels: string[] }) {
+function PartnershipInsightsCard({
+  insights,
+}: {
+  insights: NonNullable<Campaign["workspace"]["partnershipInsights"]>;
+}) {
+  const rows = [
+    { label: "Best performing channel", value: insights.bestChannel },
+    { label: "Best performing asset", value: insights.bestAsset },
+    { label: "Best performing activation", value: insights.bestActivation },
+    { label: "Audience response", value: insights.audienceResponse },
+    { label: "Campaign health", value: insights.healthSummary },
+  ];
+
+  return (
+    <section className={cn("px-5 py-4 sm:px-6", panel)}>
+      <h2 className="text-lg font-bold tracking-tight">Partnership insights</h2>
+      <p className="mt-0.5 text-sm text-muted-foreground">
+        What worked in this campaign — use it to plan the next one.
+      </p>
+      <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+        {rows.map((row) => (
+          <div key={row.label} className="min-w-0">
+            <dt className="text-xs text-muted-foreground">{row.label}</dt>
+            <dd className="mt-0.5 text-sm font-semibold text-foreground">
+              {row.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+function CreateAnotherCampaignCard({ campaign }: { campaign: Campaign }) {
+  const partnerName =
+    campaign.logos[1]?.name ?? campaign.partnerLabel.split("×")[1]?.trim();
+
+  return (
+    <section className={cn("px-5 py-4 sm:px-6", wellTeal)}>
+      <h2 className="text-lg font-bold tracking-tight">
+        Create another campaign
+      </h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Continue the growth loop with this partnership or find a new one.
+      </p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <button
+          type="button"
+          className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-[#058a80]"
+        >
+          With {partnerName}
+          <ArrowRight size={14} className="ml-1.5 inline opacity-80" />
+        </button>
+        <Link
+          to="/dashboard/find-a-partner"
+          className="rounded-full border border-black/10 bg-white/50 px-5 py-2.5 text-sm font-semibold text-foreground transition hover:border-black/20"
+        >
+          Find another partner
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+function LiveActivations({
+  channels,
+  title = "Live activations",
+}: {
+  channels: string[];
+  title?: string;
+}) {
   return (
     <section>
-      <h2 className="mb-2 text-lg font-bold tracking-tight">Live activations</h2>
+      <h2 className="mb-2 text-lg font-bold tracking-tight">{title}</h2>
       <div className="flex flex-wrap gap-2">
         {channels.map((channel) => (
           <span
@@ -840,17 +956,21 @@ function SetupTab({
   onConfigChange: (next: EditableCampaignConfig) => void;
 }) {
   if (isLocked) {
+    const isCompleted = campaign.status === "completed";
     return (
       <section className={cn("px-5 py-6", wellTeal)}>
-        <h2 className="text-lg font-bold tracking-tight">Campaign is live</h2>
+        <h2 className="text-lg font-bold tracking-tight">
+          {isCompleted ? "Campaign is over" : "Campaign is live"}
+        </h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          Campaign type, partnership scale and activation structure are now
-          locked to preserve consistent measurement and partnership reporting.
+          {isCompleted
+            ? "This campaign has ended. Campaign type, partnership scale and activation structure stay locked for consistent measurement and reporting."
+            : "Campaign type, partnership scale and activation structure are now locked to preserve consistent measurement and partnership reporting."}
         </p>
         <p className="mt-3 text-sm text-muted-foreground">
-          You can still update creatives, replace assets, add tracking, or pause
-          an individual activation where practical. For a major strategic
-          change, create a new campaign.
+          {isCompleted
+            ? "Review results on Overview or Performance, then create another campaign with this partner or find a new one."
+            : "You can still update creatives, replace assets, add tracking, or pause an individual activation where practical. For a major strategic change, create a new campaign."}
         </p>
       </section>
     );
@@ -2040,7 +2160,7 @@ function PerformanceTab({
   );
 }
 
-const BRAND_SHARE_COLORS = ["#06a397", "#7bc9c1", "#ff6b35", "#1f2937"] as const;
+const BRAND_SHARE_COLORS = ["#06a397", "#7bc9c1", "#ff6b35", "#111827"] as const;
 
 function BrandShareComparison({ campaign }: { campaign: Campaign }) {
   const share = campaign.workspace.brandShare;
@@ -2301,7 +2421,7 @@ function StatusPill({ status }: { status: CampaignStatus }) {
         status === "live" && "bg-primary text-primary-foreground",
         status === "ready-to-launch" &&
           "bg-secondary text-secondary-foreground",
-        status === "setting-up" && "bg-[#1f2937] text-white",
+        status === "setting-up" && "bg-[#111827] text-white",
         status === "completed" && "bg-black/10 text-foreground",
       )}
     >
@@ -2497,6 +2617,9 @@ function channelIdFromLabel(label: string): ActivationChannelId | null {
     normalized.includes("qr")
   ) {
     return "packaging";
+  }
+  if (normalized.includes("other partner") || normalized === "other") {
+    return "other";
   }
   return null;
 }

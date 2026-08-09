@@ -43,6 +43,23 @@ export const signInSchema = z.object({
   password: safePassword,
 });
 
+export const changePasswordSchema = z
+  .object({
+    currentPassword: safePassword,
+    newPassword: safePassword,
+  })
+  .refine((value) => value.currentPassword !== value.newPassword, {
+    message: "New password must be different from your current password.",
+    path: ["newPassword"],
+  });
+
+export const avatarUploadSchema = z.object({
+  image: z
+    .string()
+    .min(1, "Choose an image to upload.")
+    .max(2_000_000, "Image is too large. Use a file under 1 MB."),
+});
+
 export function formatZodError(error: z.ZodError): string {
   return error.issues[0]?.message ?? "Invalid input.";
 }

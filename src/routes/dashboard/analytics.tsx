@@ -1,139 +1,263 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowDown, Download, Loader2 } from "lucide-react";
-import { ScrollProgressRail } from "@/components/dashboard/ScrollProgressRail";
+import { Download, Loader2, Lock } from "lucide-react";
+import { UserAccountMenu } from "@/components/dashboard/UserAccountMenu";
 import type { AuthUser } from "@/lib/auth";
 import { downloadAnalyticsPdf } from "@/lib/analyticsPdf";
-import { ACTIVATION_CHANNEL_OPTIONS } from "@/lib/partnershipMatrices";
+import { ACTIVATION_CHANNEL_OPTIONS, CAMPAIGN_OPTIONS } from "@/lib/partnershipMatrices";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/dashboard/analytics")({
   component: AnalyticsPage,
 });
 
-function initialsFromName(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "?";
-  if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase();
-  return `${parts[0]![0] ?? ""}${parts[1]![0] ?? ""}`.toUpperCase();
-}
-
 const panel = "rounded-2xl border border-black/10 bg-white";
 
-/** Reach series scaled 0–300 (K). Matches mockup upward trend. */
-const REACH_SERIES = [
-  42, 48, 55, 52, 68, 74, 80, 88, 95, 102, 110, 118, 125, 138, 148, 155, 168,
-  175, 188, 198, 210, 222, 235, 248, 255, 268, 275, 282,
-];
+/**
+ * Brand-profile verification only — never campaign-level.
+ * Flip to false to preview the locked commerce-metric state.
+ */
+const BRAND_VERIFIED = true;
 
-/** Engagement series — flatter orange dashed line under reach. */
-const ENGAGEMENT_SERIES = [
-  55, 58, 60, 62, 65, 68, 70, 72, 74, 76, 78, 80, 82, 84, 86, 88, 90, 92, 94,
-  96, 98, 100, 102, 105, 108, 110, 112, 115,
-];
+const VERIFIED_METRIC_HELPER =
+  "Available for Verified Bramsy Profiles with the required commerce integration.";
 
-/** Engagement by activation channel — labels match ACTIVATION_CHANNEL_OPTIONS */
-const CHANNEL_MIX_METRICS: Record<
-  (typeof ACTIVATION_CHANNEL_OPTIONS)[number]["id"],
-  { value: string; share: number; color: string }
+function formatK(n: number) {
+  if (n >= 1000) {
+    const k = n / 1000;
+    return `${k % 1 === 0 ? k.toFixed(0) : k.toFixed(1)}K`;
+  }
+  return String(n);
+}
+
+function formatMoney(n: number) {
+  if (n >= 1000) {
+    const k = n / 1000;
+    return `$${k % 1 === 0 ? k.toFixed(0) : k.toFixed(1)}K`;
+  }
+  return `$${n}`;
+}
+
+/**
+ * Single coherent January snapshot — every UI number derives from here.
+ * Funnel: Reach → Engaged → Clicks → Sales
+ * Campaigns: type counts sum = active campaigns = partnerships launched
+ */
+const REACH = 282_000;
+const ENGAGEMENT_RATE = 0.054; // 5.4% of reach
+const ENGAGED = Math.round(REACH * ENGAGEMENT_RATE); // 15,228
+const CLICKS = 12_600; // subset of engaged
+const NEW_AUDIENCE = 48_000; // subset of reach
+const SALES = 24_800;
+const CAMPAIGN_ROI = 3.2;
+const ENGAGED_DELTA = "+6%";
+
+/** Campaign counts by type — must sum to active campaigns. */
+const CAMPAIGN_TYPE_COUNTS: Record<
+  (typeof CAMPAIGN_OPTIONS)[number]["id"],
+  number
 > = {
-  email: { value: "4.3K", share: 28, color: "#06a397" },
-  website: { value: "3.4K", share: 22, color: "#ff6b35" },
-  social: { value: "2.8K", share: 18, color: "#5b8caf" },
-  paid: { value: "1.8K", share: 12, color: "#d4a84b" },
-  "post-purchase": { value: "1.2K", share: 8, color: "#5a9e6f" },
-  loyalty: { value: "1.1K", share: 7, color: "#c4785a" },
-  packaging: { value: "0.8K", share: 5, color: "#9ca3af" },
+  "audience-exchange": 2,
+  "partner-bundle": 1,
+  "customer-reactivation": 1,
+  "partner-rewards": 1,
+  "growth-ecosystem": 1,
 };
+
+const CAMPAIGN_TYPE_MIX = [...CAMPAIGN_OPTIONS]
+  .map((campaign) => ({
+    id: campaign.id,
+    label: campaign.title,
+    count: CAMPAIGN_TYPE_COUNTS[campaign.id],
+  }))
+  .sort((a, b) => b.count - a.count);
+
+const ACTIVE_CAMPAIGNS = CAMPAIGN_TYPE_MIX.reduce(
+  (sum, item) => sum + item.count,
+  0,
+);
+
+/** Channel shares sum to 100%; values allocate ENGAGED so the mix totals match. */
+const CHANNEL_SHARES = {
+  email: 24,
+  website: 19,
+  social: 16,
+  paid: 11,
+  "post-purchase": 9,
+  loyalty: 8,
+  packaging: 7,
+  other: 6,
+} as const satisfies Record<
+  (typeof ACTIVATION_CHANNEL_OPTIONS)[number]["id"],
+  number
+>;
+
+const CHANNEL_COLORS: Record<
+  (typeof ACTIVATION_CHANNEL_OPTIONS)[number]["id"],
+  string
+> = {
+  email: "#06a397",
+  website: "#ff6b35",
+  social: "#5b8caf",
+  paid: "#d4a84b",
+  "post-purchase": "#5a9e6f",
+  loyalty: "#c4785a",
+  packaging: "#9ca3af",
+  other: "#7c6b9c",
+};
+
+const CHANNEL_MIX_METRICS = Object.fromEntries(
+  ACTIVATION_CHANNEL_OPTIONS.map((channel) => {
+    const share = CHANNEL_SHARES[channel.id];
+    const absolute = Math.round((ENGAGED * share) / 100);
+    return [
+      channel.id,
+      {
+        value: formatK(absolute),
+        share,
+        color: CHANNEL_COLORS[channel.id],
+        absolute,
+      },
+    ];
+  }),
+) as Record<
+  (typeof ACTIVATION_CHANNEL_OPTIONS)[number]["id"],
+  { value: string; share: number; color: string; absolute: number }
+>;
+
+/** Fix rounding so channel absolutes sum exactly to ENGAGED. */
+{
+  const ids = ACTIVATION_CHANNEL_OPTIONS.map((c) => c.id);
+  const sum = ids.reduce((s, id) => s + CHANNEL_MIX_METRICS[id].absolute, 0);
+  const drift = ENGAGED - sum;
+  if (drift !== 0) {
+    const last = ids[ids.length - 1]!;
+    CHANNEL_MIX_METRICS[last].absolute += drift;
+    CHANNEL_MIX_METRICS[last].value = formatK(CHANNEL_MIX_METRICS[last].absolute);
+  }
+}
 
 const TRAFFIC_MIX = ACTIVATION_CHANNEL_OPTIONS.map((channel) => ({
   label: channel.label,
   ...CHANNEL_MIX_METRICS[channel.id],
 }));
 
-const KPI_METRICS = [
-  { label: "Total reach", value: "282K" },
-  { label: "Engagement rate", value: "5.4%" },
-  { label: "Live campaigns", value: "6" },
-  { label: "Avg. match rate", value: "74%" },
-  { label: "Active partners", value: "9" },
-  { label: "Audience reached", value: "282K" },
-  { label: "New intros", value: "24" },
-  { label: "Accepted intros", value: "11" },
-  { label: "Avg. engagement time", value: "00:00:42" },
-  { label: "Profile views", value: "1.8K" },
-  { label: "Conversions", value: "931" },
-  { label: "Campaign ROI", value: "3.2x" },
+const REACH_LABEL = formatK(REACH);
+const ENGAGED_LABEL = formatK(ENGAGED);
+const SALES_LABEL = formatMoney(SALES);
+const ENGAGEMENT_RATE_LABEL = `${(ENGAGEMENT_RATE * 100).toFixed(1)}%`;
+const CLICKS_LABEL = formatK(CLICKS);
+const NEW_AUDIENCE_LABEL = formatK(NEW_AUDIENCE);
+const ROI_LABEL = `${CAMPAIGN_ROI}x`;
+
+type PerformanceKpi = {
+  label: string;
+  value: string;
+  /** Advanced commerce metrics for Verified Bramsy Profiles only. */
+  verifiedOnly?: boolean;
+};
+
+/** Reach stays in the chart only — not repeated as a KPI card. */
+const PERFORMANCE_KPIS: PerformanceKpi[] = [
+  { label: "Engagement rate", value: ENGAGEMENT_RATE_LABEL },
+  { label: "Clicks / visits", value: CLICKS_LABEL },
+  { label: "New audience reached", value: NEW_AUDIENCE_LABEL },
+  { label: "Sales", value: SALES_LABEL, verifiedOnly: true },
+  { label: "Campaign ROI", value: ROI_LABEL, verifiedOnly: true },
+  { label: "Active campaigns", value: String(ACTIVE_CAMPAIGNS) },
+];
+
+/** Matching activity — launched equals active campaigns. */
+const PARTNERSHIP_PIPELINE = [
+  { label: "Partnership opportunities", value: "36" },
+  { label: "Introductions sent", value: "24" },
+  { label: "Introductions accepted", value: "11" },
+  { label: "Partnerships launched", value: String(ACTIVE_CAMPAIGNS) },
+  { label: "Average match score", value: "74%" },
 ] as const;
 
-const CAMPAIGN_ROWS = [
-  {
-    campaign: "Summer Glow",
-    partner: "Natural Lab",
-    status: "live" as const,
-    reach: "94K",
-    engagement: "5.7%",
-  },
-  {
-    campaign: "Wellness January",
-    partner: "Viva Collective",
-    status: "live" as const,
-    reach: "71K",
-    engagement: "5.2%",
-  },
-  {
-    campaign: "Orbit Essentials",
-    partner: "Orbit Goods",
-    status: "completed" as const,
-    reach: "58K",
-    engagement: "4.6%",
-  },
-] as const;
+/** Reach series scaled 0–300 (K). Last point = REACH / 1000. */
+const REACH_SERIES = [
+  42, 48, 55, 52, 68, 74, 80, 88, 95, 102, 110, 118, 125, 138, 148, 155, 168,
+  175, 188, 198, 210, 222, 235, 248, 255, 268, 275, REACH / 1000,
+];
+
+/**
+ * Engagement index on the same chart axis (visual trend only).
+ * Absolute engaged volume is ENGAGED / ENGAGED_LABEL, not this series.
+ */
+const ENGAGEMENT_SERIES = [
+  55, 58, 60, 62, 65, 68, 70, 72, 74, 76, 78, 80, 82, 84, 86, 88, 90, 92, 94,
+  96, 98, 100, 102, 105, 108, 110, 112, 115,
+];
 
 const X_LABELS = ["Jan 1", "Jan 7", "Jan 14", "Jan 21", "Jan 28"] as const;
 const Y_LABELS = ["300K", "250K", "200K", "150K", "100K", "50K", "0"] as const;
 
-async function exportAnalyticsReport() {
+async function exportAnalyticsReport(verified: boolean) {
   await downloadAnalyticsPdf({
     period: "January 2026",
-    reachTotal: "282K",
-    engagedTotal: "15.4K",
-    engagedDelta: "+6%",
+    dateRange: "Jan 1 – Jan 28",
+    reachTotal: REACH_LABEL,
+    engagedTotal: ENGAGED_LABEL,
+    engagedDelta: ENGAGED_DELTA,
     reachSeries: [...REACH_SERIES],
     engagementSeries: [...ENGAGEMENT_SERIES],
     xLabels: [...X_LABELS],
     yLabels: [...Y_LABELS],
-    trafficMix: TRAFFIC_MIX.map((item) => ({ ...item })),
-    kpis: KPI_METRICS.map((item) => ({ ...item })),
-    campaigns: CAMPAIGN_ROWS.map((item) => ({ ...item })),
+    trafficMix: TRAFFIC_MIX.map((item) => ({
+      label: item.label,
+      value: item.value,
+      share: item.share,
+      color: item.color,
+    })),
+    kpis: PERFORMANCE_KPIS.map((item) => ({
+      label: item.verifiedOnly ? `${item.label}*` : item.label,
+      value: item.verifiedOnly && !verified ? "—" : item.value,
+    })),
+    partnershipPipeline: PARTNERSHIP_PIPELINE.map((item) => ({
+      label: item.label,
+      value: item.value,
+    })),
+    campaignTypes: CAMPAIGN_TYPE_MIX.map((item) => ({
+      label: item.label,
+      count: item.count,
+    })),
+    activeCampaigns: ACTIVE_CAMPAIGNS,
+    verified,
   });
 }
 
 function AnalyticsPage() {
   const { user } = Route.useRouteContext() as { user: AuthUser };
-  const initials = initialsFromName(user.fullName);
   const [exporting, setExporting] = useState(false);
-  const contentRef = useRef<HTMLDivElement>(null);
+  const verified = BRAND_VERIFIED;
 
   const handleExport = async () => {
     if (exporting) return;
     setExporting(true);
     try {
-      await exportAnalyticsReport();
+      await exportAnalyticsReport(verified);
     } finally {
       setExporting(false);
     }
   };
 
   return (
-    <div className="relative w-full sm:pr-4 lg:pr-5">
-      <div ref={contentRef} className="flex w-full flex-col gap-4 pb-8">
-      <header className="flex shrink-0 items-start justify-between gap-4">
+    <div className="relative flex h-full min-h-0 w-full flex-1 flex-col gap-2.5 overflow-y-auto sm:pr-4 lg:pr-5">
+      <header className="flex shrink-0 items-center justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="truncate text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Analytics
-          </h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <h1 className="truncate text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+              Analytics
+            </h1>
+            {verified ? (
+              <span title="Verified by Bramsy" className="inline-flex">
+                <VerifiedBadge className="size-6 opacity-70" />
+              </span>
+            ) : null}
+          </div>
+          <p className="text-xs text-muted-foreground sm:text-sm">
             Partnership performance · January 2026
           </p>
         </div>
@@ -143,127 +267,216 @@ function AnalyticsPage() {
             type="button"
             onClick={() => void handleExport()}
             disabled={exporting}
-            className="inline-flex items-center gap-2 rounded-full bg-secondary px-5 py-2.5 text-sm font-semibold text-secondary-foreground transition hover:opacity-90 disabled:cursor-wait disabled:opacity-70"
+            className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#111827] px-[1.0625rem] py-[0.53125rem] text-[0.74375rem] font-semibold text-white transition hover:opacity-90 disabled:cursor-wait disabled:opacity-70"
           >
             {exporting ? (
-              <Loader2 size={16} strokeWidth={2} className="animate-spin" aria-hidden />
+              <Loader2 size={14} strokeWidth={2} className="animate-spin" aria-hidden />
             ) : (
-              <Download size={16} strokeWidth={2} aria-hidden />
+              <Download size={14} strokeWidth={2} aria-hidden />
             )}
             {exporting ? "Exporting…" : "Export report"}
           </button>
-          <div
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/15 text-sm font-bold text-primary"
-            aria-label={user.fullName}
-          >
-            {initials}
-          </div>
+          <UserAccountMenu
+            name={user.fullName}
+            avatarUrl={user.avatarUrl}
+            avatarClassName="h-9 w-9 text-sm"
+          />
         </div>
       </header>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <section className={cn(panel, "p-5")}>
-          <div className="mb-3 flex items-baseline justify-between gap-3">
+      <div className="grid min-h-0 flex-1 gap-2.5 lg:grid-cols-2">
+        <section className={cn(panel, "flex min-h-0 flex-col p-3.5")}>
+          <div className="mb-1.5 flex shrink-0 items-baseline justify-between gap-3">
             <h2 className="text-sm font-medium text-muted-foreground">Reach</h2>
-            <p className="text-2xl font-bold tabular-nums tracking-tight text-foreground">
-              282K
-            </p>
+            <div className="flex flex-wrap items-baseline justify-end gap-x-2 gap-y-0.5">
+              <p className="text-2xl font-bold tabular-nums tracking-tight text-foreground">
+                {REACH_LABEL}
+              </p>
+              <p className="text-sm text-muted-foreground">
+                <span className="font-semibold tabular-nums text-secondary">
+                  {ENGAGED_LABEL}
+                </span>{" "}
+                engaged
+              </p>
+            </div>
           </div>
-          <ReachChart />
+          <div className="min-h-0 flex-1">
+            <ReachChart />
+          </div>
         </section>
 
-        <section className={cn(panel, "flex flex-col p-5")}>
+        <section className={cn(panel, "flex min-h-0 flex-col overflow-hidden p-3.5")}>
           <TrafficMixChart />
         </section>
       </div>
 
-      <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-        {KPI_METRICS.map((metric) => (
-          <div
-            key={metric.label}
-            className="rounded-xl border border-black/10 bg-white px-3.5 py-4"
-          >
-            <p className="text-[11px] leading-snug text-muted-foreground">
-              {metric.label}
-            </p>
-            <p className="mt-2 text-xl font-bold tabular-nums tracking-tight text-foreground sm:text-2xl">
-              {metric.value}
-            </p>
-          </div>
-        ))}
-      </section>
-
-      <section className={cn(panel, "overflow-hidden")}>
-        <div className="border-b border-black/10 px-5 py-4">
-          <h2 className="text-sm font-semibold text-foreground">
-            Campaign performance
-          </h2>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[40rem] text-left text-sm">
-            <thead>
-              <tr className="border-b border-black/10 text-xs font-semibold text-muted-foreground">
-                <th className="px-5 py-3 font-semibold">Campaign</th>
-                <th className="px-5 py-3 font-semibold">Partner</th>
-                <th className="px-5 py-3 font-semibold">Status</th>
-                <th className="px-5 py-3 font-semibold">
-                  <span className="inline-flex items-center gap-1">
-                    Reach
-                    <ArrowDown size={12} strokeWidth={2.5} aria-hidden />
-                  </span>
-                </th>
-                <th className="px-5 py-3 font-semibold">Engagement</th>
-                <th className="px-5 py-3 font-semibold">
-                  <span className="sr-only">Actions</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {CAMPAIGN_ROWS.map((row) => (
-                <tr
-                  key={row.campaign}
-                  className="border-b border-black/5 last:border-b-0"
+      <div className="grid shrink-0 gap-2.5 lg:grid-cols-[1fr_0.85fr]">
+        <div className="flex min-w-0 flex-col gap-2.5">
+          <section className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {PERFORMANCE_KPIS.map((metric) => {
+              const locked = Boolean(metric.verifiedOnly && !verified);
+              return (
+                <div
+                  key={metric.label}
+                  title={locked ? VERIFIED_METRIC_HELPER : undefined}
+                  aria-label={
+                    locked
+                      ? `${metric.label}: unavailable. ${VERIFIED_METRIC_HELPER}`
+                      : `${metric.label}: ${metric.value}`
+                  }
+                  className={cn(
+                    "flex flex-col items-center justify-center rounded-xl border border-black/10 bg-white px-3 py-2.5 text-center",
+                    locked && "cursor-help bg-black/[0.015]",
+                  )}
                 >
-                  <td className="px-5 py-3.5 font-semibold text-foreground">
-                    {row.campaign}
-                  </td>
-                  <td className="px-5 py-3.5 text-muted-foreground">
-                    {row.partner}
-                  </td>
-                  <td className="px-5 py-3.5">
-                    <span
-                      className={cn(
-                        "inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold",
-                        row.status === "live"
-                          ? "bg-primary/15 text-primary"
-                          : "bg-black/8 text-muted-foreground",
-                      )}
-                    >
-                      {row.status === "live" ? "Live" : "Completed"}
-                    </span>
-                  </td>
-                  <td className="px-5 py-3.5 tabular-nums font-medium text-foreground">
-                    {row.reach}
-                  </td>
-                  <td className="px-5 py-3.5 tabular-nums text-foreground">
-                    {row.engagement}
-                  </td>
-                  <td className="px-5 py-3.5 text-right">
-                    <button
-                      type="button"
-                      className="font-semibold text-primary transition hover:underline"
-                    >
-                      View →
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  <p className="text-[11px] leading-snug text-muted-foreground">
+                    {metric.label}
+                    {metric.verifiedOnly ? (
+                      <span className="text-muted-foreground/80">*</span>
+                    ) : null}
+                  </p>
+                  <p
+                    className={cn(
+                      "mt-1 inline-flex items-center gap-1 text-xl font-bold tabular-nums tracking-tight",
+                      locked ? "text-muted-foreground/70" : "text-foreground",
+                    )}
+                  >
+                    {locked ? (
+                      <>
+                        <Lock
+                          size={12}
+                          strokeWidth={2}
+                          className="opacity-50"
+                          aria-hidden
+                        />
+                        <span>—</span>
+                      </>
+                    ) : (
+                      metric.value
+                    )}
+                  </p>
+                </div>
+              );
+            })}
+          </section>
+
+          <p className="text-[11px] leading-snug text-muted-foreground">
+            {verified ? (
+              <>
+                <span aria-hidden>*</span> Verified commerce metrics
+              </>
+            ) : (
+              <>
+                <span aria-hidden>*</span> Available for{" "}
+                <VerifiedBadge className="mx-0.5 inline size-3 align-[-0.15em] opacity-70" />{" "}
+                Verified Bramsy Profiles with the required commerce integration.
+              </>
+            )}
+          </p>
+
+          <PartnershipPipeline />
         </div>
-      </section>
+
+        <aside className={cn(panel, "flex flex-col p-3.5")}>
+          <CampaignTypeMix />
+        </aside>
       </div>
-      <ScrollProgressRail trackRef={contentRef} />
+    </div>
+  );
+}
+
+function VerifiedBadge({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={cn("size-3.5 shrink-0 text-primary", className)}
+      aria-label="Verified by Bramsy"
+      role="img"
+    >
+      <path
+        fill="currentColor"
+        d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"
+      />
+      <path
+        d="m9 12 2 2 4-4"
+        fill="none"
+        stroke="white"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function PartnershipPipeline() {
+  return (
+    <section className={cn(panel, "px-3.5 py-3")}>
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-sm font-medium text-muted-foreground">
+          Partnership pipeline
+        </h2>
+        <p className="text-[10px] text-muted-foreground">Matching activity</p>
+      </div>
+      <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-5">
+        {PARTNERSHIP_PIPELINE.map((item) => (
+          <li key={item.label} className="min-w-0 text-center sm:text-left">
+            <p className="truncate text-[10px] leading-snug text-muted-foreground">
+              {item.label}
+            </p>
+            <p className="mt-0.5 text-sm font-bold tabular-nums tracking-tight text-foreground">
+              {item.value}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function CampaignTypeMix() {
+  return (
+    <div className="flex h-full flex-col gap-2">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-sm font-medium text-muted-foreground">
+          Campaign types
+        </h2>
+        <p className="text-xs text-muted-foreground">Jan 1 – Jan 28</p>
+      </div>
+
+      <div className="flex flex-wrap items-baseline gap-2">
+        <p className="text-2xl font-bold tabular-nums tracking-tight text-foreground">
+          {ACTIVE_CAMPAIGNS}
+        </p>
+        <p className="text-xs text-muted-foreground">campaigns this month</p>
+      </div>
+
+      <ul className="flex flex-1 flex-col justify-center gap-1.5">
+        {CAMPAIGN_TYPE_MIX.map((item) => {
+          const share =
+            ACTIVE_CAMPAIGNS > 0
+              ? (item.count / ACTIVE_CAMPAIGNS) * 100
+              : 0;
+          return (
+            <li key={item.id} className="space-y-1">
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="min-w-0 truncate text-xs text-muted-foreground sm:text-sm">
+                  {item.label}
+                </span>
+                <span className="shrink-0 text-sm font-bold tabular-nums text-foreground">
+                  {item.count}
+                </span>
+              </div>
+              <div className="h-1 overflow-hidden rounded-full bg-black/5">
+                <div
+                  className="h-full rounded-full bg-primary"
+                  style={{ width: `${share}%` }}
+                />
+              </div>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
@@ -307,10 +520,11 @@ function ReachChart() {
   );
 
   return (
-    <div>
+    <div className="flex h-full min-h-0 flex-col">
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        className="h-52 w-full"
+        className="min-h-0 w-full flex-1"
+        preserveAspectRatio="xMidYMid meet"
         role="img"
         aria-label="Reach and engagement from January 1 to January 28"
       >
@@ -376,7 +590,7 @@ function ReachChart() {
         })}
       </svg>
 
-      <div className="mt-1 flex items-center justify-center gap-5 text-xs text-muted-foreground">
+      <div className="mt-0.5 flex shrink-0 items-center justify-center gap-5 text-xs text-muted-foreground">
         <span className="inline-flex items-center gap-1.5">
           <span className="h-0.5 w-4 rounded bg-primary" aria-hidden />
           Reach
@@ -397,27 +611,28 @@ function TrafficMixChart() {
   const [hovered, setHovered] = useState<string | null>(null);
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-start justify-between gap-3">
+    <div className="flex h-full min-h-0 flex-col items-stretch justify-center gap-2.5">
+      <div className="flex shrink-0 items-baseline justify-between gap-3">
         <h2 className="text-sm font-medium text-muted-foreground">
-          Traffic mix
+          Activation performance
         </h2>
         <p className="text-xs text-muted-foreground">Jan 1 – Jan 28</p>
       </div>
 
-      <div className="flex flex-wrap items-baseline gap-2">
-        <p className="text-3xl font-bold tabular-nums tracking-tight text-foreground">
-          15.4K
+      <div className="flex shrink-0 flex-wrap items-baseline gap-2">
+        <p className="text-2xl font-bold tabular-nums tracking-tight text-foreground">
+          {ENGAGED_LABEL}
         </p>
         <p className="text-sm text-primary">
-          +6% <span className="text-muted-foreground">engaged</span>
+          {ENGAGED_DELTA}{" "}
+          <span className="text-muted-foreground">engaged</span>
         </p>
       </div>
 
       <div
-        className="flex h-11 gap-1"
+        className="flex h-8 shrink-0 gap-1"
         role="img"
-        aria-label="Traffic mix by channel"
+        aria-label="Activation performance by channel"
         onMouseLeave={() => setHovered(null)}
       >
         {TRAFFIC_MIX.map((item) => {
@@ -446,8 +661,8 @@ function TrafficMixChart() {
         })}
       </div>
 
-      <div className="border-t border-black/10 pt-3">
-        <ul className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+      <div className="mt-3 shrink-0 border-t border-black/10 pt-5">
+        <ul className="grid grid-cols-1 gap-0.5 sm:grid-cols-2">
           {TRAFFIC_MIX.map((item) => {
             const active = hovered === item.label;
             return (
@@ -455,7 +670,7 @@ function TrafficMixChart() {
                 <button
                   type="button"
                   className={cn(
-                    "flex w-full items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-left text-sm transition-colors",
+                    "flex w-full items-center justify-between gap-3 rounded-lg px-2 py-1 text-left text-sm transition-colors",
                     active ? "bg-black/5" : "hover:bg-black/[0.03]",
                   )}
                   onMouseEnter={() => setHovered(item.label)}

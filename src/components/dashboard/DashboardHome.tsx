@@ -1,5 +1,6 @@
 import { ArrowRight, Eye, TrendingUp } from "lucide-react";
 import { Link } from "@tanstack/react-router";
+import { UserAccountMenu } from "@/components/dashboard/UserAccountMenu";
 import { cn } from "@/lib/utils";
 
 /** Flip this while iterating — replace with real data later */
@@ -10,6 +11,7 @@ export type DashboardPlaceholderState =
 
 type DashboardHomeProps = {
   userName: string;
+  avatarUrl?: string | null;
   /** Placeholder switcher for the three designed states */
   state?: DashboardPlaceholderState;
 };
@@ -108,13 +110,6 @@ function greetingForHour(hour: number) {
   return "Good evening";
 }
 
-function initialsFromName(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "?";
-  if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase();
-  return `${parts[0]![0] ?? ""}${parts[1]![0] ?? ""}`.toUpperCase();
-}
-
 function scoreBarColor(score: number) {
   if (score >= 8) return "bg-primary";
   if (score >= 5) return "bg-secondary";
@@ -137,10 +132,10 @@ function overviewSubtitle(needsReply: number, incoming: number) {
 
 export function DashboardHome({
   userName,
+  avatarUrl = null,
   state = "populated",
 }: DashboardHomeProps) {
   const greeting = greetingForHour(new Date().getHours());
-  const initials = initialsFromName(userName);
 
   if (state === "no-business") {
     return (
@@ -148,7 +143,7 @@ export function DashboardHome({
         <DashboardHeader
           greeting={greeting}
           userName={userName}
-          initials={initials}
+          avatarUrl={avatarUrl}
           subtitle="Set up your brand to start matching"
         />
 
@@ -181,7 +176,7 @@ export function DashboardHome({
       <DashboardHeader
         greeting={greeting}
         userName={userName}
-        initials={initials}
+        avatarUrl={avatarUrl}
         subtitle={
           hasPartnerships
             ? overviewSubtitle(needsReply, incomingCount)
@@ -206,7 +201,7 @@ export function DashboardHome({
               {hasPartnerships && (
                 <Link
                   to="/dashboard/active-campaigns"
-                  className="text-sm font-medium text-primary hover:underline"
+                  className="text-sm font-medium text-[#111827] hover:underline"
                 >
                   View all
                 </Link>
@@ -235,12 +230,12 @@ export function DashboardHome({
 function DashboardHeader({
   greeting,
   userName,
-  initials,
+  avatarUrl,
   subtitle,
 }: {
   greeting: string;
   userName: string;
-  initials: string;
+  avatarUrl?: string | null;
   subtitle: string;
 }) {
   return (
@@ -251,12 +246,11 @@ function DashboardHeader({
         </h1>
         <p className="mt-0.5 text-sm text-muted-foreground">{subtitle}</p>
       </div>
-      <div
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-bold text-primary"
-        aria-hidden
-      >
-        {initials}
-      </div>
+      <UserAccountMenu
+        name={userName}
+        avatarUrl={avatarUrl}
+        avatarClassName="h-10 w-10 text-sm"
+      />
     </header>
   );
 }
@@ -356,7 +350,7 @@ function ActivePartnershipsCard({
 
               <button
                 type="button"
-                className="inline-flex max-w-[11rem] shrink-0 items-center gap-1 text-left text-sm font-semibold text-primary transition hover:underline sm:max-w-none"
+                className="inline-flex max-w-[11rem] shrink-0 items-center gap-1 text-left text-sm font-semibold text-[#111827] transition hover:underline sm:max-w-none"
               >
                 <span className="truncate">{partner.nextAction}</span>
                 <ArrowRight size={14} className="shrink-0 opacity-70" />
@@ -419,7 +413,7 @@ function IncomingRequestsCard() {
         </div>
         <Link
           to="/dashboard/incoming-requests"
-          className="text-sm font-medium text-primary hover:underline"
+          className="text-sm font-medium text-[#111827] hover:underline"
         >
           View all
         </Link>
@@ -470,7 +464,7 @@ function IncomingRequestsCard() {
 
               <button
                 type="button"
-                className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-primary transition hover:underline"
+                className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-[#111827] transition hover:underline"
               >
                 Review
                 <ArrowRight size={14} className="opacity-70" />
@@ -493,10 +487,10 @@ function FeaturedMatchCard() {
 
       <div className="relative flex flex-1 flex-col px-6 pb-5 pt-5">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#111827]">
             Suggested for you
           </p>
-          <span className="inline-flex items-center gap-1 text-xs font-bold text-primary">
+          <span className="inline-flex items-center gap-1 text-xs font-bold text-[#111827]">
             <TrendingUp size={12} />
             {FEATURED_MATCH.match}% match
           </span>

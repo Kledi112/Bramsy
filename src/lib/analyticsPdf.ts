@@ -10,16 +10,19 @@ type KpiMetric = {
   value: string;
 };
 
-type CampaignRow = {
-  campaign: string;
-  partner: string;
-  status: "live" | "completed";
-  reach: string;
-  engagement: string;
+type PipelineMetric = {
+  label: string;
+  value: string;
+};
+
+type CampaignTypeItem = {
+  label: string;
+  count: number;
 };
 
 export type AnalyticsReportData = {
   period: string;
+  dateRange: string;
   reachTotal: string;
   engagedTotal: string;
   engagedDelta: string;
@@ -29,7 +32,10 @@ export type AnalyticsReportData = {
   yLabels: string[];
   trafficMix: TrafficMixItem[];
   kpis: KpiMetric[];
-  campaigns: CampaignRow[];
+  partnershipPipeline: PipelineMetric[];
+  campaignTypes: CampaignTypeItem[];
+  activeCampaigns: number;
+  verified: boolean;
 };
 
 async function loadPngAsDataUrl(src: string) {
@@ -123,10 +129,28 @@ function renderReachChartPng(data: AnalyticsReportData): string {
   ctx.fillStyle = "#6b7280";
   ctx.font = "600 13px Helvetica, Arial, sans-serif";
   ctx.fillText("Reach", 16, 22);
+
   ctx.fillStyle = "#111827";
   ctx.font = "700 20px Helvetica, Arial, sans-serif";
-  const totalWidth = ctx.measureText(data.reachTotal).width;
-  ctx.fillText(data.reachTotal, width - 16 - totalWidth, 24);
+  const reachWidth = ctx.measureText(data.reachTotal).width;
+  const engagedLabel = `${data.engagedTotal} engaged`;
+  ctx.font = "600 13px Helvetica, Arial, sans-serif";
+  const engagedWidth = ctx.measureText(engagedLabel).width;
+  const rightBlock = reachWidth + 10 + engagedWidth;
+  const reachX = width - 16 - rightBlock;
+
+  ctx.font = "700 20px Helvetica, Arial, sans-serif";
+  ctx.fillStyle = "#111827";
+  ctx.fillText(data.reachTotal, reachX, 24);
+  ctx.font = "600 13px Helvetica, Arial, sans-serif";
+  ctx.fillStyle = "#ff6b35";
+  ctx.fillText(data.engagedTotal, reachX + reachWidth + 10, 22);
+  ctx.fillStyle = "#6b7280";
+  ctx.fillText(
+    " engaged",
+    reachX + reachWidth + 10 + ctx.measureText(data.engagedTotal).width,
+    22,
+  );
 
   // Grid + Y labels
   data.yLabels.forEach((label, i) => {
@@ -200,7 +224,7 @@ function renderReachChartPng(data: AnalyticsReportData): string {
   return canvas.toDataURL("image/png");
 }
 
-function renderTrafficMixPng(data: AnalyticsReportData): string {
+function renderActivationMixPng(data: AnalyticsReportData): string {
   const scale = 2;
   const width = 720;
   const height = 320;
@@ -216,10 +240,10 @@ function renderTrafficMixPng(data: AnalyticsReportData): string {
 
   ctx.fillStyle = "#6b7280";
   ctx.font = "600 13px Helvetica, Arial, sans-serif";
-  ctx.fillText("Traffic mix", 16, 22);
+  ctx.fillText("Activation performance", 16, 22);
   ctx.font = "11px Helvetica, Arial, sans-serif";
   ctx.textAlign = "right";
-  ctx.fillText("Jan 1 – Jan 28", width - 16, 22);
+  ctx.fillText(data.dateRange, width - 16, 22);
   ctx.textAlign = "left";
 
   ctx.fillStyle = "#111827";
@@ -273,6 +297,70 @@ function renderTrafficMixPng(data: AnalyticsReportData): string {
     ctx.textAlign = "right";
     ctx.fillText(`${item.value}  ${item.share}%`, lx + colW - 16, ly + 4);
     ctx.textAlign = "left";
+  });
+
+  return canvas.toDataURL("image/png");
+}
+
+function renderCampaignTypesPng(data: AnalyticsReportData): string {
+  const scale = 2;
+  const width = 720;
+  const rowH = 42;
+  const headerH = 78;
+  const height = headerH + data.campaignTypes.length * rowH + 24;
+  const canvas = document.createElement("canvas");
+  canvas.width = width * scale;
+  canvas.height = height * scale;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Could not create chart canvas");
+
+  ctx.scale(scale, scale);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, width, height);
+
+  ctx.fillStyle = "#6b7280";
+  ctx.font = "600 13px Helvetica, Arial, sans-serif";
+  ctx.fillText("Campaign types", 16, 22);
+  ctx.font = "11px Helvetica, Arial, sans-serif";
+  ctx.textAlign = "right";
+  ctx.fillText(data.dateRange, width - 16, 22);
+  ctx.textAlign = "left";
+
+  ctx.fillStyle = "#111827";
+  ctx.font = "700 28px Helvetica, Arial, sans-serif";
+  ctx.fillText(String(data.activeCampaigns), 16, 58);
+  const totalW = ctx.measureText(String(data.activeCampaigns)).width;
+  ctx.fillStyle = "#6b7280";
+  ctx.font = "600 13px Helvetica, Arial, sans-serif";
+  ctx.fillText("campaigns this month", 16 + totalW + 10, 56);
+
+  const barX = 16;
+  const barW = width - 32;
+  const maxCount = Math.max(...data.campaignTypes.map((c) => c.count), 1);
+
+  data.campaignTypes.forEach((item, i) => {
+    const y = headerH + i * rowH;
+    ctx.fillStyle = "#6b7280";
+    ctx.font = "12px Helvetica, Arial, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(item.label, barX, y + 12);
+
+    ctx.fillStyle = "#111827";
+    ctx.font = "700 13px Helvetica, Arial, sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(String(item.count), width - 16, y + 12);
+    ctx.textAlign = "left";
+
+    const trackY = y + 20;
+    const trackH = 6;
+    ctx.fillStyle = "rgba(17, 24, 39, 0.06)";
+    roundRect(ctx, barX, trackY, barW, trackH, 3);
+    ctx.fill();
+
+    const fillW = Math.max(4, (item.count / maxCount) * barW);
+    ctx.fillStyle = "#06a397";
+    roundRect(ctx, barX, trackY, fillW, trackH, 3);
+    ctx.fill();
   });
 
   return canvas.toDataURL("image/png");
@@ -342,15 +430,18 @@ export async function downloadAnalyticsPdf(data: AnalyticsReportData) {
 
   // Charts
   const reachPng = renderReachChartPng(data);
-  const trafficPng = renderTrafficMixPng(data);
+  const activationPng = renderActivationMixPng(data);
+  const campaignTypesPng = renderCampaignTypesPng(data);
   const chartHeight = (320 / 720) * maxWidth;
+  const campaignTypesHeight =
+    ((78 + data.campaignTypes.length * 42 + 24) / 720) * maxWidth;
 
   ensureSpace(chartHeight + 12);
   doc.addImage(reachPng, "PNG", margin, y, maxWidth, chartHeight);
   y += chartHeight + 14;
 
   ensureSpace(chartHeight + 12);
-  doc.addImage(trafficPng, "PNG", margin, y, maxWidth, chartHeight);
+  doc.addImage(activationPng, "PNG", margin, y, maxWidth, chartHeight);
   y += chartHeight + 20;
 
   // KPIs
@@ -391,57 +482,74 @@ export async function downloadAnalyticsPdf(data: AnalyticsReportData) {
   if (data.kpis.length % cols !== 0) {
     y += cardH + 8;
   }
-  y += 10;
 
-  // Campaigns
-  ensureSpace(40);
+  // Verified metrics footnote
+  ensureSpace(20);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8);
+  doc.setTextColor(107, 114, 128);
+  doc.text(
+    data.verified
+      ? "* Verified commerce metrics"
+      : "* Available for Verified Bramsy Profiles with the required commerce integration.",
+    margin,
+    y,
+  );
+  y += 22;
+
+  // Partnership pipeline
+  ensureSpace(28 + 52);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(12);
   doc.setTextColor(17, 24, 39);
-  doc.text("Campaign performance", margin, y);
-  y += 16;
+  doc.text("Partnership pipeline", margin, y);
 
-  const headers = ["Campaign", "Partner", "Status", "Reach", "Engagement"];
-  const colWidths = [130, 110, 70, 60, 80];
-  let hx = margin;
-
-  doc.setFont("helvetica", "bold");
+  doc.setFont("helvetica", "normal");
   doc.setFontSize(8);
   doc.setTextColor(107, 114, 128);
-  headers.forEach((header, i) => {
-    doc.text(header, hx, y);
-    hx += colWidths[i]!;
-  });
-  y += 8;
-  doc.setDrawColor(229, 231, 235);
-  doc.line(margin, y, margin + maxWidth, y);
-  y += 14;
+  const matchingLabel = "Matching activity";
+  const matchingW = doc.getTextWidth(matchingLabel);
+  doc.text(matchingLabel, margin + maxWidth - matchingW, y);
+  y += 12;
 
-  data.campaigns.forEach((row) => {
-    ensureSpace(22);
-    const values = [
-      row.campaign,
-      row.partner,
-      row.status === "live" ? "Live" : "Completed",
-      row.reach,
-      row.engagement,
-    ];
-    let cx = margin;
+  const pipelineCols = Math.min(5, data.partnershipPipeline.length);
+  const pipelineGap = 8;
+  const pipelineCardW =
+    (maxWidth - pipelineGap * (pipelineCols - 1)) / pipelineCols;
+  const pipelineCardH = 48;
+
+  ensureSpace(pipelineCardH + 8);
+  data.partnershipPipeline.forEach((item, index) => {
+    const col = index % pipelineCols;
+    const x = margin + col * (pipelineCardW + pipelineGap);
+
+    doc.setDrawColor(229, 231, 235);
+    doc.setFillColor(255, 255, 255);
+    doc.roundedRect(x, y, pipelineCardW, pipelineCardH, 6, 6, "FD");
+
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(9);
+    doc.setFontSize(7);
+    doc.setTextColor(107, 114, 128);
+    const labelLines = doc.splitTextToSize(item.label, pipelineCardW - 12);
+    doc.text(labelLines, x + 6, y + 14);
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(12);
     doc.setTextColor(17, 24, 39);
-    values.forEach((value, i) => {
-      if (i === 2 && row.status === "live") {
-        doc.setTextColor(6, 163, 151);
-      } else {
-        doc.setTextColor(17, 24, 39);
-      }
-      doc.setFont("helvetica", i === 0 ? "bold" : "normal");
-      doc.text(value, cx, y);
-      cx += colWidths[i]!;
-    });
-    y += 18;
+    doc.text(item.value, x + 6, y + 38);
   });
+  y += pipelineCardH + 18;
+
+  // Campaign types
+  ensureSpace(campaignTypesHeight + 12);
+  doc.addImage(
+    campaignTypesPng,
+    "PNG",
+    margin,
+    y,
+    maxWidth,
+    campaignTypesHeight,
+  );
 
   doc.save(`bramsy-analytics-${new Date().toISOString().slice(0, 10)}.pdf`);
 }

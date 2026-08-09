@@ -8,13 +8,6 @@ export const Route = createFileRoute("/dashboard/campaigns/$campaignId")({
   component: CampaignWorkspacePage,
 });
 
-function initialsFromName(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "?";
-  if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase();
-  return `${parts[0]![0] ?? ""}${parts[1]![0] ?? ""}`.toUpperCase();
-}
-
 function CampaignWorkspacePage() {
   const { campaignId } = Route.useParams();
   const { user } = Route.useRouteContext() as { user: AuthUser };
@@ -46,7 +39,8 @@ function CampaignWorkspacePage() {
   return (
     <CampaignWorkspace
       campaign={campaign}
-      userInitials={initialsFromName(user.fullName)}
+      userName={user.fullName}
+      userAvatarUrl={user.avatarUrl}
     />
   );
 }

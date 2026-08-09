@@ -102,6 +102,14 @@ export type CampaignWorkspace = {
     label: "Healthy" | "Needs attention" | "At risk";
     reason: string;
   };
+  /** Shown when status is completed */
+  partnershipInsights?: {
+    bestChannel: string;
+    bestAsset: string;
+    bestActivation: string;
+    audienceResponse: string;
+    healthSummary: string;
+  };
 };
 
 export type Campaign = {
@@ -1090,6 +1098,151 @@ export const PLACEHOLDER_CAMPAIGNS: Campaign[] = [
           authorName: "You",
           body: "Approved.",
           attachedTo: "Campaign email",
+        },
+      ],
+    }),
+  },
+  {
+    id: "2155",
+    type: "Partner audience exchange",
+    partnerLabel: "Natural Lab × Lumen Coffee",
+    logos: [
+      { name: "Natural Lab", src: "/logos/natural-lab.png" },
+      { name: "Lumen Coffee", initial: "L" },
+    ],
+    status: "completed",
+    progressScore: 9,
+    meta: "Email + Website · 2 brands · Germany",
+    audienceReached: "56.4K",
+    engagement: "4.1K",
+    workspace: baseWorkspace({
+      objective: "Reach each other's relevant customer audiences.",
+      scaleLabel: "2 brands",
+      market: "Germany",
+      audience: "Women 25–40 · café & skincare overlap",
+      startDate: "1 Apr",
+      endDate: "30 Jun",
+      yourChannels: ["Email", "Website"],
+      partnerChannels: ["Email", "Website", "Loyalty"],
+      yourNextStep: "Create another campaign with Lumen Coffee",
+      waitingForPartner: null,
+      partnershipHealth: {
+        score: 9.2,
+        label: "Healthy",
+        reason:
+          "Healthy — both brands stayed active and audience response exceeded the plan.",
+      },
+      partnershipInsights: {
+        bestChannel: "Email — drove 62% of total clicks",
+        bestAsset: "Partner welcome email with café offer",
+        bestActivation: "Newsletter placement in week 3",
+        audienceResponse:
+          "Strong open and click-through among skincare newsletter subscribers",
+        healthSummary:
+          "Partnership health 9.2/10 — clear mutual value and on-time delivery from both brands.",
+      },
+      progressSteps: [
+        { id: "reconfirm", label: "Reconfirm setup", state: "done" },
+        { id: "recommend", label: "Recommendations", state: "done" },
+        { id: "configure", label: "Audience & activation", state: "done" },
+        { id: "materials", label: "Materials", state: "done" },
+        { id: "tracking", label: "Tracking", state: "done" },
+        { id: "plan", label: "Plan launch", state: "done" },
+        { id: "check", label: "Launch check", state: "done" },
+        { id: "live", label: "Completed", state: "done" },
+      ],
+      yourTasks: [
+        { id: "yt1", label: "Approve partner promotion", status: "complete" },
+        { id: "yt2", label: "Send final results summary", status: "complete" },
+        { id: "yt3", label: "Archive campaign assets", status: "complete" },
+      ],
+      partnerTasks: [
+        { id: "pt1", label: "Approve email copy", status: "complete" },
+        { id: "pt2", label: "Confirm loyalty placement", status: "complete" },
+        { id: "pt3", label: "Share end-of-campaign notes", status: "complete" },
+      ],
+      yourAssets: [
+        { id: "ya1", label: "Campaign copy", status: "complete" },
+        { id: "ya2", label: "Images", status: "complete" },
+        { id: "ya3", label: "Tracking links", status: "complete" },
+        { id: "ya4", label: "Results PDF", status: "complete" },
+      ],
+      partnerAssets: [
+        { id: "pa1", label: "Copy", status: "complete" },
+        { id: "pa2", label: "Images", status: "complete" },
+        { id: "pa3", label: "Loyalty placement", status: "complete" },
+        { id: "pa4", label: "Tracking links", status: "complete" },
+      ],
+      trackingLinks: [
+        {
+          id: "tl1",
+          name: "Lumen email CTA",
+          destination: "naturallab.com/lumen?bramsy=lm-email",
+          channel: "Email",
+          createdBy: "You",
+          clicks: 2140,
+          visits: 1780,
+        },
+        {
+          id: "tl2",
+          name: "Website widget",
+          destination: "lumencoffee.com/discover?bramsy=nl-web",
+          channel: "Website",
+          createdBy: "Partner",
+          clicks: 1320,
+          visits: 1105,
+          scans: 84,
+        },
+      ],
+      channelPerformance: {
+        emailReached: "38.6K",
+        emailDelta: "+18%",
+        websiteVisits: "17.8K",
+        websiteDelta: "+12%",
+      },
+      brandShare: {
+        byBrand: [
+          { name: "Natural Lab", reach: 33800, clicks: 2140, scans: 40 },
+          { name: "Lumen Coffee", reach: 22600, clicks: 1320, scans: 44 },
+        ],
+      },
+      clicks: "3.5K",
+      visits: "2.9K",
+      scans: "84",
+      activity: [
+        {
+          id: "a1",
+          label: "Campaign marked Completed",
+          when: "30 Jun · 18:00",
+          group: "earlier",
+        },
+        {
+          id: "a2",
+          label: "Final performance report shared",
+          when: "1 Jul · 09:12",
+          group: "earlier",
+        },
+        {
+          id: "a3",
+          label: "Results PDF archived",
+          when: "2 Jul · 11:40",
+          group: "earlier",
+        },
+      ],
+      comments: [
+        {
+          id: "c1",
+          author: "partner",
+          authorName: "Lumen",
+          body: "Great run — happy to plan a follow-up for autumn.",
+          attachedTo: "Campaign results",
+        },
+        {
+          id: "c2",
+          author: "you",
+          authorName: "You",
+          body: "Agreed. Let's start from this partnership.",
+          attachedTo: "Campaign results",
         },
       ],
     }),
