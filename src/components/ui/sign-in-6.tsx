@@ -1,6 +1,8 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
+import { AnimatePresence } from "motion/react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { BramsyLoadingOverlay } from "@/components/BramsyLoader";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -84,6 +86,15 @@ export function SignIn6({ mode = "signin" }: SignIn6Props) {
   };
 
   return (
+    <>
+    <AnimatePresence>
+      {pending ? (
+        <BramsyLoadingOverlay
+          key="auth-loader"
+          label={isSignup ? "Creating your account" : "Signing you in"}
+        />
+      ) : null}
+    </AnimatePresence>
     <Card className="grid w-full gap-0 overflow-hidden p-0 shadow-[var(--shadow-card)] md:grid-cols-2">
       <div className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-b from-primary to-primary/80 p-10 text-primary-foreground md:flex">
         <div className="pointer-events-none absolute -top-24 -right-24 size-64 rounded-full bg-primary-foreground/10 blur-3xl" />
@@ -245,6 +256,7 @@ export function SignIn6({ mode = "signin" }: SignIn6Props) {
         </p>
       </form>
     </Card>
+    </>
   );
 }
 
