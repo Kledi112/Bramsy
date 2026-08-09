@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
   ArrowRight,
+  BookOpen,
   Check,
   ChevronDown,
   Copy,
@@ -11,8 +12,18 @@ import {
   Monitor,
   Package,
   QrCode,
+  Wrench,
 } from "lucide-react";
 import { UserAccountMenu } from "@/components/dashboard/UserAccountMenu";
+import {
+  campaignIdFromTitle,
+  visibilityRotationLabel,
+  workspaceRecommendationSummaries,
+} from "@/content/campaignGuidelines";
+import {
+  channelIdsFromCampaignLabels,
+  relevantToolModules,
+} from "@/content/campaignToolsGuide";
 import type {
   Campaign,
   CampaignStatus,
@@ -21,7 +32,7 @@ import type {
   WorkspaceAsset,
   WorkspaceTask,
 } from "@/lib/campaigns";
-import { PRIMARY_CTA, TASK_STATUS_LABEL, campaignBrandColumns } from "@/lib/campaigns";
+import { PRIMARY_CTA, TASK_STATUS_LABEL, campaignBrandColumns, creativeMaterialAssets } from "@/lib/campaigns";
 import {
   ACTIVATION_CHANNEL_OPTIONS,
   availableChannels,
@@ -166,7 +177,6 @@ export function CampaignWorkspace({
     }
   }, [isCompleted, tab]);
 
-  const openPerformance = () => setTab("performance");
   const openSetup = () => setTab("setup");
 
   const displayCampaign: Campaign = {
@@ -188,11 +198,7 @@ export function CampaignWorkspace({
         userName={userName}
         userAvatarUrl={userAvatarUrl}
         onPrimaryAction={
-          isLive || isCompleted
-            ? openPerformance
-            : campaign.status === "setting-up"
-              ? openSetup
-              : undefined
+          campaign.status === "setting-up" ? openSetup : undefined
         }
       />
 
@@ -234,7 +240,6 @@ export function CampaignWorkspace({
           isLocked={isLocked}
           onConfigChange={setConfig}
           onOpenSetup={() => setTab("setup")}
-          onOpenPerformance={() => setTab("performance")}
           onOpenActivity={() => setTab("activity")}
           showAllTasks={showAllTasks}
           onToggleTasks={() => setShowAllTasks((v) => !v)}
@@ -328,18 +333,31 @@ function WorkspaceHeader({
               <StatusPill status={campaign.status} />
             </div>
           ) : null}
-          <button
-            type="button"
-            onClick={onPrimaryAction}
-            className={cn(
-              "w-full rounded-full px-5 py-2.5 text-sm font-semibold transition sm:w-auto",
-              campaign.status === "ready-to-launch"
-                ? "bg-secondary text-secondary-foreground hover:opacity-90"
-                : "bg-primary text-primary-foreground hover:bg-[#058a80]",
-            )}
+          <Link
+            to="/dashboard/campaigns/$campaignId/guideline"
+            params={{ campaignId: campaign.id }}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-primary/25 bg-primary/5 px-4 py-2.5 text-sm font-semibold text-primary transition hover:border-primary/40 hover:bg-primary/10 sm:w-auto"
           >
-            {cta}
-          </button>
+            <BookOpen size={14} className="opacity-80" />
+            Campaign guideline
+          </Link>
+          {campaign.status === "setting-up" ||
+          campaign.status === "ready-to-launch" ? (
+            <button
+              type="button"
+              onClick={onPrimaryAction}
+              className={cn(
+                "w-full rounded-full px-5 py-2.5 text-sm font-semibold transition sm:w-auto",
+                campaign.status === "ready-to-launch"
+                  ? "bg-secondary text-secondary-foreground hover:opacity-90"
+                  : "bg-primary text-primary-foreground hover:bg-[#058a80]",
+              )}
+            >
+              {cta}
+            </button>
+          ) : null}
           <button
             type="button"
             className="w-full rounded-full border border-black/10 px-4 py-2.5 text-sm font-semibold text-foreground transition hover:border-black/20 sm:w-auto"
@@ -374,7 +392,7 @@ function ProgressStepper({
     <div className="border-b border-black/10 pb-5">
       <div className="sm:hidden">
         <div className="flex items-center gap-1.5">
-          {steps.map((step, index) => {
+          {steps.map((step) => {
             const done = step.state === "done";
             const isCurrent = step.state === "current";
             return (
@@ -455,7 +473,6 @@ function OverviewTab({
   isLocked,
   onConfigChange,
   onOpenSetup,
-  onOpenPerformance,
   onOpenActivity,
   showAllTasks,
   onToggleTasks,
@@ -465,7 +482,6 @@ function OverviewTab({
   isLocked: boolean;
   onConfigChange: (next: EditableCampaignConfig) => void;
   onOpenSetup: () => void;
-  onOpenPerformance: () => void;
   onOpenActivity: () => void;
   showAllTasks: boolean;
   onToggleTasks: () => void;
@@ -532,18 +548,9 @@ function OverviewTab({
 
       {isLiveLike ? (
         <div>
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <h2 className="text-lg font-bold tracking-tight">
-              {isCompleted ? "Campaign results" : "Performance"}
-            </h2>
-            <button
-              type="button"
-              onClick={onOpenPerformance}
-              className="text-sm font-semibold text-primary hover:underline"
-            >
-              {isCompleted ? "View full results" : "View performance"}
-            </button>
-          </div>
+          <h2 className="mb-2 text-lg font-bold tracking-tight">
+            {isCompleted ? "Campaign results" : "Performance"}
+          </h2>
           <KpiStrip campaign={campaign} />
         </div>
       ) : null}
@@ -1035,9 +1042,8 @@ function SetupTab({
   return (
     <div className="flex flex-col gap-5">
       <p className="text-sm text-muted-foreground">
-        You can adjust your campaign setup before launch. Once the campaign goes
-        live, the campaign type, partnership scale and activation structure are
-        locked so Bramsy can maintain consistent measurement and reporting.
+        Adjust setup before launch. Type, scale and activation lock once live.{" "}
+        <ViewGuidelineLink campaignId={campaign.id} />
       </p>
 
       <div className="relative sm:static">
@@ -1076,6 +1082,7 @@ function SetupTab({
       ) : null}
       {setupStep === "recommend" ? (
         <RecommendationsStep
+          campaignId={campaign.id}
           config={config}
           onNext={() => onSetupStepChange("configure")}
           onBack={() => onSetupStepChange("reconfirm")}
@@ -1083,6 +1090,7 @@ function SetupTab({
       ) : null}
       {setupStep === "configure" ? (
         <ConfigureStep
+          campaignId={campaign.id}
           config={config}
           onNext={() => onSetupStepChange("materials")}
           onBack={() => onSetupStepChange("recommend")}
@@ -1139,8 +1147,8 @@ function ReconfirmStep({
         Reconfirm campaign setup
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        Inherited from the opportunity. Both partners can reconsider before
-        launch — changes must pass Bramsy compatibility matrices.
+        Confirm type, scale and channels before continuing.{" "}
+        <ViewGuidelineLink campaignId={campaign.id} hash="objective" />
       </p>
 
       <dl className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -1194,61 +1202,68 @@ function ReconfirmStep({
 }
 
 function RecommendationsStep({
+  campaignId,
   config,
   onNext,
   onBack,
 }: {
+  campaignId: string;
   config: EditableCampaignConfig;
   onNext: () => void;
   onBack: () => void;
 }) {
-  const tips = recommendationsFor(config);
+  const tips = workspaceRecommendationSummaries(config.campaignId);
+  const rotation = visibilityRotationLabel(config.scaleId);
 
   return (
     <section className={cn("px-5 py-4 sm:px-6", wellTeal)}>
-      <h2 className="text-lg font-bold tracking-tight">
-        Bramsy recommendations
-      </h2>
-      <p className="mt-1 text-sm text-muted-foreground">
-        These are recommendations based on partnership best practices. You can
-        adjust the setup based on your own strategy.
-      </p>
-      <ul className="mt-4 space-y-3">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <h2 className="text-lg font-bold tracking-tight">Recommended setup</h2>
+        <ViewGuidelineLink campaignId={campaignId} hash="recommended-setup" />
+      </div>
+      <ul className="mt-4 space-y-2">
         {tips.map((tip) => (
-          <li
-            key={tip}
-            className="rounded-xl bg-white/50 px-4 py-3 text-sm leading-relaxed text-foreground"
-          >
-            <span className="font-semibold text-primary">Consider · </span>
+          <li key={tip} className="flex items-start gap-2 text-sm">
+            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
             {tip}
           </li>
         ))}
       </ul>
+      <p className="mt-4 text-sm">
+        <span className="font-semibold">Visibility rotation:</span> {rotation}
+      </p>
       <StepNav onBack={onBack} onNext={onNext} nextLabel="Continue" />
     </section>
   );
 }
 
 function ConfigureStep({
+  campaignId,
   config,
   onNext,
   onBack,
 }: {
+  campaignId: string;
   config: EditableCampaignConfig;
   onNext: () => void;
   onBack: () => void;
 }) {
   const [selected, setSelected] = useState<Record<string, string[]>>({});
+  const rotation = visibilityRotationLabel(config.scaleId);
 
   return (
     <section className={cn("px-5 py-4 sm:px-6", panel)}>
-      <h2 className="text-lg font-bold tracking-tight">
-        Audience & activation details
-      </h2>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Only options for your selected channels. Recommendations are optional —
-        you can override them.
-      </p>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h2 className="text-lg font-bold tracking-tight">
+            Audience & activation details
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Select placements for your channels.
+          </p>
+        </div>
+        <ViewGuidelineLink campaignId={campaignId} hash="audience" />
+      </div>
 
       <div className="mt-4 space-y-5">
         {config.channelIds.map((channelId) => {
@@ -1261,8 +1276,8 @@ function ConfigureStep({
             <div key={channelId}>
               <h3 className="text-sm font-bold">{label}</h3>
               {hint ? (
-                <p className="mt-1 text-xs font-semibold text-primary">
-                  Recommended: {hint}
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Suggested: {hint}
                 </p>
               ) : null}
               <div className="mt-2 flex flex-wrap gap-2">
@@ -1301,9 +1316,9 @@ function ConfigureStep({
       </div>
 
       {config.scaleId !== "two" ? (
-        <p className="mt-4 text-xs text-muted-foreground">
-          For 3+ brands, consider rotating partner prominence across placements
-          so each brand receives comparable visibility.
+        <p className="mt-4 text-sm">
+          <span className="font-semibold">Visibility rotation:</span> {rotation}{" "}
+          · <ViewGuidelineLink campaignId={campaignId} hash="visibility" />
         </p>
       ) : null}
 
@@ -1323,13 +1338,17 @@ function MaterialsStep({
 }) {
   return (
     <section className={cn("px-5 py-4 sm:px-6", panel)}>
-      <h2 className="text-lg font-bold tracking-tight">
-        Create & approve materials
-      </h2>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Materials shown for your selected channels. Mutual approval for
-        launch-critical assets only.
-      </p>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h2 className="text-lg font-bold tracking-tight">
+            Create & approve materials
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Creatives and copy only — tracking links and QR codes come next.
+          </p>
+        </div>
+        <ViewGuidelineLink campaignId={campaign.id} hash="creative" />
+      </div>
 
       <div
         className={cn(
@@ -1399,17 +1418,18 @@ function TrackingSetupStep({
 }) {
   return (
     <section className={cn("px-5 py-4 sm:px-6", panel)}>
-      <h2 className="text-lg font-bold tracking-tight">
-        Connect your campaign tracking
-      </h2>
-      <p className="mt-1 text-sm font-semibold text-primary">
-        This is the control point for measuring partnership health.
-      </p>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Use Bramsy tracking links, QR codes and other tracking assets wherever
-        possible. Destination URLs stay recognizable — Bramsy adds tracking
-        parameters.
-      </p>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h2 className="text-lg font-bold tracking-tight">
+            Connect your campaign tracking
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            After materials: paste destination → generate Bramsy link → test →
+            attach to asset (QR from the link when needed).
+          </p>
+        </div>
+        <ViewGuidelineLink campaignId={campaign.id} hash="tracking" />
+      </div>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         {campaign.workspace.yourChannels.slice(0, 2).map((channel) => (
@@ -1453,10 +1473,15 @@ function PlanLaunchStep({
 
   return (
     <section className={cn("px-5 py-4 sm:px-6", panel)}>
-      <h2 className="text-lg font-bold tracking-tight">Plan your launch</h2>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Set campaign dates and channel timing. Recommendations are optional.
-      </p>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h2 className="text-lg font-bold tracking-tight">Plan your launch</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Confirm dates and channel timing.
+          </p>
+        </div>
+        <ViewGuidelineLink campaignId={campaign.id} hash="launch-checklist" />
+      </div>
 
       <dl className="mt-4 grid gap-3 sm:grid-cols-2">
         <div>
@@ -1482,12 +1507,6 @@ function PlanLaunchStep({
           </li>
         ))}
       </ul>
-
-      <p className="mt-3 text-xs text-muted-foreground">
-        <span className="font-semibold text-primary">Consider · </span>
-        Launch email before website placement so customers have a clear path to
-        the partner offer.
-      </p>
 
       <StepNav onBack={onBack} onNext={onNext} nextLabel="Final check" />
     </section>
@@ -1849,18 +1868,24 @@ function LaunchReadiness({
       .length;
 
   const checks = [
-    { label: "Campaign setup confirmed", done: true },
-    { label: "Audience selected", done: true },
+    { label: "Campaign setup agreed", done: true },
+    { label: "Audience targeting agreed", done: true },
     {
       label: "Materials completed",
-      done: campaign.workspace.yourAssets.every((a) => a.status === "complete"),
+      done: creativeMaterialAssets(campaign.workspace.yourAssets).every(
+        (a) => a.status === "complete",
+      ),
     },
-    { label: "Both brands approved", done: incomplete === 0 },
+    { label: "Partner approvals completed", done: incomplete === 0 },
     {
-      label: "Bramsy tracking integrated",
+      label: "Bramsy tracking links generated",
       done: campaign.workspace.trackingLinks.length > 0,
     },
-    { label: "Launch dates confirmed", done: true },
+    {
+      label: "Tracking links tested",
+      done: campaign.workspace.trackingLinks.length > 0,
+    },
+    { label: "Launch date agreed", done: true },
   ];
 
   const missing = checks.filter((c) => !c.done).length;
@@ -1924,44 +1949,67 @@ function LaunchReadiness({
 function ToolsTab({ campaign }: { campaign: Campaign }) {
   const type = campaign.type;
   const links = campaign.workspace.trackingLinks;
+  const typeId = campaignIdFromTitle(type);
+  const channelIds = channelIdsFromCampaignLabels([
+    ...campaign.workspace.yourChannels,
+    ...campaign.workspace.partnerChannels,
+    ...(campaign.workspace.partner2Channels ?? []),
+  ]);
+  const modules = relevantToolModules(typeId, channelIds);
 
   return (
     <div className="flex flex-col gap-5">
       <section>
-        <h2 className="text-lg font-bold tracking-tight">Campaign tools</h2>
-        <p className="mt-0.5 text-sm text-muted-foreground">
-          Tools for {type.toLowerCase()} — only what this campaign needs.
-        </p>
-        <div className="mt-4 grid gap-3 md:grid-cols-3">
-          <ToolCard
-            icon={<Link2 size={16} />}
-            title="Tracking links"
-            body="Generate measurable Bramsy links for partner promotions."
-            action="Create link"
-          >
-            {links[0] ? (
-              <div className="mt-3 rounded-xl bg-black/5 px-3 py-2">
-                <p className="truncate font-mono text-[11px]">
-                  {links[0].destination}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {links[0].clicks} clicks · {links[0].visits} visits
-                </p>
-              </div>
-            ) : null}
-          </ToolCard>
-          <ToolCard
-            icon={<QrCode size={16} />}
-            title="QR codes"
-            body="Generate QR codes from tracking links."
-            action="Generate QR"
-          />
-          <ToolCard
-            icon={<Copy size={16} />}
-            title="Campaign assets"
-            body={assetToolsBlurb(type)}
-            action="Open assets"
-          />
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 className="text-lg font-bold tracking-tight">Campaign tools</h2>
+            <p className="mt-0.5 text-sm text-muted-foreground">
+              Execute and track this campaign.
+            </p>
+          </div>
+          <ViewToolsGuideLink campaignId={campaign.id} />
+        </div>
+        <div
+          className={cn(
+            "mt-4 grid gap-3",
+            modules.length > 2 ? "md:grid-cols-3" : "md:grid-cols-2",
+          )}
+        >
+          {modules.includes("tracking-links") ? (
+            <ToolCard
+              icon={<Link2 size={16} />}
+              title="Tracking links"
+              body="Paste URL → Generate → Test → Attach"
+              action="Create link"
+            >
+              {links[0] ? (
+                <div className="mt-3 rounded-xl bg-black/5 px-3 py-2">
+                  <p className="truncate font-mono text-[11px]">
+                    {links[0].destination}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {links[0].clicks} clicks · {links[0].visits} visits
+                  </p>
+                </div>
+              ) : null}
+            </ToolCard>
+          ) : null}
+          {modules.includes("qr-codes") ? (
+            <ToolCard
+              icon={<QrCode size={16} />}
+              title="QR codes"
+              body="Select tracking link → Generate → Test → Attach"
+              action="Generate QR"
+            />
+          ) : null}
+          {modules.includes("campaign-assets") ? (
+            <ToolCard
+              icon={<Copy size={16} />}
+              title="Campaign assets"
+              body={assetToolsBlurb(type)}
+              action="Open assets"
+            />
+          ) : null}
         </div>
         {type === "Partner bundle" ? <BundleToolsNote /> : null}
         {type === "Partner rewards" ? <RewardsToolsNote /> : null}
@@ -2121,7 +2169,17 @@ function TrackingCenter({
         <>
           <h2 className="text-lg font-bold tracking-tight">Tracking</h2>
           <p className="mt-0.5 text-sm text-muted-foreground">
-            Tracking links, QR codes and offer codes for this campaign.
+            Paste URL → Generate → Test → Attach ·{" "}
+            <Link
+              to="/dashboard/campaigns/$campaignId/tools-guide"
+              params={{ campaignId: campaign.id }}
+              hash="tracking"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-primary hover:underline"
+            >
+              Tools guide
+            </Link>
           </p>
         </>
       ) : null}
@@ -2596,6 +2654,49 @@ function OverlappingLogos({ logos }: { logos: PartnerLogo[] }) {
   );
 }
 
+function ViewGuidelineLink({
+  campaignId,
+  hash,
+}: {
+  campaignId: string;
+  hash?: string;
+}) {
+  return (
+    <Link
+      to="/dashboard/campaigns/$campaignId/guideline"
+      params={{ campaignId }}
+      hash={hash}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
+    >
+      View guideline
+    </Link>
+  );
+}
+
+function ViewToolsGuideLink({
+  campaignId,
+  hash,
+}: {
+  campaignId: string;
+  hash?: string;
+}) {
+  return (
+    <Link
+      to="/dashboard/campaigns/$campaignId/tools-guide"
+      params={{ campaignId }}
+      hash={hash}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center justify-center gap-1.5 rounded-full border border-black/10 bg-white/50 px-3.5 py-1.5 text-sm font-semibold text-foreground transition hover:border-black/20"
+    >
+      <Wrench size={14} className="opacity-70" />
+      Tools guide
+    </Link>
+  );
+}
+
 function initialSetupStep(campaign: Campaign): SetupStepId {
   const current = campaign.workspace.progressSteps.find(
     (s) => s.state === "current",
@@ -2607,58 +2708,18 @@ function initialSetupStep(campaign: Campaign): SetupStepId {
   return "reconfirm";
 }
 
-function recommendationsFor(config: EditableCampaignConfig): string[] {
-  const tips: string[] = [];
-  if (config.campaignId === "customer-reactivation") {
-    tips.push(
-      "Pair your reactivation campaign with a partner bundle or exclusive offer. A relevant partner proposition can give dormant customers a stronger reason to return.",
-    );
-  }
-  if (config.campaignId === "growth-ecosystem") {
-    tips.push(
-      "Rotate participating brands across the ecosystem landing page and email placements so each brand receives fair visibility.",
-    );
-  }
-  if (config.campaignId === "audience-exchange") {
-    tips.push(
-      "Newsletter audiences are generally better suited to discovery and awareness, while dormant customer audiences can be more effective for reactivation.",
-    );
-  }
-  if (config.campaignId === "partner-bundle") {
-    tips.push(
-      "For a partner bundle, place the partner proposition on relevant product pages, cart or post-purchase experiences.",
-    );
-  }
-  if (config.channelIds.includes("packaging") && config.scaleId !== "two") {
-    tips.push(
-      "If several brands are participating, rotate the brand shown first across print placements so each partner receives comparable visibility.",
-    );
-  }
-  if (config.channelIds.includes("email") && tips.length < 2) {
-    tips.push(
-      "Newsletter audiences are generally better suited to discovery and awareness.",
-    );
-  }
-  if (tips.length === 0) {
-    tips.push(
-      "Keep both brands visibly credited in every activation so customers understand the partnership.",
-    );
-  }
-  return tips.slice(0, 3);
-}
-
 function placementHint(
   campaignId: CampaignId,
   channelId: ActivationChannelId,
 ): string | null {
   if (channelId === "email" && campaignId === "customer-reactivation") {
-    return "Reactivation email to dormant customers.";
+    return "Reactivation email";
   }
   if (channelId === "email" && campaignId === "audience-exchange") {
-    return "Newsletter or dedicated partner email.";
+    return "Newsletter or dedicated partner email";
   }
   if (channelId === "website" && campaignId === "partner-bundle") {
-    return "Product page, cart or post-purchase experiences.";
+    return "Product page, cart or post-purchase";
   }
   return null;
 }
@@ -2690,13 +2751,6 @@ function configFromCampaign(campaign: Campaign): EditableCampaignConfig {
     channelLabels: validChannels.map(channelLabel),
     objective: campaign.workspace.objective || option.description,
   };
-}
-
-function campaignIdFromTitle(title: string): CampaignId {
-  const match = CAMPAIGN_OPTIONS.find(
-    (option) => option.title.toLowerCase() === title.toLowerCase(),
-  );
-  return match?.id ?? "audience-exchange";
 }
 
 function scaleIdFromLabel(label: string): PartnershipScaleId {

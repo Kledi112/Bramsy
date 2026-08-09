@@ -235,18 +235,15 @@ export const PLACEHOLDER_CAMPAIGNS: Campaign[] = [
         { id: "ya1", label: "Campaign brief", status: "complete" },
         { id: "ya2", label: "Email creatives", status: "complete" },
         { id: "ya3", label: "Website strip", status: "complete" },
-        { id: "ya4", label: "Tracking links", status: "complete" },
       ],
       partnerAssets: [
         { id: "pa1", label: "Lifestyle images", status: "complete" },
         { id: "pa2", label: "Social copy", status: "complete" },
         { id: "pa3", label: "Packaging insert art", status: "complete" },
-        { id: "pa4", label: "Tracking links", status: "complete" },
       ],
       partner2Assets: [
         { id: "p2a1", label: "Paid ads creatives", status: "in-progress" },
         { id: "p2a2", label: "Website module", status: "complete" },
-        { id: "p2a3", label: "Tracking links", status: "complete" },
       ],
       trackingLinks: [
         {
@@ -395,14 +392,12 @@ export const PLACEHOLDER_CAMPAIGNS: Campaign[] = [
       yourAssets: [
         { id: "ya1", label: "Campaign copy", status: "complete" },
         { id: "ya2", label: "Images", status: "complete" },
-        { id: "ya3", label: "Tracking links", status: "complete" },
-        { id: "ya4", label: "QR codes", status: "complete" },
+        { id: "ya3", label: "Email creatives", status: "complete" },
       ],
       partnerAssets: [
         { id: "pa1", label: "Copy", status: "complete" },
         { id: "pa2", label: "Images", status: "in-progress" },
-        { id: "pa3", label: "Tracking links", status: "complete" },
-        { id: "pa4", label: "QR codes", status: "complete" },
+        { id: "pa3", label: "Social creatives", status: "complete" },
       ],
       trackingLinks: [
         {
@@ -534,7 +529,7 @@ export const PLACEHOLDER_CAMPAIGNS: Campaign[] = [
       partnerAssets: [
         { id: "pa1", label: "Product images", status: "complete" },
         { id: "pa2", label: "Landing page", status: "complete" },
-        { id: "pa3", label: "Tracking links", status: "complete" },
+        { id: "pa3", label: "Bundle creatives", status: "complete" },
       ],
       trackingLinks: [
         {
@@ -636,11 +631,11 @@ export const PLACEHOLDER_CAMPAIGNS: Campaign[] = [
       ],
       yourAssets: [
         { id: "ya1", label: "Campaign copy", status: "complete" },
-        { id: "ya2", label: "Tracking links", status: "complete" },
+        { id: "ya2", label: "Social creatives", status: "complete" },
       ],
       partnerAssets: [
         { id: "pa1", label: "Images", status: "in-progress" },
-        { id: "pa2", label: "Tracking links", status: "complete" },
+        { id: "pa2", label: "Social copy", status: "complete" },
       ],
       trackingLinks: [
         {
@@ -725,7 +720,7 @@ export const PLACEHOLDER_CAMPAIGNS: Campaign[] = [
       ],
       partnerAssets: [
         { id: "pa1", label: "Loyalty placement", status: "complete" },
-        { id: "pa2", label: "QR codes", status: "complete" },
+        { id: "pa2", label: "Reward creatives", status: "complete" },
       ],
       trackingLinks: [
         {
@@ -802,7 +797,7 @@ export const PLACEHOLDER_CAMPAIGNS: Campaign[] = [
       ],
       yourAssets: [
         { id: "ya1", label: "Email copy", status: "complete" },
-        { id: "ya2", label: "Tracking links", status: "complete" },
+        { id: "ya2", label: "Email images", status: "complete" },
       ],
       partnerAssets: [
         { id: "pa1", label: "Offer details", status: "complete" },
@@ -887,7 +882,7 @@ export const PLACEHOLDER_CAMPAIGNS: Campaign[] = [
       ],
       yourAssets: [
         { id: "ya1", label: "Product images", status: "complete" },
-        { id: "ya2", label: "QR codes", status: "complete" },
+        { id: "ya2", label: "Packaging insert art", status: "complete" },
       ],
       partnerAssets: [
         { id: "pa1", label: "Descriptions", status: "complete" },
@@ -972,7 +967,7 @@ export const PLACEHOLDER_CAMPAIGNS: Campaign[] = [
       ],
       yourAssets: [
         { id: "ya1", label: "Email copy", status: "complete" },
-        { id: "ya2", label: "Tracking links", status: "complete" },
+        { id: "ya2", label: "Email images", status: "complete" },
       ],
       partnerAssets: [
         { id: "pa1", label: "Offer details", status: "in-progress" },
@@ -1050,14 +1045,12 @@ export const PLACEHOLDER_CAMPAIGNS: Campaign[] = [
       yourAssets: [
         { id: "ya1", label: "Campaign copy", status: "complete" },
         { id: "ya2", label: "Images", status: "in-progress" },
-        { id: "ya3", label: "Tracking links", status: "to-do" },
-        { id: "ya4", label: "QR codes", status: "to-do" },
+        { id: "ya3", label: "Email creatives", status: "to-do" },
       ],
       partnerAssets: [
         { id: "pa1", label: "Copy", status: "in-progress" },
         { id: "pa2", label: "Images", status: "complete" },
-        { id: "pa3", label: "Tracking links", status: "to-do" },
-        { id: "pa4", label: "QR codes", status: "to-do" },
+        { id: "pa3", label: "Social creatives", status: "to-do" },
       ],
       partner2Assets: [
         { id: "p2a1", label: "Social creatives", status: "to-do" },
@@ -1164,14 +1157,13 @@ export const PLACEHOLDER_CAMPAIGNS: Campaign[] = [
       yourAssets: [
         { id: "ya1", label: "Campaign copy", status: "complete" },
         { id: "ya2", label: "Images", status: "complete" },
-        { id: "ya3", label: "Tracking links", status: "complete" },
+        { id: "ya3", label: "Email creatives", status: "complete" },
         { id: "ya4", label: "Results PDF", status: "complete" },
       ],
       partnerAssets: [
         { id: "pa1", label: "Copy", status: "complete" },
         { id: "pa2", label: "Images", status: "complete" },
         { id: "pa3", label: "Loyalty placement", status: "complete" },
-        { id: "pa4", label: "Tracking links", status: "complete" },
       ],
       trackingLinks: [
         {
@@ -1274,6 +1266,18 @@ export type CampaignBrandColumn = {
   assets: WorkspaceAsset[];
 };
 
+/** Tracking/QR belong to the Tracking step — never materials. */
+export function isCreativeMaterialAsset(asset: WorkspaceAsset): boolean {
+  const label = asset.label.toLowerCase();
+  return !label.includes("tracking") && !label.includes("qr code");
+}
+
+export function creativeMaterialAssets(
+  assets: WorkspaceAsset[],
+): WorkspaceAsset[] {
+  return assets.filter(isCreativeMaterialAsset);
+}
+
 /** Build per-brand columns for tasks/assets (supports 2–3 brand partnerships). */
 export function campaignBrandColumns(campaign: Campaign): CampaignBrandColumn[] {
   const ws = campaign.workspace;
@@ -1282,13 +1286,13 @@ export function campaignBrandColumns(campaign: Campaign): CampaignBrandColumn[] 
       title: "Your brand",
       name: campaign.logos[0]?.name ?? "You",
       tasks: ws.yourTasks,
-      assets: ws.yourAssets,
+      assets: creativeMaterialAssets(ws.yourAssets),
     },
     {
       title: "Partner brand",
       name: campaign.logos[1]?.name ?? "Partner",
       tasks: ws.partnerTasks,
-      assets: ws.partnerAssets,
+      assets: creativeMaterialAssets(ws.partnerAssets),
     },
   ];
 
@@ -1297,7 +1301,7 @@ export function campaignBrandColumns(campaign: Campaign): CampaignBrandColumn[] 
       title: "Partner brand",
       name: campaign.logos[2].name,
       tasks: ws.partner2Tasks ?? [],
-      assets: ws.partner2Assets ?? [],
+      assets: creativeMaterialAssets(ws.partner2Assets ?? []),
     });
   }
 

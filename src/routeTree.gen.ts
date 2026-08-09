@@ -26,6 +26,8 @@ import { Route as DashboardFindAPartnerRouteImport } from './routes/dashboard/fi
 import { Route as DashboardIncomingRequestsRouteImport } from './routes/dashboard/incoming-requests'
 import { Route as DashboardSettingsRouteImport } from './routes/dashboard/settings'
 import { Route as DashboardCampaignsCampaignIdRouteImport } from './routes/dashboard/campaigns.$campaignId'
+import { Route as DashboardCampaignsCampaignIdGuidelineRouteImport } from './routes/dashboard/campaigns.$campaignId_.guideline'
+import { Route as DashboardCampaignsCampaignIdToolsGuideRouteImport } from './routes/dashboard/campaigns.$campaignId_.tools-guide'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -115,6 +117,18 @@ const DashboardCampaignsCampaignIdRoute =
     path: '/campaigns/$campaignId',
     getParentRoute: () => DashboardRoute,
   } as any)
+const DashboardCampaignsCampaignIdGuidelineRoute =
+  DashboardCampaignsCampaignIdGuidelineRouteImport.update({
+    id: '/campaigns/$campaignId_/guideline',
+    path: '/campaigns/$campaignId/guideline',
+    getParentRoute: () => DashboardRoute,
+  } as any)
+const DashboardCampaignsCampaignIdToolsGuideRoute =
+  DashboardCampaignsCampaignIdToolsGuideRouteImport.update({
+    id: '/campaigns/$campaignId_/tools-guide',
+    path: '/campaigns/$campaignId/tools-guide',
+    getParentRoute: () => DashboardRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -134,6 +148,8 @@ export interface FileRoutesByFullPath {
   '/dashboard/settings': typeof DashboardSettingsRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/dashboard/campaigns/$campaignId': typeof DashboardCampaignsCampaignIdRoute
+  '/dashboard/campaigns/$campaignId/guideline': typeof DashboardCampaignsCampaignIdGuidelineRoute
+  '/dashboard/campaigns/$campaignId/tools-guide': typeof DashboardCampaignsCampaignIdToolsGuideRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -152,6 +168,8 @@ export interface FileRoutesByTo {
   '/dashboard/settings': typeof DashboardSettingsRoute
   '/dashboard': typeof DashboardIndexRoute
   '/dashboard/campaigns/$campaignId': typeof DashboardCampaignsCampaignIdRoute
+  '/dashboard/campaigns/$campaignId/guideline': typeof DashboardCampaignsCampaignIdGuidelineRoute
+  '/dashboard/campaigns/$campaignId/tools-guide': typeof DashboardCampaignsCampaignIdToolsGuideRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -172,6 +190,8 @@ export interface FileRoutesById {
   '/dashboard/settings': typeof DashboardSettingsRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/dashboard/campaigns/$campaignId': typeof DashboardCampaignsCampaignIdRoute
+  '/dashboard/campaigns/$campaignId_/guideline': typeof DashboardCampaignsCampaignIdGuidelineRoute
+  '/dashboard/campaigns/$campaignId_/tools-guide': typeof DashboardCampaignsCampaignIdToolsGuideRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -193,6 +213,8 @@ export interface FileRouteTypes {
     | '/dashboard/settings'
     | '/dashboard/'
     | '/dashboard/campaigns/$campaignId'
+    | '/dashboard/campaigns/$campaignId/guideline'
+    | '/dashboard/campaigns/$campaignId/tools-guide'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -211,6 +233,8 @@ export interface FileRouteTypes {
     | '/dashboard/settings'
     | '/dashboard'
     | '/dashboard/campaigns/$campaignId'
+    | '/dashboard/campaigns/$campaignId/guideline'
+    | '/dashboard/campaigns/$campaignId/tools-guide'
   id:
     | '__root__'
     | '/'
@@ -230,6 +254,8 @@ export interface FileRouteTypes {
     | '/dashboard/settings'
     | '/dashboard/'
     | '/dashboard/campaigns/$campaignId'
+    | '/dashboard/campaigns/$campaignId_/guideline'
+    | '/dashboard/campaigns/$campaignId_/tools-guide'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -366,6 +392,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardCampaignsCampaignIdRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/campaigns/$campaignId_/guideline': {
+      id: '/dashboard/campaigns/$campaignId_/guideline'
+      path: '/campaigns/$campaignId/guideline'
+      fullPath: '/dashboard/campaigns/$campaignId/guideline'
+      preLoaderRoute: typeof DashboardCampaignsCampaignIdGuidelineRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/campaigns/$campaignId_/tools-guide': {
+      id: '/dashboard/campaigns/$campaignId_/tools-guide'
+      path: '/campaigns/$campaignId/tools-guide'
+      fullPath: '/dashboard/campaigns/$campaignId/tools-guide'
+      preLoaderRoute: typeof DashboardCampaignsCampaignIdToolsGuideRouteImport
+      parentRoute: typeof DashboardRoute
+    }
   }
 }
 
@@ -377,6 +417,8 @@ interface DashboardRouteChildren {
   DashboardSettingsRoute: typeof DashboardSettingsRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
   DashboardCampaignsCampaignIdRoute: typeof DashboardCampaignsCampaignIdRoute
+  DashboardCampaignsCampaignIdGuidelineRoute: typeof DashboardCampaignsCampaignIdGuidelineRoute
+  DashboardCampaignsCampaignIdToolsGuideRoute: typeof DashboardCampaignsCampaignIdToolsGuideRoute
 }
 
 const DashboardRouteChildren: DashboardRouteChildren = {
@@ -387,6 +429,10 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardSettingsRoute: DashboardSettingsRoute,
   DashboardIndexRoute: DashboardIndexRoute,
   DashboardCampaignsCampaignIdRoute: DashboardCampaignsCampaignIdRoute,
+  DashboardCampaignsCampaignIdGuidelineRoute:
+    DashboardCampaignsCampaignIdGuidelineRoute,
+  DashboardCampaignsCampaignIdToolsGuideRoute:
+    DashboardCampaignsCampaignIdToolsGuideRoute,
 }
 
 const DashboardRouteWithChildren = DashboardRoute._addFileChildren(
