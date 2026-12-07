@@ -1,32 +1,77 @@
-# React + TypeScript + Vite
+# Bramsy — Cross-Marketing Partnerships
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Bramsy is a cross-marketing partnership platform for brands and creators. Discover partnership campaign types, get tailored activation guidelines, manage incoming requests, and track results with tracking links and QR codes.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Campaign playbooks** — guidance per campaign type: target audiences, activation channels, creative requirements and success criteria
+- **Partnership toolkits** — tracked links, QR codes and campaign asset guidance
+- **Incoming requests** — review and manage partnership requests
+- **Analytics dashboard** — see how campaigns perform at a glance
+- **Accounts & profiles** — JWT authentication, password changes and avatar uploads
+- **PDF export** — export campaign guidelines and reports
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Layer | Stack |
+| --- | --- |
+| Frontend | React 19, TypeScript, TanStack Router, Tailwind CSS v4, Vite |
+| Backend | Express 5, PostgreSQL (`pg`), Zod validation, JWT + bcrypt |
+| Database | PostgreSQL with row-level security (`sql/`) |
 
-## Expanding the Oxlint configuration
+## Getting Started
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+### Prerequisites
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+- Node.js 20+
+- PostgreSQL 14+
+
+### Setup
+
+1. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+2. Create your environment file:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   Fill in your PostgreSQL credentials and set a strong `JWT_SECRET`.
+
+3. Apply the database schema:
+
+   ```bash
+   psql -d bramsy -f sql/001_auth_rls.sql
+   psql -d bramsy -f sql/002_user_avatar.sql
+   ```
+
+4. Start the web app and API together:
+
+   ```bash
+   npm run dev
+   ```
+
+   The Vite dev server and the Express API start in parallel. The API port is controlled by `PORT` in your `.env` (defaults to `3000`).
+
+### Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Run frontend + API concurrently |
+| `npm run dev:web` | Frontend only (Vite) |
+| `npm run dev:api` | API only (tsx watch) |
+| `npm run build` | Type-check and build for production |
+| `npm run lint` | Lint with Oxlint |
+
+## Project Structure
+
+```text
+src/        React app (routes, components, content)
+server/     Express API (auth, database, validation)
+sql/        PostgreSQL schema & RLS policies
+public/     Static assets
 ```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
